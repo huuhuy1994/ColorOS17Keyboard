@@ -265,14 +265,18 @@ class ColorOS17IME : InputMethodService() {
         val chipBg = if (dark) R.drawable.key_special_dark else R.drawable.key_special_light
         val chipText = if (dark) Color.parseColor("#E6EAF2") else Color.parseColor("#181C24")
 
-        listOf(langToggle, rootView.findViewById<TextView>(R.id.btn_clipboard_bar), oneHandBtn).forEach {
+        listOf(
+            langToggle,
+            rootView.findViewById<TextView>(R.id.btn_emoji_bar),
+            rootView.findViewById<TextView>(R.id.btn_clipboard_bar),
+            oneHandBtn,
+            rootView.findViewById<TextView>(R.id.btn_open_settings),
+            rootView.findViewById<TextView>(R.id.btn_hide_keyboard)
+        ).forEach {
             it.setBackgroundResource(chipBg)
             it.setTextColor(chipText)
         }
         listOf(sugLeft, sugCenter, sugRight).forEach { it.setTextColor(chipText) }
-        rootView.findViewById<TextView>(R.id.btn_hide_keyboard).setTextColor(
-            if (dark) Color.parseColor("#9AA3B2") else Color.parseColor("#5C6470")
-        )
 
         applyOneHandLayout()
         keysContainer.removeAllViews()

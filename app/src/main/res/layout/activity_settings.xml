@@ -1,129 +1,241 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/settings_scroll"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:padding="20dp">
+    android:background="#E8F0FF"
+    android:padding="16dp">
 
     <LinearLayout
+        android:id="@+id/settings_container"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical">
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="ColorOS 17 Keyboard"
-            android:textSize="24sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:layout_marginBottom="16dp"
-            android:text="Telex / VNI · Từ điển mở rộng · OTP 1 chạm · Gõ tắt"
-            android:textSize="14sp" />
-
-        <Button
-            android:id="@+id/btn_enable_ime"
+        <!-- Hero Glass Header Card -->
+        <LinearLayout
+            android:id="@+id/card_hero"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="1. Bật bàn phím trong Cài đặt hệ thống" />
+            android:background="@drawable/glass_card_light"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:padding="16dp">
 
-        <Button
-            android:id="@+id/btn_choose_ime"
+            <ImageView
+                android:id="@+id/img_hero_icon"
+                android:layout_width="56dp"
+                android:layout_height="56dp"
+                android:contentDescription="ColorOS 17 Icon"
+                android:src="@mipmap/ic_launcher" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="14dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/tv_hero_title"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="ColorOS 17 · Liquid Glass"
+                    android:textSize="20sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tv_hero_subtitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="3dp"
+                    android:text="Telex / VNI thông minh · Kính trong toàn cục"
+                    android:textSize="13sp" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- Quick Setup & Smart Status Glass Card -->
+        <LinearLayout
+            android:id="@+id/card_setup"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="2. Chọn ColorOS 17 Keyboard làm mặc định" />
-
-        <Switch
-            android:id="@+id/sw_number_row"
-            android:layout_width="match_parent"
-            android:layout_height="48dp"
-            android:layout_marginTop="16dp"
-            android:text="Hiển thị hàng phím số trên cùng" />
-
-        <Switch
-            android:id="@+id/sw_auto_cap"
-            android:layout_width="match_parent"
-            android:layout_height="48dp"
-            android:text="Tự động viết hoa đầu câu" />
-
-        <Switch
-            android:id="@+id/sw_double_space"
-            android:layout_width="match_parent"
-            android:layout_height="48dp"
-            android:text="Gõ đúp Space thành dấu chấm (. )" />
-
-        <TextView
-            android:id="@+id/tv_height_label"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
-            android:text="Chiều cao phím: 46 dp"
-            android:textStyle="bold" />
-
-        <SeekBar
-            android:id="@+id/sb_key_height"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:max="16"
-            android:progress="6" />
-
-        <TextView
-            android:id="@+id/tv_vibrate_label"
-            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
-            android:text="Độ rung phản hồi: 14 ms"
-            android:textStyle="bold" />
+            android:background="@drawable/glass_card_light"
+            android:orientation="vertical"
+            android:padding="16dp">
 
-        <SeekBar
-            android:id="@+id/sb_vibrate"
+            <TextView
+                android:id="@+id/tv_smart_status"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/glass_chip_smart"
+                android:padding="10dp"
+                android:text="✦ Thông minh: Đã học 0 từ · Sẵn sàng nhận diện OTP &amp; gõ tắt"
+                android:textSize="12.5sp"
+                android:textStyle="bold" />
+
+            <Button
+                android:id="@+id/btn_enable_ime"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/key_special_light"
+                android:text="1. Bật bàn phím trong Cài đặt hệ thống"
+                android:textAllCaps="false" />
+
+            <Button
+                android:id="@+id/btn_choose_ime"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/key_enter"
+                android:text="2. Chọn ColorOS 17 Keyboard mặc định"
+                android:textAllCaps="false"
+                android:textColor="#FFFFFF"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <!-- Typing & Liquid Glass Feel Card -->
+        <LinearLayout
+            android:id="@+id/card_typing"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:max="35"
-            android:progress="14" />
+            android:layout_marginTop="12dp"
+            android:background="@drawable/glass_card_light"
+            android:orientation="vertical"
+            android:padding="16dp">
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="18dp"
-            android:text="Gõ tắt cá nhân (mỗi dòng dạng: tat=nội dung đầy đủ)"
-            android:textStyle="bold" />
+            <Switch
+                android:id="@+id/sw_number_row"
+                android:layout_width="match_parent"
+                android:layout_height="46dp"
+                android:text="Hiển thị hàng phím số trên cùng" />
 
-        <EditText
-            android:id="@+id/et_shortcuts"
+            <Switch
+                android:id="@+id/sw_auto_cap"
+                android:layout_width="match_parent"
+                android:layout_height="46dp"
+                android:text="Tự động viết hoa thông minh đầu câu" />
+
+            <Switch
+                android:id="@+id/sw_double_space"
+                android:layout_width="match_parent"
+                android:layout_height="46dp"
+                android:text="Gõ đúp Space thành dấu chấm (. )" />
+
+            <TextView
+                android:id="@+id/tv_height_label"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:text="Chiều cao phím: 46 dp"
+                android:textStyle="bold" />
+
+            <SeekBar
+                android:id="@+id/sb_key_height"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:max="16"
+                android:progress="6" />
+
+            <TextView
+                android:id="@+id/tv_vibrate_label"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:text="Độ rung phản hồi: 14 ms"
+                android:textStyle="bold" />
+
+            <SeekBar
+                android:id="@+id/sb_vibrate"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:max="35"
+                android:progress="14" />
+        </LinearLayout>
+
+        <!-- Personal Shortcuts & Learned Dictionary Glass Card -->
+        <LinearLayout
+            android:id="@+id/card_dictionary"
             android:layout_width="match_parent"
-            android:layout_height="120dp"
-            android:layout_marginTop="6dp"
-            android:gravity="top|start"
-            android:hint="Ví dụ:\n@@=tenban@gmail.com\nsdt=0912345678\ndc=Dương Nội, Hà Đông, Hà Nội"
-            android:inputType="textMultiLine"
-            android:textSize="14sp" />
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/glass_card_light"
+            android:orientation="vertical"
+            android:padding="16dp">
 
-        <Button
-            android:id="@+id/btn_save_shortcuts"
+            <TextView
+                android:id="@+id/tv_shortcuts_title"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Gõ tắt cá nhân (dạng: tat=nội dung đầy đủ)"
+                android:textStyle="bold" />
+
+            <EditText
+                android:id="@+id/et_shortcuts"
+                android:layout_width="match_parent"
+                android:layout_height="112dp"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/key_special_light"
+                android:gravity="top|start"
+                android:hint="Ví dụ:
+@@=tenban@gmail.com
+sdt=0912345678
+dc=Dương Nội, Hà Đông, Hà Nội"
+                android:inputType="textMultiLine"
+                android:padding="10dp"
+                android:textSize="13.5sp" />
+
+            <Button
+                android:id="@+id/btn_save_shortcuts"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:background="@drawable/key_special_light"
+                android:text="Lưu danh sách gõ tắt"
+                android:textAllCaps="false" />
+
+            <Button
+                android:id="@+id/btn_clear_learned"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/key_normal_light"
+                android:text="Xóa từ vựng cá nhân đã học"
+                android:textAllCaps="false" />
+        </LinearLayout>
+
+        <!-- Live Sandbox Glass Card -->
+        <LinearLayout
+            android:id="@+id/card_sandbox"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:text="Lưu danh sách gõ tắt" />
+            android:layout_marginTop="12dp"
+            android:layout_marginBottom="20dp"
+            android:background="@drawable/glass_card_light"
+            android:orientation="vertical"
+            android:padding="16dp">
 
-        <Button
-            android:id="@+id/btn_clear_learned"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:text="Xóa từ vựng cá nhân đã học" />
+            <TextView
+                android:id="@+id/tv_sandbox_label"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Khu vực trải nghiệm gõ trực tiếp"
+                android:textStyle="bold" />
 
-        <EditText
-            android:id="@+id/et_test_area"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="18dp"
-            android:hint="Chạm vào đây để gõ thử bàn phím ColorOS 17..."
-            android:minHeight="64dp" />
+            <EditText
+                android:id="@+id/et_test_area"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/key_special_light"
+                android:gravity="top|start"
+                android:hint="Chạm vào đây để gõ thử hiệu ứng kính trong &amp; gợi ý..."
+                android:minHeight="72dp"
+                android:padding="12dp" />
+        </LinearLayout>
 
     </LinearLayout>
 </ScrollView>

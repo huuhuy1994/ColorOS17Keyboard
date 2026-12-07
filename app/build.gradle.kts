@@ -11,8 +11,8 @@ android {
         applicationId = "com.example.coloros17ime"
         minSdk = 26
         targetSdk = 34
-        versionCode = 4
-        versionName = "4.0-coloros17-smart"
+        versionCode = 5
+        versionName = "5.0-coloros17-liquid-glass"
     }
 
     buildTypes {
