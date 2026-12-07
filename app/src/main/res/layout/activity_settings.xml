@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:padding="20dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="ColorOS 17 Keyboard"
+            android:textSize="24sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:layout_marginBottom="16dp"
+            android:text="Telex / VNI · Từ điển mở rộng · OTP 1 chạm · Gõ tắt"
+            android:textSize="14sp" />
+
+        <Button
+            android:id="@+id/btn_enable_ime"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="1. Bật bàn phím trong Cài đặt hệ thống" />
+
+        <Button
+            android:id="@+id/btn_choose_ime"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="2. Chọn ColorOS 17 Keyboard làm mặc định" />
+
+        <Switch
+            android:id="@+id/sw_number_row"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="16dp"
+            android:text="Hiển thị hàng phím số trên cùng" />
+
+        <Switch
+            android:id="@+id/sw_auto_cap"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:text="Tự động viết hoa đầu câu" />
+
+        <Switch
+            android:id="@+id/sw_double_space"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:text="Gõ đúp Space thành dấu chấm (. )" />
+
+        <TextView
+            android:id="@+id/tv_height_label"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:text="Chiều cao phím: 46 dp"
+            android:textStyle="bold" />
+
+        <SeekBar
+            android:id="@+id/sb_key_height"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:max="16"
+            android:progress="6" />
+
+        <TextView
+            android:id="@+id/tv_vibrate_label"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="Độ rung phản hồi: 14 ms"
+            android:textStyle="bold" />
+
+        <SeekBar
+            android:id="@+id/sb_vibrate"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:max="35"
+            android:progress="14" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="18dp"
+            android:text="Gõ tắt cá nhân (mỗi dòng dạng: tat=nội dung đầy đủ)"
+            android:textStyle="bold" />
+
+        <EditText
+            android:id="@+id/et_shortcuts"
+            android:layout_width="match_parent"
+            android:layout_height="120dp"
+            android:layout_marginTop="6dp"
+            android:gravity="top|start"
+            android:hint="Ví dụ:\n@@=tenban@gmail.com\nsdt=0912345678\ndc=Dương Nội, Hà Đông, Hà Nội"
+            android:inputType="textMultiLine"
+            android:textSize="14sp" />
+
+        <Button
+            android:id="@+id/btn_save_shortcuts"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:text="Lưu danh sách gõ tắt" />
+
+        <Button
+            android:id="@+id/btn_clear_learned"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:text="Xóa từ vựng cá nhân đã học" />
+
+        <EditText
+            android:id="@+id/et_test_area"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="18dp"
+            android:hint="Chạm vào đây để gõ thử bàn phím ColorOS 17..."
+            android:minHeight="64dp" />
+
+    </LinearLayout>
+</ScrollView>
