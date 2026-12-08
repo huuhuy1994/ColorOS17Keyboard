@@ -41,6 +41,7 @@ class SettingsActivity : AppCompatActivity() {
         setContentView(R.layout.activity_settings)
 
         prefs = KeyboardPrefs(this)
+        tvSmartStatus = findViewById(R.id.tv_smart_status)
         applyLiquidGlassTheme()
 
         findViewById<Button>(R.id.btn_enable_ime).setOnClickListener {

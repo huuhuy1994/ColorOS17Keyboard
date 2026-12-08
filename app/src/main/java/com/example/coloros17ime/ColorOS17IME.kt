@@ -122,6 +122,11 @@ class ColorOS17IME : InputMethodService() {
     }
 
     override fun onCreateInputView(): View {
+        prefs = KeyboardPrefs(this)
+        try {
+            VietnameseDictionary.ensureLoaded(this)
+        } catch (_: Exception) {
+        }
         val root = layoutInflater.inflate(R.layout.keyboard_view, null) as LinearLayout
         rootView = root
         keysWrapper = root.findViewById(R.id.keys_wrapper)
@@ -134,6 +139,7 @@ class ColorOS17IME : InputMethodService() {
         quickTrayContainer = root.findViewById(R.id.quick_tray_container)
         langToggle = root.findViewById(R.id.tv_lang_toggle)
         oneHandBtn = root.findViewById(R.id.btn_one_hand)
+        oneHandLabel = root.findViewById(R.id.tv_one_hand_label)
 
         updateLangLabel()
 
@@ -145,12 +151,12 @@ class ColorOS17IME : InputMethodService() {
             rebuildKeyboard()
         }
 
-        root.findViewById<TextView>(R.id.btn_emoji_bar).setOnClickListener {
+        root.findViewById<View>(R.id.btn_emoji_bar).setOnClickListener {
             vibrateKey()
             toggleEmojiTray()
         }
 
-        root.findViewById<TextView>(R.id.btn_clipboard_bar).setOnClickListener {
+        root.findViewById<View>(R.id.btn_clipboard_bar).setOnClickListener {
             vibrateKey()
             captureClipboard()
             toggleClipboardTray()
@@ -162,7 +168,7 @@ class ColorOS17IME : InputMethodService() {
             applyOneHandLayout()
         }
 
-        root.findViewById<TextView>(R.id.btn_open_settings).setOnClickListener {
+        root.findViewById<View>(R.id.btn_open_settings).setOnClickListener {
             vibrateKey()
             val intent = Intent(this, SettingsActivity::class.java).apply {
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -170,7 +176,7 @@ class ColorOS17IME : InputMethodService() {
             startActivity(intent)
         }
 
-        root.findViewById<TextView>(R.id.btn_hide_keyboard).setOnClickListener {
+        root.findViewById<View>(R.id.btn_hide_keyboard).setOnClickListener {
             dismissPopup()
             requestHideSelf(0)
         }
@@ -206,19 +212,24 @@ class ColorOS17IME : InputMethodService() {
 
     override fun onStartInputView(info: EditorInfo?, restarting: Boolean) {
         super.onStartInputView(info, restarting)
-        clearComposingState()
-        updateLangLabel()
-        val inputType = info?.inputType ?: 0
-        val variation = inputType and InputType.TYPE_MASK_VARIATION
-        isPasswordField = variation in listOf(
-            InputType.TYPE_TEXT_VARIATION_PASSWORD,
-            InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD,
-            InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD
-        )
-        currentImeAction = (info?.imeOptions ?: 0) and EditorInfo.IME_MASK_ACTION
-        checkSmartOtpOrClipboardSuggestion()
-        updateAutoCapitalization()
-        rebuildKeyboard()
+        try {
+            clearComposingState()
+            updateLangLabel()
+            val inputType = info?.inputType ?: 0
+            val variation = inputType and InputType.TYPE_MASK_VARIATION
+            isPasswordField = variation in listOf(
+                InputType.TYPE_TEXT_VARIATION_PASSWORD,
+                InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD,
+                InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD
+            )
+            currentImeAction = (info?.imeOptions ?: 0) and EditorInfo.IME_MASK_ACTION
+            checkSmartOtpOrClipboardSuggestion()
+            updateAutoCapitalization()
+            if (::rootView.isInitialized) {
+                rebuildKeyboard()
+            }
+        } catch (_: Exception) {
+        }
     }
 
     override fun onFinishInputView(finishingInput: Boolean) {
@@ -254,30 +265,34 @@ class ColorOS17IME : InputMethodService() {
 
     private fun applyOneHandLayout() {
         val screenWidth = resources.displayMetrics.widthPixels
-        val lp = keysWrapper.layoutParams as LinearLayout.LayoutParams
+        val lp = (keysWrapper.layoutParams as? LinearLayout.LayoutParams) ?: return
         when (prefs.oneHandMode) {
             1 -> {
                 lp.width = (screenWidth * 0.84f).toInt()
                 lp.gravity = Gravity.START
-                oneHandLabel.text = "◀ 1 tay"
+                if (::oneHandLabel.isInitialized) oneHandLabel.text = "◀ 1 tay"
             }
             2 -> {
                 lp.width = (screenWidth * 0.84f).toInt()
                 lp.gravity = Gravity.END
-                oneHandLabel.text = "1 tay ▶"
+                if (::oneHandLabel.isInitialized) oneHandLabel.text = "1 tay ▶"
             }
             else -> {
                 lp.width = LinearLayout.LayoutParams.MATCH_PARENT
                 lp.gravity = Gravity.CENTER_HORIZONTAL
-                oneHandLabel.text = "🤏 1 tay"
+                if (::oneHandLabel.isInitialized) oneHandLabel.text = "🤏 1 tay"
             }
         }
         keysWrapper.layoutParams = lp
     }
 
     private fun rebuildKeyboard() {
+        if (!::rootView.isInitialized || !::keysContainer.isInitialized) return
         val dark = isDarkTheme()
-        rootView.setBackgroundResource(if (dark) R.drawable.bg_panel_dark else R.drawable.bg_panel_light)
+        try {
+            rootView.setBackgroundResource(if (dark) R.drawable.bg_panel_dark else R.drawable.bg_panel_light)
+        } catch (_: Exception) {
+        }
 
         val pillBg = if (dark) R.drawable.toolbar_pill_dark else R.drawable.toolbar_pill_light
         val chipText = if (dark) Color.parseColor("#F1F5FF") else Color.parseColor("#161B26")
@@ -502,13 +517,20 @@ class ColorOS17IME : InputMethodService() {
             setPadding(dpToPx(10), dpToPx(2), dpToPx(10), dpToPx(2))
         }
         popupContent.addView(previewTv)
-        popupWindow = PopupWindow(
-            popupContent,
-            LinearLayout.LayoutParams.WRAP_CONTENT,
-            LinearLayout.LayoutParams.WRAP_CONTENT,
-            false
-        ).apply {
-            showAsDropDown(anchor, 0, -anchor.height - dpToPx(54))
+        try {
+            if (anchor.windowToken != null) {
+                popupWindow = PopupWindow(
+                    popupContent,
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                    false
+                ).apply {
+                    isClippingEnabled = false
+                    showAsDropDown(anchor, 0, -anchor.height - dpToPx(54))
+                }
+            }
+        } catch (_: Exception) {
+            popupWindow = null
         }
     }
 
@@ -531,13 +553,20 @@ class ColorOS17IME : InputMethodService() {
             popupContent.addView(itemTv)
         }
 
-        popupWindow = PopupWindow(
-            popupContent,
-            LinearLayout.LayoutParams.WRAP_CONTENT,
-            LinearLayout.LayoutParams.WRAP_CONTENT,
-            false
-        ).apply {
-            showAsDropDown(anchor, -dpToPx(24), -anchor.height - dpToPx(58))
+        try {
+            if (anchor.windowToken != null) {
+                popupWindow = PopupWindow(
+                    popupContent,
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                    false
+                ).apply {
+                    isClippingEnabled = false
+                    showAsDropDown(anchor, -dpToPx(24), -anchor.height - dpToPx(58))
+                }
+            }
+        } catch (_: Exception) {
+            popupWindow = null
         }
     }
 
@@ -1017,14 +1046,24 @@ class ColorOS17IME : InputMethodService() {
     private fun vibrateKey(customMs: Long? = null) {
         val duration = customMs ?: prefs.vibrateMs.toLong()
         if (duration <= 0L) return
-        val vibrator = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            val vm = getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as VibratorManager
-            vm.defaultVibrator
-        } else {
-            @Suppress("DEPRECATION")
-            getSystemService(Context.VIBRATOR_SERVICE) as Vibrator
+        try {
+            val vibrator = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                val vm = getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as? VibratorManager
+                vm?.defaultVibrator
+            } else {
+                @Suppress("DEPRECATION")
+                getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator
+            }
+            if (vibrator != null && vibrator.hasVibrator()) {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    vibrator.vibrate(VibrationEffect.createOneShot(duration, VibrationEffect.DEFAULT_AMPLITUDE))
+                } else {
+                    @Suppress("DEPRECATION")
+                    vibrator.vibrate(duration)
+                }
+            }
+        } catch (_: Exception) {
         }
-        vibrator.vibrate(VibrationEffect.createOneShot(duration, VibrationEffect.DEFAULT_AMPLITUDE))
     }
 
     private fun dpToPx(dp: Float): Int {
