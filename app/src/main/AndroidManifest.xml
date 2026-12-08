@@ -6,15 +6,15 @@
     <application
         android:allowBackup="true"
         android:icon="@mipmap/ic_launcher"
-        android:roundIcon="@mipmap/ic_launcher"
         android:label="ColorOS 17 Keyboard"
+        android:roundIcon="@mipmap/ic_launcher"
         android:supportsRtl="true"
         android:theme="@style/Theme.AppCompat.DayNight.NoActionBar">
 
         <activity
             android:name=".SettingsActivity"
             android:exported="true"
-            android:label="ColorOS 17 Keyboard">
+            android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -23,9 +23,11 @@
 
         <service
             android:name=".ColorOS17IME"
+            android:directBootAware="true"
+            android:enabled="true"
+            android:exported="true"
             android:label="ColorOS 17 Keyboard"
-            android:permission="android.permission.BIND_INPUT_METHOD"
-            android:exported="true">
+            android:permission="android.permission.BIND_INPUT_METHOD">
             <intent-filter>
                 <action android:name="android.view.InputMethod" />
             </intent-filter>
@@ -33,5 +35,6 @@
                 android:name="android.view.im"
                 android:resource="@xml/method" />
         </service>
+
     </application>
 </manifest>

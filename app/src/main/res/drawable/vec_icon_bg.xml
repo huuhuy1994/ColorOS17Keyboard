@@ -9,18 +9,17 @@
         <aapt:attr name="android:fillColor">
             <gradient
                 android:type="linear"
-                android:startX="12"
-                android:startY="12"
-                android:endX="96"
-                android:endY="96">
-                <item android:offset="0.0" android:color="#0A6CFF" />
-                <item android:offset="0.55" android:color="#1C4CEB" />
-                <item android:offset="1.0" android:color="#00A8E8" />
+                android:startX="10"
+                android:startY="10"
+                android:endX="98"
+                android:endY="98">
+                <item android:offset="0.0" android:color="#1967F6" />
+                <item android:offset="0.52" android:color="#1D8BF8" />
+                <item android:offset="1.0" android:color="#22C4F4" />
             </gradient>
         </aapt:attr>
     </path>
-    <!-- Soft vector ambient highlight -->
     <path
-        android:fillColor="#22FFFFFF"
-        android:pathData="M18,16 L90,16 A4,4 0 0 1 94,20 L94,48 C70,54 38,54 14,48 L14,20 A4,4 0 0 1 18,16 Z" />
+        android:fillColor="#26FFFFFF"
+        android:pathData="M0,0 L108,0 L108,46 C76,58 32,58 0,46 Z" />
 </vector>

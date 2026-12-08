@@ -116,6 +116,11 @@ class ColorOS17IME : InputMethodService() {
         VietnameseDictionary.ensureLoaded(this)
     }
 
+    override fun onEvaluateInputViewShown(): Boolean {
+        super.onEvaluateInputViewShown()
+        return true
+    }
+
     override fun onCreateInputView(): View {
         val root = layoutInflater.inflate(R.layout.keyboard_view, null) as LinearLayout
         rootView = root

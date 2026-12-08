@@ -23,8 +23,8 @@
 
             <ImageView
                 android:id="@+id/img_hero_icon"
-                android:layout_width="54dp"
-                android:layout_height="54dp"
+                android:layout_width="56dp"
+                android:layout_height="56dp"
                 android:contentDescription="ColorOS 17 Icon"
                 android:src="@mipmap/ic_launcher" />
 
@@ -48,7 +48,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="3dp"
-                    android:text="Kính trong suốt · Telex / VNI chuẩn xác"
+                    android:text="Giao diện vector kính trong · Bộ gõ Việt thông minh"
                     android:textSize="13sp" />
             </LinearLayout>
         </LinearLayout>
@@ -63,12 +63,23 @@
             android:padding="16dp">
 
             <TextView
-                android:id="@+id/tv_smart_status"
+                android:id="@+id/tv_ime_state_badge"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:background="@drawable/glass_chip_smart"
                 android:padding="10dp"
-                android:text="✦ Thông minh: Đã học 0 từ · Sẵn sàng nhận diện OTP &amp; gõ tắt"
+                android:text="● Trạng thái bàn phím: Đang kiểm tra..."
+                android:textSize="12.5sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tv_smart_status"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:paddingStart="4dp"
+                android:paddingEnd="4dp"
+                android:text="✦ Thông minh: 0 từ đã học · 2 gõ tắt · Sẵn sàng OTP"
                 android:textSize="12.5sp"
                 android:textStyle="bold" />
 
@@ -106,7 +117,7 @@
                 android:id="@+id/tv_theme_title"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Chế độ giao diện kính trong"
+                android:text="Tùy biến giao diện kính"
                 android:textStyle="bold" />
 
             <RadioGroup
@@ -137,37 +148,6 @@
                     android:layout_weight="1"
                     android:text="Kính tối" />
             </RadioGroup>
-
-            <Switch
-                android:id="@+id/sw_number_row"
-                android:layout_width="match_parent"
-                android:layout_height="46dp"
-                android:layout_marginTop="6dp"
-                android:text="Hiển thị hàng phím số trên cùng" />
-
-            <Switch
-                android:id="@+id/sw_quick_action_row"
-                android:layout_width="match_parent"
-                android:layout_height="46dp"
-                android:text="Hiển thị hàng phím chức năng &amp; ký tự nhanh" />
-
-            <Switch
-                android:id="@+id/sw_auto_cap"
-                android:layout_width="match_parent"
-                android:layout_height="46dp"
-                android:text="Tự động viết hoa thông minh đầu câu" />
-
-            <Switch
-                android:id="@+id/sw_double_space"
-                android:layout_width="match_parent"
-                android:layout_height="46dp"
-                android:text="Gõ đúp Space thành dấu chấm (. )" />
-
-            <Switch
-                android:id="@+id/sw_key_preview"
-                android:layout_width="match_parent"
-                android:layout_height="46dp"
-                android:text="Hiển thị bong bóng phím khi chạm" />
 
             <TextView
                 android:id="@+id/tv_opacity_label"
@@ -232,6 +212,37 @@
                 android:layout_marginTop="4dp"
                 android:max="35"
                 android:progress="14" />
+
+            <Switch
+                android:id="@+id/sw_number_row"
+                android:layout_width="match_parent"
+                android:layout_height="46dp"
+                android:layout_marginTop="8dp"
+                android:text="Hiển thị hàng phím số trên cùng" />
+
+            <Switch
+                android:id="@+id/sw_quick_action_row"
+                android:layout_width="match_parent"
+                android:layout_height="46dp"
+                android:text="Hiển thị hàng phím chức năng &amp; ký tự nhanh" />
+
+            <Switch
+                android:id="@+id/sw_auto_cap"
+                android:layout_width="match_parent"
+                android:layout_height="46dp"
+                android:text="Tự động viết hoa thông minh đầu câu" />
+
+            <Switch
+                android:id="@+id/sw_double_space"
+                android:layout_width="match_parent"
+                android:layout_height="46dp"
+                android:text="Gõ đúp Space thành dấu chấm (. )" />
+
+            <Switch
+                android:id="@+id/sw_key_preview"
+                android:layout_width="match_parent"
+                android:layout_height="46dp"
+                android:text="Hiển thị bong bóng phím khi chạm" />
         </LinearLayout>
 
         <LinearLayout
@@ -308,8 +319,8 @@ dc=Dương Nội, Hà Đông, Hà Nội"
                 android:layout_marginTop="8dp"
                 android:background="@drawable/key_special_light"
                 android:gravity="top|start"
-                android:hint="Gõ thử 'cungf', 'tuyets', 'nguoiw'..."
-                android:minHeight="72dp"
+                android:hint="Chạm vào đây để bật bàn phím và gõ thử 'cungf', 'tuyets', 'nguoiw'..."
+                android:minHeight="76dp"
                 android:padding="12dp" />
         </LinearLayout>
 

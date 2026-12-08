@@ -170,6 +170,18 @@ class SettingsActivity : AppCompatActivity() {
     }
 
     private fun refreshSmartStatus() {
+        val imm = getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
+        val isEnabled = imm.enabledInputMethodList.any { it.packageName == packageName }
+        val defaultIme = Settings.Secure.getString(contentResolver, Settings.Secure.DEFAULT_INPUT_METHOD).orEmpty()
+        val isSelected = defaultIme.startsWith("$packageName/")
+
+        val badge = findViewById<TextView>(R.id.tv_ime_state_badge)
+        badge.text = when {
+            isEnabled && isSelected -> "● Đã kích hoạt & đang là bàn phím mặc định"
+            isEnabled -> "● Đã bật trong hệ thống · Hãy bấm Bước 2 để chọn mặc định"
+            else -> "● Chưa bật · Bấm Bước 1 để gạt bật ColorOS 17 Keyboard"
+        }
+
         val learnedCount = prefs.getLearnedWords().size
         val shortcutCount = prefs.getShortcutMap().size
         tvSmartStatus.text = "✦ Thông minh: $learnedCount từ đã học · $shortcutCount gõ tắt · Sẵn sàng OTP"
@@ -199,7 +211,8 @@ class SettingsActivity : AppCompatActivity() {
         val inputBg = if (dark) R.drawable.key_normal_dark else R.drawable.key_special_light
 
         tvSmartStatus = findViewById(R.id.tv_smart_status)
-        tvSmartStatus.setTextColor(if (dark) Color.parseColor("#7CC4FF") else Color.parseColor("#0A56D0"))
+        tvSmartStatus.setTextColor(primaryText)
+        findViewById<TextView>(R.id.tv_ime_state_badge).setTextColor(if (dark) Color.parseColor("#7CC4FF") else Color.parseColor("#0A56D0"))
 
         listOf(
             R.id.tv_hero_title,

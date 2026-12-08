@@ -1,12 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <input-method xmlns:android="http://schemas.android.com/apk/res/android"
-    android:settingsActivity="com.example.coloros17ime.SettingsActivity">
+    android:settingsActivity="com.example.coloros17ime.SettingsActivity"
+    android:supportsSwitchingToNextInputMethod="true">
+
     <subtype
-        android:label="Tiếng Việt (Telex / VNI)"
+        android:icon="@mipmap/ic_launcher"
         android:imeSubtypeLocale="vi_VN"
-        android:imeSubtypeMode="keyboard" />
+        android:imeSubtypeMode="keyboard"
+        android:label="Tiếng Việt (ColorOS 17 Glass)" />
+
     <subtype
-        android:label="English (QWERTY)"
+        android:icon="@mipmap/ic_launcher"
         android:imeSubtypeLocale="en_US"
-        android:imeSubtypeMode="keyboard" />
+        android:imeSubtypeMode="keyboard"
+        android:label="English (QWERTY)" />
 </input-method>
