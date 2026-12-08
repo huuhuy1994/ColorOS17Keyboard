@@ -31,6 +31,7 @@ import android.widget.TextView
 import kotlin.math.abs
 
 class ColorOS17IME : InputMethodService() {
+    private var shouldCapitalizeNext = false
 
     private lateinit var prefs: KeyboardPrefs
     private var isShifted = false
