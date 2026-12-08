@@ -11,8 +11,8 @@ android {
         applicationId = "com.example.coloros17ime"
         minSdk = 26
         targetSdk = 34
-        versionCode = 9
-        versionName = "9.0-coloros17-vector-glass"
+        versionCode = 10
+        versionName = "9.1-coloros17-vector-fix"
         vectorDrawables.useSupportLibrary = true
     }
 

@@ -43,7 +43,7 @@ object VietnameseDictionary {
 
     private fun stripAccents(input: String): String {
         val normalized = Normalizer.normalize(input, Normalizer.Form.NFD)
-        return normalized.replace(Regex("\p{InCombiningDiacriticalMarks}+"), "")
+        return normalized.replace(Regex("""\p{InCombiningDiacriticalMarks}+"""), "")
             .replace('đ', 'd')
             .replace('Đ', 'D')
             .lowercase()

@@ -253,17 +253,17 @@ class ColorOS17IME : InputMethodService() {
             1 -> {
                 lp.width = (screenWidth * 0.84f).toInt()
                 lp.gravity = Gravity.START
-                oneHandBtn.text = "◀ 1 tay"
+                oneHandLabel.text = "◀ 1 tay"
             }
             2 -> {
                 lp.width = (screenWidth * 0.84f).toInt()
                 lp.gravity = Gravity.END
-                oneHandBtn.text = "1 tay ▶"
+                oneHandLabel.text = "1 tay ▶"
             }
             else -> {
                 lp.width = LinearLayout.LayoutParams.MATCH_PARENT
                 lp.gravity = Gravity.CENTER_HORIZONTAL
-                oneHandBtn.text = "🤏 1 tay"
+                oneHandLabel.text = "🤏 1 tay"
             }
         }
         keysWrapper.layoutParams = lp
@@ -856,6 +856,39 @@ class ColorOS17IME : InputMethodService() {
                 }
             }
         }
+    }
+
+    private fun vibrateTap() {
+        val ms = prefs.vibrateMs
+        if (ms <= 0) return
+        try {
+            val vibrator = getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator
+            if (vibrator != null && vibrator.hasVibrator()) {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    vibrator.vibrate(VibrationEffect.createOneShot(ms.toLong(), VibrationEffect.DEFAULT_AMPLITUDE))
+                } else {
+                    @Suppress("DEPRECATION")
+                    vibrator.vibrate(ms.toLong())
+                }
+            }
+        } catch (_: Exception) {
+        }
+    }
+
+    private fun commitComposingIfNeeded() {
+        val ic = currentInputConnection ?: return
+        if (composingWord.isNotEmpty()) {
+            val word = composingWord.toString()
+            prefs.recordLearnedWord(word)
+            ic.finishComposingText()
+            composingWord.clear()
+            rawComposingWord.clear()
+            updateSuggestionBar()
+        }
+    }
+
+    private fun updateShiftVisual() {
+        // Shift state is refreshed on next key row build if needed
     }
 
     private fun updateSuggestionBar() {
