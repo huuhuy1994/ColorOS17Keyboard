@@ -5,6 +5,10 @@ import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
 import android.graphics.Color
+import android.graphics.PorterDuff
+import android.widget.ImageButton
+import android.widget.ImageView
+import android.graphics.drawable.GradientDrawable
 import android.graphics.Typeface
 import android.inputmethodservice.InputMethodService
 import android.os.Build
@@ -54,7 +58,8 @@ class ColorOS17IME : InputMethodService() {
     private lateinit var quickTrayScroll: HorizontalScrollView
     private lateinit var quickTrayContainer: LinearLayout
     private lateinit var langToggle: TextView
-    private lateinit var oneHandBtn: TextView
+    private lateinit var oneHandBtn: View
+    private lateinit var oneHandLabel: TextView
 
     private var popupWindow: PopupWindow? = null
     private var popupOptionViews = mutableListOf<TextView>()
@@ -94,8 +99,14 @@ class ColorOS17IME : InputMethodService() {
     private val quickEmojis = listOf("😂", "❤️", "👍", "🔥", "🙏", "😍", "😎", "🎉", "🤔", "✅", "😭", "✨")
 
     private fun isDarkTheme(): Boolean {
-        val nightMode = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
-        return nightMode == Configuration.UI_MODE_NIGHT_YES
+        return when (prefs.themeMode) {
+            1 -> false
+            2 -> true
+            else -> {
+                val nightMode = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
+                nightMode == Configuration.UI_MODE_NIGHT_YES
+            }
+        }
     }
 
     override fun onCreate() {
@@ -262,22 +273,33 @@ class ColorOS17IME : InputMethodService() {
         val dark = isDarkTheme()
         rootView.setBackgroundResource(if (dark) R.drawable.bg_panel_dark else R.drawable.bg_panel_light)
 
-        val chipBg = if (dark) R.drawable.key_special_dark else R.drawable.key_special_light
-        val chipText = if (dark) Color.parseColor("#E6EAF2") else Color.parseColor("#181C24")
+        val pillBg = if (dark) R.drawable.toolbar_pill_dark else R.drawable.toolbar_pill_light
+        val chipText = if (dark) Color.parseColor("#F1F5FF") else Color.parseColor("#161B26")
 
-        listOf(
-            langToggle,
-            rootView.findViewById<TextView>(R.id.btn_emoji_bar),
-            rootView.findViewById<TextView>(R.id.btn_clipboard_bar),
-            oneHandBtn,
-            rootView.findViewById<TextView>(R.id.btn_open_settings),
-            rootView.findViewById<TextView>(R.id.btn_hide_keyboard)
-        ).forEach {
-            it.setBackgroundResource(chipBg)
-            it.setTextColor(chipText)
+        val emojiBtn = rootView.findViewById<ImageButton>(R.id.btn_emoji_bar)
+        val clipBtn = rootView.findViewById<View>(R.id.btn_clipboard_bar)
+        val clipIcon = rootView.findViewById<ImageView>(R.id.img_clipboard_icon)
+        val clipLabel = rootView.findViewById<TextView>(R.id.tv_clipboard_label)
+        val oneHandIcon = rootView.findViewById<ImageView>(R.id.img_one_hand_icon)
+        val settingsBtn = rootView.findViewById<ImageButton>(R.id.btn_open_settings)
+        val hideBtn = rootView.findViewById<ImageButton>(R.id.btn_hide_keyboard)
+
+        langToggle.setBackgroundResource(pillBg)
+        langToggle.setTextColor(chipText)
+        emojiBtn.setBackgroundResource(pillBg)
+        clipBtn.setBackgroundResource(pillBg)
+        oneHandBtn.setBackgroundResource(pillBg)
+        settingsBtn.setBackgroundResource(pillBg)
+        hideBtn.setBackgroundResource(pillBg)
+
+        clipLabel.setTextColor(chipText)
+        oneHandLabel.setTextColor(chipText)
+        listOf(emojiBtn, clipIcon, oneHandIcon, settingsBtn, hideBtn).forEach { img ->
+            img.setColorFilter(chipText, PorterDuff.Mode.SRC_IN)
         }
         listOf(sugLeft, sugCenter, sugRight).forEach { it.setTextColor(chipText) }
 
+        rebuildQuickActionRow(dark, chipText)
         applyOneHandLayout()
         keysContainer.removeAllViews()
 
@@ -333,17 +355,42 @@ class ColorOS17IME : InputMethodService() {
             )
             typeface = if (code == "ENTER") Typeface.DEFAULT_BOLD else Typeface.create("sans-serif", Typeface.NORMAL)
 
+            val radiusPx = dpToPx(prefs.keyCornerDp).toFloat()
+            val alphaByte = ((prefs.keyOpacityPct.coerceIn(25, 95) / 100f) * 255).toInt().coerceIn(55, 245)
             if (code == "ENTER") {
-                setBackgroundResource(R.drawable.key_enter)
+                background = GradientDrawable(
+                    GradientDrawable.Orientation.TL_BR,
+                    intArrayOf(
+                        Color.argb((alphaByte + 25).coerceAtMost(250), 10, 108, 255),
+                        Color.argb((alphaByte + 25).coerceAtMost(250), 0, 168, 232)
+                    )
+                ).apply {
+                    cornerRadius = radiusPx
+                    setStroke(dpToPx(1f).coerceAtLeast(1), Color.argb(145, 255, 255, 255))
+                }
                 setTextColor(Color.WHITE)
             } else {
-                val bgRes = if (dark) {
-                    if (isSpecial) R.drawable.key_special_dark else R.drawable.key_normal_dark
+                val fillColor = if (dark) {
+                    if (isSpecial) Color.argb((alphaByte * 0.65f).toInt(), 58, 76, 114)
+                    else Color.argb(alphaByte, 255, 255, 255)
                 } else {
-                    if (isSpecial) R.drawable.key_special_light else R.drawable.key_normal_light
+                    if (isSpecial) Color.argb((alphaByte * 0.72f).toInt(), 210, 224, 244)
+                    else Color.argb(alphaByte, 255, 255, 255)
                 }
-                setBackgroundResource(bgRes)
-                setTextColor(if (dark) Color.parseColor("#ECEFF4") else Color.parseColor("#181C24"))
+                val strokeColor = if (dark) {
+                    if (isSpecial) Color.argb(72, 180, 212, 255)
+                    else Color.argb(115, 210, 230, 255)
+                } else {
+                    if (isSpecial) Color.argb(140, 255, 255, 255)
+                    else Color.argb(215, 255, 255, 255)
+                }
+                background = GradientDrawable().apply {
+                    shape = GradientDrawable.RECTANGLE
+                    setColor(fillColor)
+                    cornerRadius = radiusPx
+                    setStroke(dpToPx(1f).coerceAtLeast(1), strokeColor)
+                }
+                setTextColor(if (dark) Color.parseColor("#F5F8FF") else Color.parseColor("#111722"))
             }
 
             layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, weight).apply {
@@ -378,7 +425,7 @@ class ColorOS17IME : InputMethodService() {
                     longPressTriggered = false
                     v.isPressed = true
 
-                    if (!isSpecial && code != "SPACE" && !isPasswordField) {
+                    if (prefs.showKeyPreview && !isSpecial && code != "SPACE" && !isPasswordField) {
                         showSingleKeyPreview(tv, formatKeyLabel(code))
                     }
 
@@ -710,6 +757,107 @@ class ColorOS17IME : InputMethodService() {
         wordHistoryStack.clear()
     }
 
+    private fun rebuildQuickActionRow(dark: Boolean, textColor: Int) {
+        val scroll = rootView.findViewById<HorizontalScrollView>(R.id.quick_action_scroll)
+        val strip = rootView.findViewById<LinearLayout>(R.id.quick_action_strip)
+        strip.removeAllViews()
+
+        if (!prefs.showQuickActionRow || isPasswordField) {
+            scroll.visibility = View.GONE
+            return
+        }
+        scroll.visibility = View.VISIBLE
+
+        val items = listOf(
+            "◀" to "CURSOR_LEFT",
+            "▶" to "CURSOR_RIGHT",
+            "@" to "SYM:@",
+            "#" to "SYM:#",
+            "/" to "SYM:/",
+            "-" to "SYM:-",
+            "_" to "SYM:_",
+            ":" to "SYM::",
+            "?" to "SYM:?",
+            "!" to "SYM:!",
+            "%" to "SYM:%",
+            "&" to "SYM:&",
+            "All" to "CMD_SELECT_ALL",
+            "Copy" to "CMD_COPY"
+        )
+
+        val radiusPx = dpToPx((prefs.keyCornerDp - 3).coerceAtLeast(8)).toFloat()
+        val alphaByte = ((prefs.keyOpacityPct.coerceIn(25, 95) / 100f) * 215).toInt().coerceIn(45, 220)
+
+        items.forEach { (label, action) ->
+            val chip = TextView(this).apply {
+                text = label
+                gravity = Gravity.CENTER
+                setTextColor(textColor)
+                textSize = if (label.length <= 2) 13.5f else 11.5f
+                setTypeface(typeface, Typeface.BOLD)
+                val padH = dpToPx(if (label.length <= 2) 11 else 9)
+                setPadding(padH, 0, padH, 0)
+                background = GradientDrawable().apply {
+                    shape = GradientDrawable.RECTANGLE
+                    cornerRadius = radiusPx
+                    setColor(
+                        if (dark) Color.argb((alphaByte * 0.7f).toInt(), 54, 72, 108)
+                        else Color.argb(alphaByte, 255, 255, 255)
+                    )
+                    setStroke(
+                        dpToPx(0.8f).coerceAtLeast(1),
+                        if (dark) Color.argb(85, 190, 218, 255) else Color.argb(190, 255, 255, 255)
+                    )
+                }
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                    dpToPx(28)
+                ).apply {
+                    marginEnd = dpToPx(5)
+                }
+                setOnClickListener {
+                    vibrateTap()
+                    handleQuickAction(action)
+                }
+            }
+            strip.addView(chip)
+        }
+    }
+
+    private fun handleQuickAction(action: String) {
+        val ic = currentInputConnection ?: return
+        when (action) {
+            "CURSOR_LEFT" -> {
+                commitComposingIfNeeded()
+                ic.sendKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_LEFT))
+                ic.sendKeyEvent(KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_DPAD_LEFT))
+            }
+            "CURSOR_RIGHT" -> {
+                commitComposingIfNeeded()
+                ic.sendKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_RIGHT))
+                ic.sendKeyEvent(KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_DPAD_RIGHT))
+            }
+            "CMD_SELECT_ALL" -> {
+                commitComposingIfNeeded()
+                ic.performContextMenuAction(android.R.id.selectAll)
+            }
+            "CMD_COPY" -> {
+                commitComposingIfNeeded()
+                ic.performContextMenuAction(android.R.id.copy)
+            }
+            else -> {
+                if (action.startsWith("SYM:")) {
+                    val sym = action.removePrefix("SYM:")
+                    commitComposingIfNeeded()
+                    ic.commitText(sym, 1)
+                    shouldCapitalizeNext = false
+                    updateShiftVisual()
+                    updateSuggestionBar()
+                }
+            }
+        }
+    }
+
     private fun updateSuggestionBar() {
         if (isPasswordField || composingWord.isEmpty()) {
             suggestionStrip.visibility = View.GONE
@@ -718,11 +866,15 @@ class ColorOS17IME : InputMethodService() {
         val current = composingWord.toString()
         val raw = rawComposingWord.toString()
         val shortcutMatch = prefs.getShortcutMap()[current.lowercase()]
-        val dictSuggestion = VietnameseDictionary.suggestForCurrent(current, prefs.getLearnedWords())
+        val candidates = VietnameseDictionary.suggestCandidates(current, prefs.getLearnedWords())
+        val bestDict = candidates.firstOrNull { it.lowercase() != current.lowercase() } ?: candidates.firstOrNull()
+        val altCandidate = candidates.firstOrNull {
+            it.lowercase() != current.lowercase() && it != bestDict
+        }
 
-        sugLeft.text = if (raw != current) "\"$raw\"" else raw
-        sugCenter.text = shortcutMatch ?: dictSuggestion ?: current
-        sugRight.text = if (shortcutMatch != null || dictSuggestion != null) current else "?"
+        sugLeft.text = if (raw != current) "\"$raw\"" else current
+        sugCenter.text = shortcutMatch ?: bestDict ?: current
+        sugRight.text = altCandidate ?: if (shortcutMatch != null || bestDict != null) current else ""
         suggestionStrip.visibility = View.VISIBLE
     }
 

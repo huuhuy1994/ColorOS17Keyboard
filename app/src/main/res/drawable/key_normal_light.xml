@@ -2,24 +2,24 @@
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:state_pressed="true">
         <shape android:shape="rectangle">
-            <solid android:color="#B8D2FF" />
-            <stroke android:width="1dp" android:color="#6699FF" />
-            <corners android:radius="13dp" />
+            <solid android:color="#C3D8FA" />
+            <stroke android:width="1dp" android:color="#7CA6EB" />
+            <corners android:radius="12dp" />
         </shape>
     </item>
     <item>
         <layer-list>
             <item android:top="1.5dp">
                 <shape android:shape="rectangle">
-                    <solid android:color="#261B3B6F" />
-                    <corners android:radius="13dp" />
+                    <solid android:color="#1E1E355C" />
+                    <corners android:radius="12dp" />
                 </shape>
             </item>
             <item android:bottom="1.5dp">
                 <shape android:shape="rectangle">
-                    <solid android:color="#CCFFFFFF" />
-                    <stroke android:width="1dp" android:color="#E6FFFFFF" />
-                    <corners android:radius="13dp" />
+                    <solid android:color="#E0FFFFFF" />
+                    <stroke android:width="1dp" android:color="#F2FFFFFF" />
+                    <corners android:radius="12dp" />
                 </shape>
             </item>
         </layer-list>

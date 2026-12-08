@@ -1,6 +1,7 @@
 package com.example.coloros17ime
 
 import android.content.Context
+import java.text.Normalizer
 
 object VietnameseDictionary {
     private var loadedWords: List<String> = emptyList()
@@ -13,7 +14,12 @@ object VietnameseDictionary {
         "on" to "ơn", "xin" to "xin", "chao" to "chào", "dang" to "đang",
         "kiem" to "kiểm", "dangky" to "đăng ký", "gui" to "gửi", "hom" to "hôm",
         "tuan" to "tuần", "thang" to "tháng", "lam" to "làm", "giup" to "giúp",
-        "nhe" to "nhé", "dien" to "điện", "thoai" to "thoại", "tinh" to "tính"
+        "nhe" to "nhé", "dien" to "điện", "thoai" to "thoại", "tinh" to "tính",
+        "cung" to "cùng", "chan" to "chán", "tuyet" to "tuyết", "quyen" to "quyền",
+        "chuyen" to "chuyện", "nhanh" to "nhanh", "cham" to "chậm", "dep" to "đẹp",
+        "xau" to "xấu", "vui" to "vui", "buon" to "buồn", "kho" to "khó",
+        "de" to "dễ", "dung" to "đúng", "sai" to "sai", "nho" to "nhớ",
+        "quen" to "quên", "hieu" to "hiểu", "yeu" to "yêu", "thuong" to "thương"
     )
 
     private val nextWordBigrams = mapOf(
@@ -30,8 +36,18 @@ object VietnameseDictionary {
         "công" to listOf("việc", "ty", "tác"),
         "vui" to listOf("lòng", "vẻ", "mừng"),
         "trân" to listOf("trọng", "quý", "tình"),
-        "gửi" to listOf("anh", "chị", "em")
+        "gửi" to listOf("anh", "chị", "em"),
+        "vô" to listOf("cùng", "tận", "đối"),
+        "rất" to listOf("nhiều", "vui", "đẹp")
     )
+
+    private fun stripAccents(input: String): String {
+        val normalized = Normalizer.normalize(input, Normalizer.Form.NFD)
+        return normalized.replace(Regex("\p{InCombiningDiacriticalMarks}+"), "")
+            .replace('đ', 'd')
+            .replace('Đ', 'D')
+            .lowercase()
+    }
 
     fun ensureLoaded(context: Context) {
         if (initialized) return
@@ -45,32 +61,35 @@ object VietnameseDictionary {
         }
     }
 
-    fun suggestForCurrent(composing: String, learnedWords: List<String> = emptyList()): String? {
+    fun suggestCandidates(composing: String, learnedWords: List<String> = emptyList()): List<String> {
         val lower = composing.lowercase()
-        val corrected = fallbackCorrections[lower]
-        if (corrected != null && corrected != lower) {
-            return if (composing.firstOrNull()?.isUpperCase() == true) {
-                corrected.replaceFirstChar { it.uppercase() }
-            } else {
-                corrected
-            }
-        }
-        if (lower.length >= 2) {
-            val learnedMatch = learnedWords.firstOrNull {
-                it.lowercase().startsWith(lower) && it.lowercase() != lower
-            }
-            if (learnedMatch != null) return learnedMatch
+        val plain = stripAccents(composing)
+        val results = linkedSetOf<String>()
 
-            val assetMatch = loadedWords.firstOrNull { it.startsWith(lower) && it != lower }
-            if (assetMatch != null) {
-                return if (composing.firstOrNull()?.isUpperCase() == true) {
-                    assetMatch.replaceFirstChar { it.uppercase() }
-                } else {
-                    assetMatch
-                }
-            }
+        fallbackCorrections[lower]?.let { results.add(it) }
+        fallbackCorrections[plain]?.let { results.add(it) }
+
+        if (lower.length >= 2) {
+            learnedWords
+                .filter { it.lowercase().startsWith(lower) || stripAccents(it).startsWith(plain) }
+                .take(2)
+                .forEach { results.add(it) }
+
+            loadedWords
+                .filter { it.lowercase().startsWith(lower) || stripAccents(it).startsWith(plain) }
+                .take(3)
+                .forEach { results.add(it) }
         }
-        return null
+
+        if (composing.firstOrNull()?.isUpperCase() == true) {
+            return results.map { item -> item.replaceFirstChar { it.uppercase() } }
+        }
+        return results.toList()
+    }
+
+    fun suggestForCurrent(composing: String, learnedWords: List<String> = emptyList()): String? {
+        val candidates = suggestCandidates(composing, learnedWords)
+        return candidates.firstOrNull { it.lowercase() != composing.lowercase() } ?: candidates.firstOrNull()
     }
 
     fun predictNextWords(lastCommittedWord: String): List<String> {

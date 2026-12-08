@@ -3,7 +3,7 @@
     android:id="@+id/settings_scroll"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#E8F0FF"
+    android:background="#E4ECF8"
     android:padding="16dp">
 
     <LinearLayout
@@ -12,7 +12,6 @@
         android:layout_height="wrap_content"
         android:orientation="vertical">
 
-        <!-- Hero Glass Header Card -->
         <LinearLayout
             android:id="@+id/card_hero"
             android:layout_width="match_parent"
@@ -24,8 +23,8 @@
 
             <ImageView
                 android:id="@+id/img_hero_icon"
-                android:layout_width="56dp"
-                android:layout_height="56dp"
+                android:layout_width="54dp"
+                android:layout_height="54dp"
                 android:contentDescription="ColorOS 17 Icon"
                 android:src="@mipmap/ic_launcher" />
 
@@ -49,12 +48,11 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="3dp"
-                    android:text="Telex / VNI thông minh · Kính trong toàn cục"
+                    android:text="Kính trong suốt · Telex / VNI chuẩn xác"
                     android:textSize="13sp" />
             </LinearLayout>
         </LinearLayout>
 
-        <!-- Quick Setup & Smart Status Glass Card -->
         <LinearLayout
             android:id="@+id/card_setup"
             android:layout_width="match_parent"
@@ -95,9 +93,8 @@
                 android:textStyle="bold" />
         </LinearLayout>
 
-        <!-- Typing & Liquid Glass Feel Card -->
         <LinearLayout
-            android:id="@+id/card_typing"
+            android:id="@+id/card_theme"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
@@ -105,11 +102,54 @@
             android:orientation="vertical"
             android:padding="16dp">
 
+            <TextView
+                android:id="@+id/tv_theme_title"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Chế độ giao diện kính trong"
+                android:textStyle="bold" />
+
+            <RadioGroup
+                android:id="@+id/rg_theme_mode"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:orientation="horizontal">
+
+                <RadioButton
+                    android:id="@+id/rb_theme_auto"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Tự động" />
+
+                <RadioButton
+                    android:id="@+id/rb_theme_light"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Kính sáng" />
+
+                <RadioButton
+                    android:id="@+id/rb_theme_dark"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Kính tối" />
+            </RadioGroup>
+
             <Switch
                 android:id="@+id/sw_number_row"
                 android:layout_width="match_parent"
                 android:layout_height="46dp"
+                android:layout_marginTop="6dp"
                 android:text="Hiển thị hàng phím số trên cùng" />
+
+            <Switch
+                android:id="@+id/sw_quick_action_row"
+                android:layout_width="match_parent"
+                android:layout_height="46dp"
+                android:text="Hiển thị hàng phím chức năng &amp; ký tự nhanh" />
 
             <Switch
                 android:id="@+id/sw_auto_cap"
@@ -122,6 +162,28 @@
                 android:layout_width="match_parent"
                 android:layout_height="46dp"
                 android:text="Gõ đúp Space thành dấu chấm (. )" />
+
+            <Switch
+                android:id="@+id/sw_key_preview"
+                android:layout_width="match_parent"
+                android:layout_height="46dp"
+                android:text="Hiển thị bong bóng phím khi chạm" />
+
+            <TextView
+                android:id="@+id/tv_opacity_label"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:text="Độ phủ kính phím: 52%"
+                android:textStyle="bold" />
+
+            <SeekBar
+                android:id="@+id/sb_key_opacity"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:max="70"
+                android:progress="27" />
 
             <TextView
                 android:id="@+id/tv_height_label"
@@ -140,6 +202,22 @@
                 android:progress="6" />
 
             <TextView
+                android:id="@+id/tv_corner_label"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:text="Bo góc phím: 13 dp"
+                android:textStyle="bold" />
+
+            <SeekBar
+                android:id="@+id/sb_key_corner"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:max="10"
+                android:progress="5" />
+
+            <TextView
                 android:id="@+id/tv_vibrate_label"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -156,7 +234,6 @@
                 android:progress="14" />
         </LinearLayout>
 
-        <!-- Personal Shortcuts & Learned Dictionary Glass Card -->
         <LinearLayout
             android:id="@+id/card_dictionary"
             android:layout_width="match_parent"
@@ -207,7 +284,6 @@ dc=Dương Nội, Hà Đông, Hà Nội"
                 android:textAllCaps="false" />
         </LinearLayout>
 
-        <!-- Live Sandbox Glass Card -->
         <LinearLayout
             android:id="@+id/card_sandbox"
             android:layout_width="match_parent"
@@ -232,7 +308,7 @@ dc=Dương Nội, Hà Đông, Hà Nội"
                 android:layout_marginTop="8dp"
                 android:background="@drawable/key_special_light"
                 android:gravity="top|start"
-                android:hint="Chạm vào đây để gõ thử hiệu ứng kính trong &amp; gợi ý..."
+                android:hint="Gõ thử 'cungf', 'tuyets', 'nguoiw'..."
                 android:minHeight="72dp"
                 android:padding="12dp" />
         </LinearLayout>

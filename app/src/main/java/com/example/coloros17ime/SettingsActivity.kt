@@ -11,6 +11,8 @@ import android.widget.Button
 import android.widget.EditText
 import android.widget.ImageView
 import android.widget.LinearLayout
+import android.widget.RadioButton
+import android.widget.RadioGroup
 import android.widget.ScrollView
 import android.widget.SeekBar
 import android.widget.Switch
@@ -23,9 +25,15 @@ class SettingsActivity : AppCompatActivity() {
     private lateinit var prefs: KeyboardPrefs
     private lateinit var tvSmartStatus: TextView
 
-    private fun isDarkTheme(): Boolean {
-        val nightMode = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
-        return nightMode == Configuration.UI_MODE_NIGHT_YES
+    private fun isDarkEffective(): Boolean {
+        return when (prefs.themeMode) {
+            1 -> false
+            2 -> true
+            else -> {
+                val nightMode = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
+                nightMode == Configuration.UI_MODE_NIGHT_YES
+            }
+        }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -44,9 +52,29 @@ class SettingsActivity : AppCompatActivity() {
             imm.showInputMethodPicker()
         }
 
+        val rgTheme = findViewById<RadioGroup>(R.id.rg_theme_mode)
+        when (prefs.themeMode) {
+            1 -> findViewById<RadioButton>(R.id.rb_theme_light).isChecked = true
+            2 -> findViewById<RadioButton>(R.id.rb_theme_dark).isChecked = true
+            else -> findViewById<RadioButton>(R.id.rb_theme_auto).isChecked = true
+        }
+        rgTheme.setOnCheckedChangeListener { _, checkedId ->
+            prefs.themeMode = when (checkedId) {
+                R.id.rb_theme_light -> 1
+                R.id.rb_theme_dark -> 2
+                else -> 0
+            }
+            applyLiquidGlassTheme()
+        }
+
         findViewById<Switch>(R.id.sw_number_row).apply {
             isChecked = prefs.showNumberRow
             setOnCheckedChangeListener { _, checked -> prefs.showNumberRow = checked }
+        }
+
+        findViewById<Switch>(R.id.sw_quick_action_row).apply {
+            isChecked = prefs.showQuickActionRow
+            setOnCheckedChangeListener { _, checked -> prefs.showQuickActionRow = checked }
         }
 
         findViewById<Switch>(R.id.sw_auto_cap).apply {
@@ -59,6 +87,25 @@ class SettingsActivity : AppCompatActivity() {
             setOnCheckedChangeListener { _, checked -> prefs.doubleSpacePeriod = checked }
         }
 
+        findViewById<Switch>(R.id.sw_key_preview).apply {
+            isChecked = prefs.showKeyPreview
+            setOnCheckedChangeListener { _, checked -> prefs.showKeyPreview = checked }
+        }
+
+        val tvOpacity = findViewById<TextView>(R.id.tv_opacity_label)
+        val sbOpacity = findViewById<SeekBar>(R.id.sb_key_opacity)
+        sbOpacity.progress = (prefs.keyOpacityPct - 25).coerceIn(0, 70)
+        tvOpacity.text = "Độ phủ kính phím: ${prefs.keyOpacityPct}%"
+        sbOpacity.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(sb: SeekBar?, progress: Int, fromUser: Boolean) {
+                val pct = 25 + progress
+                prefs.keyOpacityPct = pct
+                tvOpacity.text = "Độ phủ kính phím: $pct%"
+            }
+            override fun onStartTrackingTouch(sb: SeekBar?) {}
+            override fun onStopTrackingTouch(sb: SeekBar?) {}
+        })
+
         val tvHeight = findViewById<TextView>(R.id.tv_height_label)
         val sbHeight = findViewById<SeekBar>(R.id.sb_key_height)
         sbHeight.progress = (prefs.keyHeightDp - 40).coerceIn(0, 16)
@@ -68,6 +115,20 @@ class SettingsActivity : AppCompatActivity() {
                 val dp = 40 + progress
                 prefs.keyHeightDp = dp
                 tvHeight.text = "Chiều cao phím: $dp dp"
+            }
+            override fun onStartTrackingTouch(sb: SeekBar?) {}
+            override fun onStopTrackingTouch(sb: SeekBar?) {}
+        })
+
+        val tvCorner = findViewById<TextView>(R.id.tv_corner_label)
+        val sbCorner = findViewById<SeekBar>(R.id.sb_key_corner)
+        sbCorner.progress = (prefs.keyCornerDp - 8).coerceIn(0, 10)
+        tvCorner.text = "Bo góc phím: ${prefs.keyCornerDp} dp"
+        sbCorner.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(sb: SeekBar?, progress: Int, fromUser: Boolean) {
+                val dp = 8 + progress
+                prefs.keyCornerDp = dp
+                tvCorner.text = "Bo góc phím: $dp dp"
             }
             override fun onStartTrackingTouch(sb: SeekBar?) {}
             override fun onStopTrackingTouch(sb: SeekBar?) {}
@@ -115,15 +176,15 @@ class SettingsActivity : AppCompatActivity() {
     }
 
     private fun applyLiquidGlassTheme() {
-        val dark = isDarkTheme()
+        val dark = isDarkEffective()
         val scroll = findViewById<ScrollView>(R.id.settings_scroll)
-        scroll.setBackgroundColor(if (dark) Color.parseColor("#0B0E18") else Color.parseColor("#E8F0FF"))
+        scroll.setBackgroundColor(if (dark) Color.parseColor("#0D1018") else Color.parseColor("#E4ECF8"))
 
         val cardBg = if (dark) R.drawable.glass_card_dark else R.drawable.glass_card_light
         listOf(
             R.id.card_hero,
             R.id.card_setup,
-            R.id.card_typing,
+            R.id.card_theme,
             R.id.card_dictionary,
             R.id.card_sandbox
         ).forEach { id ->
@@ -132,7 +193,7 @@ class SettingsActivity : AppCompatActivity() {
 
         findViewById<ImageView>(R.id.img_hero_icon).setImageResource(R.mipmap.ic_launcher)
 
-        val primaryText = if (dark) Color.parseColor("#F1F5FF") else Color.parseColor("#111827")
+        val primaryText = if (dark) Color.parseColor("#F2F5FC") else Color.parseColor("#161B26")
         val secondaryText = if (dark) Color.parseColor("#A7B6D4") else Color.parseColor("#4B5563")
         val chipBg = if (dark) R.drawable.key_special_dark else R.drawable.key_special_light
         val inputBg = if (dark) R.drawable.key_normal_dark else R.drawable.key_special_light
@@ -142,7 +203,10 @@ class SettingsActivity : AppCompatActivity() {
 
         listOf(
             R.id.tv_hero_title,
+            R.id.tv_theme_title,
+            R.id.tv_opacity_label,
             R.id.tv_height_label,
+            R.id.tv_corner_label,
             R.id.tv_vibrate_label,
             R.id.tv_shortcuts_title,
             R.id.tv_sandbox_label
@@ -152,7 +216,17 @@ class SettingsActivity : AppCompatActivity() {
 
         findViewById<TextView>(R.id.tv_hero_subtitle).setTextColor(secondaryText)
 
-        listOf(R.id.sw_number_row, R.id.sw_auto_cap, R.id.sw_double_space).forEach { id ->
+        listOf(R.id.rb_theme_auto, R.id.rb_theme_light, R.id.rb_theme_dark).forEach { id ->
+            findViewById<RadioButton>(id).setTextColor(primaryText)
+        }
+
+        listOf(
+            R.id.sw_number_row,
+            R.id.sw_quick_action_row,
+            R.id.sw_auto_cap,
+            R.id.sw_double_space,
+            R.id.sw_key_preview
+        ).forEach { id ->
             findViewById<Switch>(id).setTextColor(primaryText)
         }
 

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Frosted glass plate -->
+    <path
+        android:fillColor="#2EFFFFFF"
+        android:strokeWidth="1.6"
+        android:strokeColor="#A6FFFFFF"
+        android:pathData="M24,22 L84,22 A6,6 0 0 1 90,28 L90,80 A6,6 0 0 1 84,86 L24,86 A6,6 0 0 1 18,80 L18,28 A6,6 0 0 1 24,22 Z" />
+
+    <!-- Top row vector glass keys -->
+    <path
+        android:fillColor="#E6FFFFFF"
+        android:pathData="M27,32 L49,32 A4,4 0 0 1 53,36 L53,48 A4,4 0 0 1 49,52 L27,52 A4,4 0 0 1 23,48 L23,36 A4,4 0 0 1 27,32 Z" />
+    <path
+        android:fillColor="#B3FFFFFF"
+        android:pathData="M59,32 L81,32 A4,4 0 0 1 85,36 L85,48 A4,4 0 0 1 81,52 L59,52 A4,4 0 0 1 55,48 L55,36 A4,4 0 0 1 59,32 Z" />
+
+    <!-- Bottom row: compact key + accent spacebar -->
+    <path
+        android:fillColor="#A6FFFFFF"
+        android:pathData="M27,58 L39,58 A4,4 0 0 1 43,62 L43,74 A4,4 0 0 1 39,78 L27,78 A4,4 0 0 1 23,74 L23,62 A4,4 0 0 1 27,58 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M49,58 L81,58 A4,4 0 0 1 85,62 L85,74 A4,4 0 0 1 81,78 L49,78 A4,4 0 0 1 45,74 L45,62 A4,4 0 0 1 49,58 Z" />
+</vector>

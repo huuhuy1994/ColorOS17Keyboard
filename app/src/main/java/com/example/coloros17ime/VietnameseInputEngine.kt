@@ -29,37 +29,77 @@ object VietnameseInputEngine {
         val lastChar = chars[lastIdx]
         val lastLower = lastChar.lowercaseChar()
 
+        // 1. Stroke 'đ' (Telex: d -> đ on previous d/đ; VNI: 9 -> đ on previous d/đ)
         val isStrokeTrigger = (mode == Mode.TELEX && lowerChar == 'd') || (mode == Mode.VNI && lowerChar == '9')
         if (isStrokeTrigger) {
             if (lastLower == 'd') {
-                chars[lastIdx] = if (lastChar.isUpperCase()) 'Đ' else 'đ'
+                chars[lastIdx] = applyToneToBase('đ', 0, lastChar.isUpperCase())
                 return chars.joinToString("")
             }
             if (lastLower == 'đ') {
-                chars[lastIdx] = if (lastChar.isUpperCase()) 'D' else 'd'
+                chars[lastIdx] = applyToneToBase('d', 0, lastChar.isUpperCase())
                 return chars.joinToString("") + inputChar
             }
         }
 
-        val modifier = applyVowelModifier(lastLower, lowerChar, mode)
+        // 2. Adjacent vowel modifier (aa->â, aw->ă, ee->ê, oo->ô, ow->ơ, uw->ư in Telex; 6/7/8 in VNI)
+        val modifier = applyAdjacentVowelModifier(lastLower, lowerChar, mode)
         if (modifier != null) {
             val toneIdx = getToneIndex(lastLower)
-            val newChar = vowels[modifier]?.get(toneIdx) ?: modifier
-            chars[lastIdx] = if (lastChar.isUpperCase()) newChar.uppercaseChar() else newChar
+            chars[lastIdx] = applyToneToBase(modifier, toneIdx, lastChar.isUpperCase())
             return chars.joinToString("")
         }
 
-        val revertedBase = revertVowelModifier(lastLower, lowerChar, mode)
+        val revertedBase = revertAdjacentVowelModifier(lastLower, lowerChar, mode)
         if (revertedBase != null) {
             val toneIdx = getToneIndex(lastLower)
-            val restored = vowels[revertedBase]?.get(toneIdx) ?: revertedBase
-            chars[lastIdx] = if (lastChar.isUpperCase()) restored.uppercaseChar() else restored
+            chars[lastIdx] = applyToneToBase(revertedBase, toneIdx, lastChar.isUpperCase())
             return chars.joinToString("") + inputChar
         }
 
+        // 3. Compound 'w' (Telex) / '7' (VNI) for 'ươ', 'ư', 'ơ', 'ă'
+        val isCompoundHorn = (mode == Mode.TELEX && lowerChar == 'w') || (mode == Mode.VNI && lowerChar == '7')
+        if (isCompoundHorn) {
+            val vowelIndices = findAllVowelIndices(chars)
+            if (vowelIndices.isNotEmpty()) {
+                for (i in 0 until vowelIndices.size - 1) {
+                    val i1 = vowelIndices[i]
+                    val i2 = vowelIndices[i + 1]
+                    val b1 = getBaseVowel(chars[i1].lowercaseChar())
+                    val b2 = getBaseVowel(chars[i2].lowercaseChar())
+                    if ((b1 == 'u' || b1 == 'ư') && (b2 == 'o' || b2 == 'ơ')) {
+                        val t1 = getToneIndex(chars[i1].lowercaseChar())
+                        val t2 = getToneIndex(chars[i2].lowercaseChar())
+                        val tone = if (t2 != 0) t2 else t1
+                        chars[i1] = applyToneToBase('ư', 0, chars[i1].isUpperCase())
+                        chars[i2] = applyToneToBase('ơ', tone, chars[i2].isUpperCase())
+                        return chars.joinToString("")
+                    }
+                }
+                val targetIdx = vowelIndices.last()
+                val b = getBaseVowel(chars[targetIdx].lowercaseChar())
+                val tone = getToneIndex(chars[targetIdx].lowercaseChar())
+                when (b) {
+                    'u' -> {
+                        chars[targetIdx] = applyToneToBase('ư', tone, chars[targetIdx].isUpperCase())
+                        return chars.joinToString("")
+                    }
+                    'o' -> {
+                        chars[targetIdx] = applyToneToBase('ơ', tone, chars[targetIdx].isUpperCase())
+                        return chars.joinToString("")
+                    }
+                    'a' -> {
+                        chars[targetIdx] = applyToneToBase('ă', tone, chars[targetIdx].isUpperCase())
+                        return chars.joinToString("")
+                    }
+                }
+            }
+        }
+
+        // 4. Tone marks (s, f, r, x, j in Telex; 1..5 in VNI)
         val toneIndex = if (mode == Mode.TELEX) telexTones[lowerChar] else vniTones[lowerChar]
         if (toneIndex != null) {
-            val targetIdx = findVowelIndex(chars)
+            val targetIdx = findToneTargetIndex(chars)
             if (targetIdx != -1) {
                 val targetChar = chars[targetIdx]
                 val targetLower = targetChar.lowercaseChar()
@@ -67,34 +107,48 @@ object VietnameseInputEngine {
                 val existingTone = getToneIndex(targetLower)
                 if (base != null && vowels.containsKey(base)) {
                     if (existingTone == toneIndex) {
-                        chars[targetIdx] = if (targetChar.isUpperCase()) base.uppercaseChar() else base
+                        chars[targetIdx] = applyToneToBase(base, 0, targetChar.isUpperCase())
                         return chars.joinToString("") + inputChar
                     } else {
-                        val newChar = vowels[base]!![toneIndex]
-                        chars[targetIdx] = if (targetChar.isUpperCase()) newChar.uppercaseChar() else newChar
+                        for (idx in chars.indices) {
+                            if (idx != targetIdx) {
+                                val otherBase = getBaseVowel(chars[idx].lowercaseChar())
+                                val otherTone = getToneIndex(chars[idx].lowercaseChar())
+                                if (otherBase != null && otherTone != 0) {
+                                    chars[idx] = applyToneToBase(otherBase, 0, chars[idx].isUpperCase())
+                                }
+                            }
+                        }
+                        chars[targetIdx] = applyToneToBase(base, toneIndex, targetChar.isUpperCase())
                         return chars.joinToString("")
                     }
                 }
             }
         }
 
-        val isRemoveTone = (mode == Mode.TELEX && lowerChar == 'z') || (mode == Mode.VNI && lowerChar == '0')
-        if (isRemoveTone) {
-            val targetIdx = findVowelIndex(chars)
-            if (targetIdx != -1) {
-                val targetChar = chars[targetIdx]
-                val base = getBaseVowel(targetChar.lowercaseChar())
-                if (base != null && targetChar.lowercaseChar() != base) {
-                    chars[targetIdx] = if (targetChar.isUpperCase()) base.uppercaseChar() else base
-                    return chars.joinToString("")
+        // 5. Clear tone (z in Telex, 0 in VNI)
+        val isClearTone = (mode == Mode.TELEX && lowerChar == 'z') || (mode == Mode.VNI && lowerChar == '0')
+        if (isClearTone) {
+            var changed = false
+            for (i in chars.indices) {
+                val base = getBaseVowel(chars[i].lowercaseChar())
+                if (base != null && getToneIndex(chars[i].lowercaseChar()) != 0) {
+                    chars[i] = applyToneToBase(base, 0, chars[i].isUpperCase())
+                    changed = true
                 }
             }
+            if (changed) return chars.joinToString("")
         }
 
         return currentWord + inputChar
     }
 
-    private fun applyVowelModifier(prev: Char, curr: Char, mode: Mode): Char? {
+    private fun applyToneToBase(base: Char, toneIndex: Int, isUpper: Boolean): Char {
+        val c = vowels[base]?.get(toneIndex.coerceIn(0, 5)) ?: base
+        return if (isUpper) c.uppercaseChar() else c
+    }
+
+    private fun applyAdjacentVowelModifier(prev: Char, curr: Char, mode: Mode): Char? {
         val base = getBaseVowel(prev) ?: prev
         return if (mode == Mode.TELEX) {
             when {
@@ -119,7 +173,7 @@ object VietnameseInputEngine {
         }
     }
 
-    private fun revertVowelModifier(prev: Char, curr: Char, mode: Mode): Char? {
+    private fun revertAdjacentVowelModifier(prev: Char, curr: Char, mode: Mode): Char? {
         val base = getBaseVowel(prev) ?: prev
         return if (mode == Mode.TELEX) {
             when {
@@ -159,14 +213,36 @@ object VietnameseInputEngine {
         return 0
     }
 
-    private fun findVowelIndex(chars: List<Char>): Int {
-        for (i in chars.indices.reversed()) {
-            val base = getBaseVowel(chars[i].lowercaseChar())
-            if (base != null && base !in listOf('a', 'e', 'i', 'o', 'u', 'y')) return i
+    private fun findAllVowelIndices(chars: List<Char>): List<Int> {
+        val list = mutableListOf<Int>()
+        for (i in chars.indices) {
+            if (getBaseVowel(chars[i].lowercaseChar()) != null) {
+                list.add(i)
+            }
         }
-        for (i in chars.indices.reversed()) {
-            if (getBaseVowel(chars[i].lowercaseChar()) != null) return i
+        return list
+    }
+
+    private fun findToneTargetIndex(chars: List<Char>): Int {
+        val vIdx = findAllVowelIndices(chars)
+        if (vIdx.isEmpty()) return -1
+
+        for (i in vIdx.reversed()) {
+            val b = getBaseVowel(chars[i].lowercaseChar())
+            if (b in listOf('â', 'ă', 'ê', 'ô', 'ơ', 'ư')) return i
         }
-        return -1
+
+        if (vIdx.size >= 2) {
+            val i1 = vIdx[vIdx.size - 2]
+            val i2 = vIdx[vIdx.size - 1]
+            val b1 = getBaseVowel(chars[i1].lowercaseChar())
+            val b2 = getBaseVowel(chars[i2].lowercaseChar())
+            val hasTrailingConsonant = (i2 < chars.lastIndex)
+            if (b1 in listOf('o', 'u') && b2 in listOf('a', 'e', 'y')) {
+                return if (hasTrailingConsonant) i2 else i1
+            }
+        }
+
+        return vIdx.last()
     }
 }

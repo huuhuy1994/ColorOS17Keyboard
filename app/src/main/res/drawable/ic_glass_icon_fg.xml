@@ -1,64 +1,61 @@
 <?xml version="1.0" encoding="utf-8"?>
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- Frosted glass outer card -->
+    <!-- Frosted glass plate -->
     <item
-        android:left="16dp"
-        android:top="16dp"
-        android:right="16dp"
-        android:bottom="16dp">
+        android:left="18dp"
+        android:top="18dp"
+        android:right="18dp"
+        android:bottom="18dp">
         <shape android:shape="rectangle">
-            <solid android:color="#38FFFFFF" />
+            <solid android:color="#2EFFFFFF" />
             <stroke
-                android:width="2dp"
-                android:color="#99FFFFFF" />
-            <corners android:radius="26dp" />
+                android:width="1.5dp"
+                android:color="#88FFFFFF" />
+            <corners android:radius="24dp" />
         </shape>
     </item>
-    <!-- Top specular highlight -->
-    <item
-        android:left="20dp"
-        android:top="19dp"
-        android:right="20dp"
-        android:bottom="66dp">
-        <shape android:shape="rectangle">
-            <solid android:color="#44FFFFFF" />
-            <corners
-                android:topLeftRadius="22dp"
-                android:topRightRadius="22dp"
-                android:bottomLeftRadius="6dp"
-                android:bottomRightRadius="6dp" />
-        </shape>
-    </item>
-    <!-- Keycaps inside frosted glass -->
+
+    <!-- Stylized "C / 17" Glass Keycap Top Row -->
     <item
         android:left="26dp"
-        android:top="34dp"
+        android:top="30dp"
+        android:right="58dp"
+        android:bottom="58dp">
+        <shape android:shape="rectangle">
+            <solid android:color="#E6FFFFFF" />
+            <corners android:radius="7dp" />
+        </shape>
+    </item>
+    <item
+        android:left="54dp"
+        android:top="30dp"
         android:right="26dp"
         android:bottom="58dp">
         <shape android:shape="rectangle">
-            <solid android:color="#D9FFFFFF" />
-            <corners android:radius="5dp" />
+            <solid android:color="#99FFFFFF" />
+            <corners android:radius="7dp" />
         </shape>
     </item>
+
+    <!-- Bottom Row: Compact Key + Wide Accent Spacebar -->
     <item
         android:left="26dp"
         android:top="54dp"
-        android:right="54dp"
-        android:bottom="38dp">
+        android:right="68dp"
+        android:bottom="34dp">
         <shape android:shape="rectangle">
             <solid android:color="#B3FFFFFF" />
-            <corners android:radius="5dp" />
+            <corners android:radius="7dp" />
         </shape>
     </item>
-    <!-- Smart accent key -->
     <item
-        android:left="58dp"
+        android:left="44dp"
         android:top="54dp"
         android:right="26dp"
-        android:bottom="38dp">
+        android:bottom="34dp">
         <shape android:shape="rectangle">
             <solid android:color="#FFFFFF" />
-            <corners android:radius="5dp" />
+            <corners android:radius="7dp" />
         </shape>
     </item>
 </layer-list>
