@@ -19,6 +19,11 @@ class VietnameseInputEngineTest {
         return word
     }
 
+    private fun typeAndCommit(seq: String, config: Config = Config()): String {
+        val composed = type(seq, config)
+        return VietnameseInputEngine.autoRestoreIfInvalidVietnamese(composed, seq, config) ?: composed
+    }
+
     @Test
     fun freeToneAndHornPlacement() {
         assertEquals("cùng", type("cungf"))
@@ -74,19 +79,24 @@ class VietnameseInputEngineTest {
     }
 
     @Test
-    fun autoRestoreEnglishInTelex() {
+    fun coloros17AndAutoRestoreEnglishInTelex() {
         val cfg = Config(autoRestoreEnglish = true)
-        val screenComposed = type("screen", cfg)
-        assertEquals("screen", VietnameseInputEngine.autoRestoreIfInvalidVietnamese(screenComposed, "screen", cfg))
+        // Must NEVER turn into "coloorrooss17" or "côl" while typing!
+        assertEquals("coloros", type("coloros", cfg))
+        assertEquals("coloros17", type("coloros17", cfg))
+        assertEquals("coloros", typeAndCommit("coloros", cfg))
+        assertEquals("screen", typeAndCommit("screen", cfg))
+        assertEquals("windows", typeAndCommit("windows", cfg))
+        assertEquals("android", typeAndCommit("android", cfg))
+        assertEquals("kotlin", typeAndCommit("kotlin", cfg))
+        assertEquals("server", typeAndCommit("server", cfg))
+        assertEquals("coffee", typeAndCommit("coffee", cfg))
+        assertEquals("google", typeAndCommit("google", cfg))
+        assertEquals("software", typeAndCommit("software", cfg))
+        assertEquals("password", typeAndCommit("password", cfg))
 
-        val windowsComposed = type("windows", cfg)
-        assertEquals("windows", VietnameseInputEngine.autoRestoreIfInvalidVietnamese(windowsComposed, "windows", cfg))
-
-        val serverComposed = type("server", cfg)
-        assertEquals("server", VietnameseInputEngine.autoRestoreIfInvalidVietnamese(serverComposed, "server", cfg))
-
-        val coffeeComposed = type("coffee", cfg)
-        assertEquals("coffee", VietnameseInputEngine.autoRestoreIfInvalidVietnamese(coffeeComposed, "coffee", cfg))
+        // Clean ASCII composed word after manual undo must NEVER be inflated by rawSequence
+        assertNull(VietnameseInputEngine.autoRestoreIfInvalidVietnamese("card", "carrd", cfg))
 
         // Valid Vietnamese must NOT be reverted
         val vietComposed = type("nguoiwf", cfg)
@@ -94,10 +104,24 @@ class VietnameseInputEngineTest {
     }
 
     @Test
-    fun dictionaryAndDynamicHitbox() {
-        DictionaryManager.loadWords(listOf("cùng", "cũng", "người", "tuyết", "tuyệt"))
-        val suggestions = DictionaryManager.suggestCandidates("ko")
-        assertTrue("Expected 'không' for shorthand 'ko'", suggestions.contains("không"))
+    fun smartDictionaryFuzzyTypoAndBigrams() {
+        DictionaryManager.loadWords(listOf("cùng", "cũng", "người", "tuyết", "tuyệt", "không", "được"))
+
+        // Shorthand expansion
+        assertTrue(DictionaryManager.suggestCandidates("ko").contains("không"))
+        assertTrue(DictionaryManager.suggestCandidates("dc").contains("được"))
+
+        // Fuzzy typo fix (QWERTY adjacent key slip)
+        assertTrue(DictionaryManager.suggestCandidates("khonh").contains("không"))
+        assertTrue(DictionaryManager.suggestCandidates("dupc").contains("được"))
+
+        // Rich Vietnamese next-word bigrams + contextual emoji
+        val afterCam = DictionaryManager.predictNextWords("cảm")
+        assertEquals("ơn", afterCam.first())
+        assertTrue(afterCam.contains("🙏"))
+
+        val afterBan = DictionaryManager.predictNextWords("bàn")
+        assertEquals("phím", afterBan.first())
 
         val nextAfterQ = DynamicHitboxModel.predictedNextKeys("q", isVietnamese = true)
         assertTrue(nextAfterQ.contains("u"))

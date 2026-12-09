@@ -1,14 +1,12 @@
 package com.example.coloros17ime.core.engine
 
 /**
- * Pure-Kotlin Vietnamese typing engine supporting:
- * - Telex, Telex Extended (w -> ư, [ -> ơ, ] -> ư), and VNI
- * - Free tone & modifier placement anywhere in a syllable (cungf, tuyetes, nguoifw, duongdw)
- * - Accurate gi- and qu- initial consonant rules (quas -> quá, gias -> giá, gis -> gí, giuongwf -> giường)
- * - Smart uơ -> ươ auto-upgrade when coda is added (thuở vs thước, hươu)
- * - New-style (hoà/khoẻ/thuý) & Old-style (hòa/khỏe/thúy) tone rules
- * - Double-tap undo (cungff -> cungf, ddd -> dd, aaa -> aa)
- * - Auto-Restore English: detects invalid Vietnamese phonotactics / English words and restores clean ASCII
+ * Pure-Kotlin Vietnamese typing engine v12.0:
+ * - Strict phonotactic structure guard BEFORE applying Telex/VNI modifiers:
+ *   prevents mangling non-Vietnamese tokens like "coloros17", "screen", "windows", "android", "kotlin".
+ * - Clean ASCII guard in Auto-Restore: never inflates manual double-tap undos (fixes "coloorrooss17").
+ * - Full Telex / Telex Extended / VNI, free tone & modifier placement, gi-/qu-/uơ->ươ rules,
+ *   toggleable New-style (hoà/khoẻ/thuý) & Old-style (hòa/khỏe/thúy) tone rules.
  */
 object VietnameseInputEngine {
     enum class Mode { TELEX, VNI }
@@ -56,25 +54,25 @@ object VietnameseInputEngine {
         "browser", "driver", "design", "system", "version", "import", "export", "buffer",
         "render", "shader", "canvas", "layout", "thread", "stream", "string", "status",
         "config", "folder", "upload", "download", "network", "youtube", "facebook", "shopee",
-        "tiktok", "chrome", "apple", "iphone", "samsung", "xiaomi", "project", "feature",
-        "search", "setting", "settings", "account", "message", "profile", "service", "support",
-        "review", "scroll", "switch", "script", "source", "target", "cursor", "format",
-        "backup", "restore", "delete", "select", "insert", "return", "public", "private",
-        "object", "number", "letter", "symbol", "button", "dialog", "widget", "border",
-        "shadow", "radius", "corner", "height", "opacity", "haptic", "slider", "toggle",
-        "filter", "picker", "viewer", "editor", "reader", "writer", "worker", "helper",
-        "runner", "tester", "master", "branch", "commit", "merged", "forest", "flower",
-        "friend", "family", "school", "market", "street", "bridge", "doctor", "lawyer",
-        "player", "singer", "winner", "dinner", "summer", "winter", "spring", "autumn",
-        "monday", "friday", "sunday", "august", "please", "thanks", "better", "before",
-        "after", "always", "never", "under", "water", "power", "paper", "music", "movie",
-        "video", "photo", "image", "audio", "voice", "sound", "world", "hello", "sorry",
-        "happy", "great", "super", "smart", "clear", "clean", "fresh", "sweet", "green",
-        "white", "black", "light", "night", "right", "first", "third", "short", "start",
-        "press", "enter", "space", "shift", "paste", "share", "store", "order", "check",
-        "click", "touch", "swipe", "track", "style", "theme", "color", "model", "pixel",
-        "frame", "speed", "error", "issue", "crash", "patch", "draft", "notes", "board",
-        "panel", "strip"
+        "tiktok", "chrome", "apple", "iphone", "samsung", "xiaomi", "oppo", "oneplus",
+        "project", "feature", "search", "setting", "settings", "account", "message", "profile",
+        "service", "support", "review", "scroll", "switch", "script", "source", "target",
+        "cursor", "format", "backup", "restore", "delete", "select", "insert", "return",
+        "public", "private", "object", "number", "letter", "symbol", "button", "dialog",
+        "widget", "border", "shadow", "radius", "corner", "height", "opacity", "haptic",
+        "slider", "toggle", "filter", "picker", "viewer", "editor", "reader", "writer",
+        "worker", "helper", "runner", "tester", "master", "branch", "commit", "merged",
+        "forest", "flower", "friend", "family", "school", "market", "street", "bridge",
+        "doctor", "lawyer", "player", "singer", "winner", "dinner", "summer", "winter",
+        "spring", "autumn", "monday", "friday", "sunday", "august", "please", "thanks",
+        "better", "before", "after", "always", "never", "under", "water", "power", "paper",
+        "music", "movie", "video", "photo", "image", "audio", "voice", "sound", "world",
+        "hello", "sorry", "happy", "great", "super", "smart", "clear", "clean", "fresh",
+        "sweet", "green", "white", "black", "light", "night", "right", "first", "third",
+        "short", "start", "press", "enter", "space", "shift", "paste", "share", "store",
+        "order", "check", "click", "touch", "swipe", "track", "style", "theme", "color",
+        "model", "pixel", "frame", "speed", "error", "issue", "crash", "patch", "draft",
+        "notes", "board", "panel", "strip", "frost", "frosted", "blur", "micro", "gemini"
     )
 
     fun processWord(currentWord: String, inputChar: Char, config: Config = Config()): String {
@@ -98,6 +96,13 @@ object VietnameseInputEngine {
             return currentWord + inputChar
         }
 
+        // CRITICAL PHONOTACTIC GUARD:
+        // Never apply Telex/VNI modifiers once the syllable already breaks Vietnamese structure
+        // (e.g., "col" has illegal coda 'l', "scr" has illegal onset "scr", "colo" has 2 vowel groups).
+        if (!isValidVietnameseStructureSoFar(currentWord)) {
+            return currentWord + inputChar
+        }
+
         val chars = currentWord.toMutableList()
 
         // 1. Stroke 'đ' (Telex: d -> đ at initial or adjacent d; VNI: 9)
@@ -117,7 +122,7 @@ object VietnameseInputEngine {
             }
         }
 
-        // 2. Circumflex modifiers anywhere in the syllable (aa->â, ee->ê, oo->ô; VNI 6)
+        // 2. Circumflex modifiers (aa->â, ee->ê, oo->ô; VNI 6)
         val circumflexResult = tryCircumflex(chars, inputChar, lower, config)
         if (circumflexResult != null) return circumflexResult
 
@@ -155,8 +160,9 @@ object VietnameseInputEngine {
     }
 
     /**
-     * Evaluates whether a composed word is actually an English / non-Vietnamese token
-     * that got accidentally modified by Telex (e.g., "screen" -> "scrên", "windows" -> "winđớ").
+     * Auto-restores clean English ASCII if Telex accidentally transformed an English word
+     * (e.g. "google" -> "gôgle", "server" -> "sẻver", "coffee" -> "cofee", "password" -> "pasword").
+     * NEVER overwrites an already-clean ASCII word with an inflated double-tap-undo raw sequence!
      */
     fun autoRestoreIfInvalidVietnamese(
         composedWord: String,
@@ -170,10 +176,30 @@ object VietnameseInputEngine {
         val rawLower = rawSequence.lowercase()
         if (rawLower in commonEnglishWords) return rawSequence
 
+        // If composedWord has NO Vietnamese diacritics (pure ASCII), do NOT overwrite it with rawSequence
+        val hasDiacritics = composedWord.any { it.code > 127 }
+        if (!hasDiacritics) return null
+
         if (!isValidVietnameseSyllable(composedWord)) {
             return rawSequence
         }
         return null
+    }
+
+    /**
+     * Checks whether a partial or complete syllable still obeys Vietnamese phonotactics
+     * (allows consonant-only prefix like "d", "tr", "ng" before vowels are typed).
+     */
+    fun isValidVietnameseStructureSoFar(word: String): Boolean {
+        if (word.isEmpty() || word.length > 8) return false
+        val lower = word.lowercase()
+        if (lower.any { it == 'f' || it == 'j' || it == 'w' || it == 'z' }) return false
+
+        val firstVowel = lower.indexOfFirst { getBaseVowel(it) != null }
+        if (firstVowel == -1) {
+            return lower in validVietnameseOnsets
+        }
+        return isValidVietnameseSyllable(word)
     }
 
     fun isValidVietnameseSyllable(word: String): Boolean {

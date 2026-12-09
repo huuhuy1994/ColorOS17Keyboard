@@ -3,12 +3,13 @@ package com.example.coloros17ime.ui.keyboard
 import android.graphics.RectF
 
 enum class KeyType { NORMAL, SPECIAL, SPACE, ENTER }
-enum class KeyboardMode { QWERTY, SYMBOLS, NUMPAD }
+enum class KeyboardMode { QWERTY, SYMBOLS, SYMBOLS_EXTRA, NUMPAD, T9 }
 
 data class KeySpec(
     val code: String,
     val weight: Float = 1f,
-    val type: KeyType = KeyType.NORMAL
+    val type: KeyType = KeyType.NORMAL,
+    val subHint: String? = null
 )
 
 data class DrawnKey(
@@ -22,16 +23,45 @@ object KeyboardLayouts {
         .map { KeySpec(it) }
 
     val qwertyRows: List<List<KeySpec>> = listOf(
-        listOf("q", "w", "e", "r", "t", "y", "u", "i", "o", "p").map { KeySpec(it) },
-        listOf("a", "s", "d", "f", "g", "h", "j", "k", "l").map { KeySpec(it) },
+        listOf(
+            KeySpec("q", subHint = "@"),
+            KeySpec("w", subHint = "#"),
+            KeySpec("e", subHint = "ê"),
+            KeySpec("r", subHint = "$"),
+            KeySpec("t", subHint = "%"),
+            KeySpec("y", subHint = "ý"),
+            KeySpec("u", subHint = "ư"),
+            KeySpec("i", subHint = "í"),
+            KeySpec("o", subHint = "ô"),
+            KeySpec("p", subHint = "/")
+        ),
+        listOf(
+            KeySpec("a", subHint = "â"),
+            KeySpec("s", subHint = "&"),
+            KeySpec("d", subHint = "đ"),
+            KeySpec("f", subHint = "-"),
+            KeySpec("g", subHint = "+"),
+            KeySpec("h", subHint = "("),
+            KeySpec("j", subHint = ")"),
+            KeySpec("k", subHint = ":"),
+            KeySpec("l", subHint = ";")
+        ),
         listOf(KeySpec("SHIFT", 1.48f, KeyType.SPECIAL)) +
-            listOf("z", "x", "c", "v", "b", "n", "m").map { KeySpec(it) } +
+            listOf(
+                KeySpec("z", subHint = "*"),
+                KeySpec("x", subHint = "\""),
+                KeySpec("c", subHint = "'"),
+                KeySpec("v", subHint = "_"),
+                KeySpec("b", subHint = "="),
+                KeySpec("n", subHint = "!"),
+                KeySpec("m", subHint = "?")
+            ) +
             listOf(KeySpec("DEL", 1.48f, KeyType.SPECIAL)),
         listOf(
             KeySpec("SYM", 1.45f, KeyType.SPECIAL),
             KeySpec(",", 1.0f, KeyType.NORMAL),
             KeySpec("SPACE", 4.5f, KeyType.SPACE),
-            KeySpec(".", 1.0f, KeyType.NORMAL),
+            KeySpec(".", 1.0f, KeyType.NORMAL, subHint = "?"),
             KeySpec("ENTER", 1.6f, KeyType.ENTER)
         )
     )
@@ -39,7 +69,7 @@ object KeyboardLayouts {
     val symbolRows: List<List<KeySpec>> = listOf(
         listOf("1", "2", "3", "4", "5", "6", "7", "8", "9", "0").map { KeySpec(it) },
         listOf("@", "#", "$", "%", "&", "-", "+", "(", ")", "/").map { KeySpec(it) },
-        listOf(KeySpec("ABC", 1.48f, KeyType.SPECIAL)) +
+        listOf(KeySpec("SYM2", 1.48f, KeyType.SPECIAL)) +
             listOf("*", "\"", "'", ":", ";", "!", "?").map { KeySpec(it) } +
             listOf(KeySpec("DEL", 1.48f, KeyType.SPECIAL)),
         listOf(
@@ -48,6 +78,48 @@ object KeyboardLayouts {
             KeySpec("SPACE", 4.5f, KeyType.SPACE),
             KeySpec(".", 1.0f, KeyType.NORMAL),
             KeySpec("ENTER", 1.6f, KeyType.ENTER)
+        )
+    )
+
+    val symbolExtraRows: List<List<KeySpec>> = listOf(
+        listOf("~", "`", "|", "•", "√", "π", "÷", "×", "₫", "€").map { KeySpec(it) },
+        listOf("£", "¥", "^", "°", "=", "{", "}", "\\", "[", "]").map { KeySpec(it) },
+        listOf(KeySpec("SYM", 1.48f, KeyType.SPECIAL)) +
+            listOf("_", "<", ">", "«", "»", "…", "©").map { KeySpec(it) } +
+            listOf(KeySpec("DEL", 1.48f, KeyType.SPECIAL)),
+        listOf(
+            KeySpec("ABC", 1.45f, KeyType.SPECIAL),
+            KeySpec(",", 1.0f, KeyType.NORMAL),
+            KeySpec("SPACE", 4.5f, KeyType.SPACE),
+            KeySpec(".", 1.0f, KeyType.NORMAL),
+            KeySpec("ENTER", 1.6f, KeyType.ENTER)
+        )
+    )
+
+    val t9Rows: List<List<KeySpec>> = listOf(
+        listOf(
+            KeySpec("T9_1", 1.25f, KeyType.NORMAL, subHint = ".,?!"),
+            KeySpec("T9_2", 1.25f, KeyType.NORMAL, subHint = "ABC"),
+            KeySpec("T9_3", 1.25f, KeyType.NORMAL, subHint = "DEF"),
+            KeySpec("DEL", 0.95f, KeyType.SPECIAL)
+        ),
+        listOf(
+            KeySpec("T9_4", 1.25f, KeyType.NORMAL, subHint = "GHI"),
+            KeySpec("T9_5", 1.25f, KeyType.NORMAL, subHint = "JKL"),
+            KeySpec("T9_6", 1.25f, KeyType.NORMAL, subHint = "MNO"),
+            KeySpec("SHIFT", 0.95f, KeyType.SPECIAL)
+        ),
+        listOf(
+            KeySpec("T9_7", 1.25f, KeyType.NORMAL, subHint = "PQRS"),
+            KeySpec("T9_8", 1.25f, KeyType.NORMAL, subHint = "TUV"),
+            KeySpec("T9_9", 1.25f, KeyType.NORMAL, subHint = "WXYZ"),
+            KeySpec("ABC", 0.95f, KeyType.SPECIAL)
+        ),
+        listOf(
+            KeySpec("SYM", 1.0f, KeyType.SPECIAL),
+            KeySpec("SPACE", 2.0f, KeyType.SPACE),
+            KeySpec(".", 0.8f, KeyType.NORMAL),
+            KeySpec("ENTER", 1.1f, KeyType.ENTER)
         )
     )
 
@@ -64,15 +136,33 @@ object KeyboardLayouts {
     )
 
     val longPressVariants: Map<String, List<String>> = mapOf(
-        "a" to listOf("à", "á", "ả", "ã", "ạ", "ă", "â"),
-        "e" to listOf("è", "é", "ẻ", "ẽ", "ẹ", "ê"),
-        "i" to listOf("ì", "í", "ỉ", "ĩ", "ị"),
-        "o" to listOf("ò", "ó", "ỏ", "õ", "ọ", "ô", "ơ"),
-        "u" to listOf("ù", "ú", "ủ", "ũ", "ụ", "ư"),
-        "y" to listOf("ỳ", "ý", "ỷ", "ỹ", "ỵ"),
+        "q" to listOf("@", "1"),
+        "w" to listOf("#", "2"),
+        "e" to listOf("ê", "è", "é", "ẻ", "ẽ", "ẹ"),
+        "r" to listOf("$", "₫", "€"),
+        "t" to listOf("%", "~"),
+        "y" to listOf("ý", "ỳ", "ỷ", "ỹ", "ỵ"),
+        "u" to listOf("ư", "ù", "ú", "ủ", "ũ", "ụ"),
+        "i" to listOf("í", "ì", "ỉ", "ĩ", "ị"),
+        "o" to listOf("ô", "ơ", "ò", "ó", "ỏ", "õ", "ọ"),
+        "p" to listOf("/", "\\"),
+        "a" to listOf("â", "ă", "à", "á", "ả", "ã", "ạ"),
+        "s" to listOf("&", "ß"),
         "d" to listOf("đ"),
-        "s" to listOf("ß", "$"),
+        "f" to listOf("-", "–", "—"),
+        "g" to listOf("+", "±"),
+        "h" to listOf("(", "["),
+        "j" to listOf(")", "]"),
+        "k" to listOf(":", "°"),
+        "l" to listOf(";", "|"),
+        "z" to listOf("*", "×"),
+        "x" to listOf("\"", "“", "”"),
+        "c" to listOf("'", "`"),
+        "v" to listOf("_", "^"),
+        "b" to listOf("=", "≈", "≠"),
+        "n" to listOf("!", "¡"),
+        "m" to listOf("?", "¿"),
         "0" to listOf("+", "°", "*"),
-        "." to listOf(",", "?", "!", "…", "@", ".vn", ".com")
+        "." to listOf("?", "!", ",", "…", "@", ".vn", ".com")
     )
 }

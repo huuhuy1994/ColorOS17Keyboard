@@ -8,6 +8,60 @@ class KeyboardPrefs(context: Context) {
     private val prefs: SharedPreferences =
         safeContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
+    init {
+        migrateLegacyPrefsIfNeeded(context)
+    }
+
+    /**
+     * Automatically migrates user preferences from older v10-v13 pref files into the
+     * permanent `coloros17_ime_prefs_stable` file so future in-place updates NEVER reset settings.
+     */
+    private fun migrateLegacyPrefsIfNeeded(originalContext: Context) {
+        if (prefs.getBoolean("_migrated_to_stable", false)) return
+        val legacyNames = listOf(
+            "coloros17_ime_prefs_v13",
+            "coloros17_ime_prefs_v12",
+            "coloros17_ime_prefs_v11",
+            "coloros17_ime_prefs"
+        )
+        val editor = prefs.edit()
+        for (name in legacyNames) {
+            val src = try {
+                safeContext.getSharedPreferences(name, Context.MODE_PRIVATE)
+            } catch (_: Exception) {
+                null
+            }
+            val map = src?.all.orEmpty()
+            if (map.isNotEmpty()) {
+                copyMapToEditor(map, editor)
+                break
+            }
+            val origSrc = try {
+                originalContext.getSharedPreferences(name, Context.MODE_PRIVATE)
+            } catch (_: Exception) {
+                null
+            }
+            val origMap = origSrc?.all.orEmpty()
+            if (origMap.isNotEmpty()) {
+                copyMapToEditor(origMap, editor)
+                break
+            }
+        }
+        editor.putBoolean("_migrated_to_stable", true).apply()
+    }
+
+    private fun copyMapToEditor(map: Map<String, *>, editor: SharedPreferences.Editor) {
+        map.forEach { (k, v) ->
+            when (v) {
+                is Boolean -> editor.putBoolean(k, v)
+                is Int -> editor.putInt(k, v)
+                is Long -> editor.putLong(k, v)
+                is Float -> editor.putFloat(k, v)
+                is String -> editor.putString(k, v)
+            }
+        }
+    }
+
     fun registerListener(listener: SharedPreferences.OnSharedPreferenceChangeListener) {
         prefs.registerOnSharedPreferenceChangeListener(listener)
     }
@@ -21,10 +75,24 @@ class KeyboardPrefs(context: Context) {
         get() = prefs.getInt("input_mode", 0)
         set(value) = prefs.edit().putInt("input_mode", value.coerceIn(0, 2)).apply()
 
-    // 0: Auto System, 1: Light Glass, 2: Dark Glass
+    // 0: Auto System, 1: Light Frosted Glass, 2: Dark Frosted Glass
     var themeMode: Int
         get() = prefs.getInt("theme_mode", 0)
         set(value) = prefs.edit().putInt("theme_mode", value.coerceIn(0, 2)).apply()
+
+    // 0: ColorOS Default, 1: Porcelain Ice, 2: Glacier Blue, 3: Obsidian Smoke, 4: Aurora Lavender
+    var glassPreset: Int
+        get() = prefs.getInt("glass_preset", 0)
+        set(value) = prefs.edit().putInt("glass_preset", value.coerceIn(0, 4)).apply()
+
+    // 0: ColorOS Sans, 1: Rounded/Light, 2: Bold, 3: Monospace
+    var keyFontStyle: Int
+        get() = prefs.getInt("key_font_style", 0)
+        set(value) = prefs.edit().putInt("key_font_style", value.coerceIn(0, 3)).apply()
+
+    var wallpaperRevision: Long
+        get() = prefs.getLong("wallpaper_rev", 0L)
+        set(value) = prefs.edit().putLong("wallpaper_rev", value).apply()
 
     var useDynamicColor: Boolean
         get() = prefs.getBoolean("use_dynamic_color", false)
@@ -38,6 +106,14 @@ class KeyboardPrefs(context: Context) {
         get() = prefs.getBoolean("show_quick_action_row", true)
         set(value) = prefs.edit().putBoolean("show_quick_action_row", value).apply()
 
+    var showSubHints: Boolean
+        get() = prefs.getBoolean("show_sub_hints", true)
+        set(value) = prefs.edit().putBoolean("show_sub_hints", value).apply()
+
+    var flickUpSubHintEnabled: Boolean
+        get() = prefs.getBoolean("flick_up_sub_hint", true)
+        set(value) = prefs.edit().putBoolean("flick_up_sub_hint", value).apply()
+
     var autoCap: Boolean
         get() = prefs.getBoolean("auto_cap", true)
         set(value) = prefs.edit().putBoolean("auto_cap", value).apply()
@@ -45,6 +121,10 @@ class KeyboardPrefs(context: Context) {
     var doubleSpacePeriod: Boolean
         get() = prefs.getBoolean("double_space_period", true)
         set(value) = prefs.edit().putBoolean("double_space_period", value).apply()
+
+    var autoSwitchAbcOnSpace: Boolean
+        get() = prefs.getBoolean("auto_switch_abc_on_space", true)
+        set(value) = prefs.edit().putBoolean("auto_switch_abc_on_space", value).apply()
 
     var showKeyPreview: Boolean
         get() = prefs.getBoolean("show_key_preview", true)
@@ -62,6 +142,22 @@ class KeyboardPrefs(context: Context) {
         get() = prefs.getBoolean("auto_restore_english", true)
         set(value) = prefs.edit().putBoolean("auto_restore_english", value).apply()
 
+    var dualLanguageSuggestions: Boolean
+        get() = prefs.getBoolean("dual_language_suggestions", true)
+        set(value) = prefs.edit().putBoolean("dual_language_suggestions", value).apply()
+
+    var glideTypingEnabled: Boolean
+        get() = prefs.getBoolean("glide_typing_enabled", true)
+        set(value) = prefs.edit().putBoolean("glide_typing_enabled", value).apply()
+
+    var inlineCalculatorEnabled: Boolean
+        get() = prefs.getBoolean("inline_calculator_enabled", true)
+        set(value) = prefs.edit().putBoolean("inline_calculator_enabled", value).apply()
+
+    var perAppLanguage: Boolean
+        get() = prefs.getBoolean("per_app_language", true)
+        set(value) = prefs.edit().putBoolean("per_app_language", value).apply()
+
     var dynamicHitbox: Boolean
         get() = prefs.getBoolean("dynamic_hitbox", true)
         set(value) = prefs.edit().putBoolean("dynamic_hitbox", value).apply()
@@ -70,10 +166,10 @@ class KeyboardPrefs(context: Context) {
         get() = prefs.getBoolean("incognito_mode", false)
         set(value) = prefs.edit().putBoolean("incognito_mode", value).apply()
 
-    // 0: Full, 1: One-Hand Left, 2: One-Hand Right, 3: Split, 4: Floating
+    // 0: Full, 1: One-Hand Left, 2: One-Hand Right, 3: Split, 4: Floating, 5: T9 Compact
     var layoutMode: Int
         get() = prefs.getInt("layout_mode", 0)
-        set(value) = prefs.edit().putInt("layout_mode", value.coerceIn(0, 4)).apply()
+        set(value) = prefs.edit().putInt("layout_mode", value.coerceIn(0, 5)).apply()
 
     var floatingOffsetX: Int
         get() = prefs.getInt("floating_offset_x", 0)
@@ -87,8 +183,20 @@ class KeyboardPrefs(context: Context) {
         get() = prefs.getInt("key_corner_dp", 13).coerceIn(6, 18)
         set(value) = prefs.edit().putInt("key_corner_dp", value.coerceIn(6, 18)).apply()
 
+    var keyFontSp: Int
+        get() = prefs.getInt("key_font_sp", 19).coerceIn(16, 24)
+        set(value) = prefs.edit().putInt("key_font_sp", value.coerceIn(16, 24)).apply()
+
+    var bottomSpacerDp: Int
+        get() = prefs.getInt("bottom_spacer_dp", 42).coerceIn(12, 64)
+        set(value) = prefs.edit().putInt("bottom_spacer_dp", value.coerceIn(12, 64)).apply()
+
+    var longPressDelayMs: Int
+        get() = prefs.getInt("long_press_delay_ms", 300).coerceIn(180, 450)
+        set(value) = prefs.edit().putInt("long_press_delay_ms", value.coerceIn(180, 450)).apply()
+
     var keyOpacityPct: Int
-        get() = prefs.getInt("key_opacity_pct", 52).coerceIn(25, 95)
+        get() = prefs.getInt("key_opacity_pct", 72).coerceIn(25, 95)
         set(value) = prefs.edit().putInt("key_opacity_pct", value.coerceIn(25, 95)).apply()
 
     var vibrateMs: Int
@@ -99,9 +207,85 @@ class KeyboardPrefs(context: Context) {
         get() = prefs.getInt("sound_volume_pct", 35).coerceIn(0, 100)
         set(value) = prefs.edit().putInt("sound_volume_pct", value.coerceIn(0, 100)).apply()
 
+    // Updater & Optional AI Cloud Key
+    var githubUpdateRepo: String
+        get() = prefs.getString("github_update_repo", "") ?: ""
+        set(value) = prefs.edit().putString("github_update_repo", value.trim()).apply()
+
+    var geminiApiKey: String
+        get() = prefs.getString("gemini_api_key", "") ?: ""
+        set(value) = prefs.edit().putString("gemini_api_key", value.trim()).apply()
+
+    // Typing Insights Stats
+    var totalWordsTyped: Long
+        get() = prefs.getLong("stat_total_words", 0L)
+        set(value) = prefs.edit().putLong("stat_total_words", value.coerceAtLeast(0L)).apply()
+
+    var totalKeystrokes: Long
+        get() = prefs.getLong("stat_total_keys", 0L)
+        set(value) = prefs.edit().putLong("stat_total_keys", value.coerceAtLeast(0L)).apply()
+
+    var totalGlideWords: Long
+        get() = prefs.getLong("stat_glide_words", 0L)
+        set(value) = prefs.edit().putLong("stat_glide_words", value.coerceAtLeast(0L)).apply()
+
+    var averageWpm: Int
+        get() = prefs.getInt("stat_avg_wpm", 0)
+        set(value) = prefs.edit().putInt("stat_avg_wpm", value.coerceAtLeast(0)).apply()
+
+    var peakWpm: Int
+        get() = prefs.getInt("stat_peak_wpm", 0)
+        set(value) = prefs.edit().putInt("stat_peak_wpm", value.coerceAtLeast(0)).apply()
+
+    fun resetTypingStats() {
+        prefs.edit()
+            .remove("stat_total_words")
+            .remove("stat_total_keys")
+            .remove("stat_glide_words")
+            .remove("stat_avg_wpm")
+            .remove("stat_peak_wpm")
+            .apply()
+    }
+
     var shortcutsRaw: String
         get() = prefs.getString("shortcuts_raw", "@@=email@example.com\nsdt=0987654321") ?: ""
         set(value) = prefs.edit().putString("shortcuts_raw", value).apply()
+
+    var quickPhrasesRaw: String
+        get() = prefs.getString(
+            "quick_phrases_raw",
+            "Cảm ơn bạn rất nhiều! 🙏\nMình đang bận một chút, lát mình nhắn lại nhé.\nGửi bạn thông tin nhận hàng:\nChúc bạn một ngày tốt lành! ✨"
+        ) ?: ""
+        set(value) = prefs.edit().putString("quick_phrases_raw", value).apply()
+
+    fun getQuickPhrases(): List<String> =
+        quickPhrasesRaw.lines().map { it.trim() }.filter { it.isNotEmpty() }
+
+    fun addQuickPhrase(phrase: String) {
+        val cleaned = phrase.trim()
+        if (cleaned.isEmpty()) return
+        val list = getQuickPhrases().toMutableList()
+        if (!list.contains(cleaned)) {
+            list.add(0, cleaned)
+            quickPhrasesRaw = list.take(25).joinToString("\n")
+        }
+    }
+
+    fun removeQuickPhrase(phrase: String) {
+        val list = getQuickPhrases().filter { it != phrase }
+        quickPhrasesRaw = list.joinToString("\n")
+    }
+
+    fun getAppInputMode(packageName: String?): Int? {
+        if (packageName.isNullOrBlank()) return null
+        val key = "app_lang_$packageName"
+        return if (prefs.contains(key)) prefs.getInt(key, inputMode).coerceIn(0, 2) else null
+    }
+
+    fun setAppInputMode(packageName: String?, mode: Int) {
+        if (packageName.isNullOrBlank()) return
+        prefs.edit().putInt("app_lang_$packageName", mode.coerceIn(0, 2)).apply()
+    }
 
     fun getShortcutMap(): Map<String, String> {
         val map = LinkedHashMap<String, String>()
@@ -132,15 +316,49 @@ class KeyboardPrefs(context: Context) {
     fun saveLearnedWordWeights(weights: Map<String, Int>) {
         val serialized = weights.entries
             .sortedByDescending { it.value }
-            .take(400)
+            .take(500)
             .joinToString("\n") { "${it.key}\t${it.value}" }
         prefs.edit().putString("learned_words_v2", serialized).apply()
+    }
+
+    fun getLearnedBigrams(): Map<String, Map<String, Int>> {
+        val raw = prefs.getString("learned_bigrams_v1", "").orEmpty()
+        if (raw.isEmpty()) return emptyMap()
+        val out = LinkedHashMap<String, MutableMap<String, Int>>()
+        raw.lines().forEach { line ->
+            val p = line.split('\t')
+            if (p.size >= 3) {
+                val prev = p[0].trim().lowercase()
+                val next = p[1].trim()
+                val cnt = p[2].toIntOrNull() ?: 1
+                if (prev.isNotEmpty() && next.isNotEmpty()) {
+                    out.getOrPut(prev) { LinkedHashMap() }[next] = cnt
+                }
+            }
+        }
+        return out
+    }
+
+    fun saveLearnedBigrams(bigrams: Map<String, Map<String, Int>>) {
+        val flat = ArrayList<Triple<String, String, Int>>()
+        bigrams.forEach { (prev, nexts) ->
+            nexts.entries.sortedByDescending { it.value }.take(4).forEach { (next, cnt) ->
+                flat.add(Triple(prev, next, cnt))
+            }
+        }
+        val serialized = flat.sortedByDescending { it.third }
+            .take(400)
+            .joinToString("\n") { "${it.first}\t${it.second}\t${it.third}" }
+        prefs.edit().putString("learned_bigrams_v1", serialized).apply()
     }
 
     fun getLearnedWords(): List<String> = getLearnedWordWeights().keys.toList()
 
     fun clearLearnedWords() {
-        prefs.edit().remove("learned_words_v2").apply()
+        prefs.edit()
+            .remove("learned_words_v2")
+            .remove("learned_bigrams_v1")
+            .apply()
     }
 
     fun getPinnedClips(): List<String> {
@@ -180,6 +398,7 @@ class KeyboardPrefs(context: Context) {
     }
 
     companion object {
-        const val PREFS_NAME = "coloros17_ime_prefs_v11"
+        // Permanent stable filename — NEVER change in future updates so user data always survives upgrades!
+        const val PREFS_NAME = "coloros17_ime_prefs_stable"
     }
 }

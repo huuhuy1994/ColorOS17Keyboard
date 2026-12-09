@@ -27,6 +27,8 @@ class ToolbarController(
     private val onToggleEmoji: () -> Unit,
     private val onToggleClipboard: () -> Unit,
     private val onToggleTextEdit: () -> Unit,
+    private val onToggleTranslate: () -> Unit,
+    private val onToggleAiRewrite: () -> Unit,
     private val onCycleLayoutMode: () -> Unit,
     private val onToggleIncognito: () -> Unit,
     private val onVoiceInput: () -> Unit,
@@ -42,6 +44,8 @@ class ToolbarController(
     private val clipIcon: ImageView = rootView.findViewById(R.id.img_clipboard_icon)
     private val clipLabel: TextView = rootView.findViewById(R.id.tv_clipboard_label)
     private val textEditBtn: ImageButton = rootView.findViewById(R.id.btn_text_edit)
+    private val translateBtn: ImageButton = rootView.findViewById(R.id.btn_translate_bar)
+    private val aiRewriteBtn: ImageButton = rootView.findViewById(R.id.btn_ai_rewrite)
     private val oneHandBtn: View = rootView.findViewById(R.id.btn_one_hand)
     private val oneHandIcon: ImageView = rootView.findViewById(R.id.img_one_hand_icon)
     private val oneHandLabel: TextView = rootView.findViewById(R.id.tv_one_hand_label)
@@ -78,6 +82,8 @@ class ToolbarController(
         emojiBtn.setOnClickListener { onToggleEmoji() }
         clipBtn.setOnClickListener { onToggleClipboard() }
         textEditBtn.setOnClickListener { onToggleTextEdit() }
+        translateBtn.setOnClickListener { onToggleTranslate() }
+        aiRewriteBtn.setOnClickListener { onToggleAiRewrite() }
         oneHandBtn.setOnClickListener { onCycleLayoutMode() }
         incognitoBtn.setOnClickListener { onToggleIncognito() }
         voiceBtn.setOnClickListener { onVoiceInput() }
@@ -116,6 +122,7 @@ class ToolbarController(
             2 -> "1 tay ▶"
             3 -> "Tách đôi"
             4 -> "Nổi"
+            5 -> "T9 gọn"
             else -> "1 tay"
         }
         floatingDragBar.visibility = if (prefs.layoutMode == 4) View.VISIBLE else View.GONE
@@ -132,7 +139,7 @@ class ToolbarController(
         val strokePx = dp(0.9f).toInt().coerceAtLeast(1)
         val pillRadius = dp(14f)
 
-        listOf(langToggle, emojiBtn, clipBtn, textEditBtn, oneHandBtn, incognitoBtn, settingsBtn, hideBtn)
+        listOf(langToggle, emojiBtn, clipBtn, textEditBtn, translateBtn, aiRewriteBtn, oneHandBtn, incognitoBtn, settingsBtn, hideBtn)
             .forEach { view ->
                 view.background = GradientDrawable().apply {
                     shape = GradientDrawable.RECTANGLE
@@ -143,7 +150,7 @@ class ToolbarController(
             }
 
         listOf(langToggle, clipLabel, oneHandLabel).forEach { it.setTextColor(palette.textPrimary) }
-        listOf(emojiBtn, clipIcon, textEditBtn, oneHandIcon, settingsBtn, hideBtn)
+        listOf(emojiBtn, clipIcon, textEditBtn, translateBtn, aiRewriteBtn, oneHandIcon, settingsBtn, hideBtn)
             .forEach { it.setColorFilter(palette.textPrimary, PorterDuff.Mode.SRC_IN) }
 
         incognitoBtn.setColorFilter(

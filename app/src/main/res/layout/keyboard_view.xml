@@ -111,6 +111,28 @@
                     android:scaleType="fitCenter"
                     android:src="@drawable/vec_ic_text_edit" />
 
+                <ImageButton
+                    android:id="@+id/btn_translate_bar"
+                    android:layout_width="32dp"
+                    android:layout_height="30dp"
+                    android:layout_marginStart="4dp"
+                    android:background="@drawable/toolbar_pill_light"
+                    android:contentDescription="Dịch nhanh"
+                    android:padding="6dp"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/vec_ic_translate" />
+
+                <ImageButton
+                    android:id="@+id/btn_ai_rewrite"
+                    android:layout_width="32dp"
+                    android:layout_height="30dp"
+                    android:layout_marginStart="4dp"
+                    android:background="@drawable/toolbar_pill_light"
+                    android:contentDescription="AI Chỉnh văn phong"
+                    android:padding="6dp"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/vec_ic_ai_sparkle" />
+
                 <LinearLayout
                     android:id="@+id/btn_one_hand"
                     android:layout_width="wrap_content"

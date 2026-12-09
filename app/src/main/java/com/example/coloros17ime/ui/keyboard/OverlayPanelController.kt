@@ -12,6 +12,8 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import com.example.coloros17ime.KeyboardPrefs
+import com.example.coloros17ime.core.ai.InlineTranslateEngine
+import com.example.coloros17ime.core.ai.SmartRewriteEngine
 import com.example.coloros17ime.ui.theme.GlassPalette
 
 class OverlayPanelController(
@@ -22,18 +24,32 @@ class OverlayPanelController(
     private val onInsertText: (String) -> Unit,
     private val onBackspace: () -> Unit,
     private val onEditCommand: (String, Boolean) -> Unit,
-    private val onClearRecentClipboard: () -> Unit
+    private val onClearRecentClipboard: () -> Unit,
+    private val onGrabContextText: () -> Pair<String, Boolean>,
+    private val onReplaceContextText: (newText: String, wasSelected: Boolean, origLen: Int) -> Unit
 ) {
-    enum class ActivePanel { NONE, EMOJI, TEXT_EDIT, CLIPBOARD }
+    enum class ActivePanel { NONE, EMOJI, TEXT_EDIT, CLIPBOARD, TRANSLATE, AI_REWRITE }
 
     var activePanel: ActivePanel = ActivePanel.NONE
         private set
 
     private var currentPalette: GlassPalette? = null
     private var selectedEmojiTab = 0
+    private var selectedClipboardTab = 0 // 0: Bộ nhớ tạm, 1: Mẫu câu nhanh
     private var selectionModeActive = false
     private var lastRecentClips: List<String> = emptyList()
     private var isIncognitoActive = false
+    private var selectedTranslatePairIdx = 0
+    private var translateSourceText = ""
+    private var translateWasSelected = false
+    private var translateOutputText = ""
+    private var translateBusy = false
+
+    private var selectedRewriteStyle = SmartRewriteEngine.Style.GRAMMAR
+    private var rewriteSourceText = ""
+    private var rewriteWasSelected = false
+    private var rewriteOutputText = ""
+    private var rewriteBusy = false
 
     private val emojiTabs = listOf(
         "Gần đây", "Mặt cười", "Cử chỉ", "Trái tim", "Ký tự", "Kaomoji"
@@ -73,6 +89,63 @@ class OverlayPanelController(
         renderActivePanel()
     }
 
+    fun toggleTranslate() {
+        if (activePanel == ActivePanel.TRANSLATE) {
+            close()
+            return
+        }
+        val (src, wasSel) = onGrabContextText()
+        translateSourceText = src
+        translateWasSelected = wasSel
+        translateOutputText = ""
+        translateBusy = false
+        activePanel = ActivePanel.TRANSLATE
+        renderActivePanel()
+        if (src.isNotBlank()) runTranslateNow()
+    }
+
+    fun toggleAiRewrite() {
+        if (activePanel == ActivePanel.AI_REWRITE) {
+            close()
+            return
+        }
+        val (src, wasSel) = onGrabContextText()
+        rewriteSourceText = src
+        rewriteWasSelected = wasSel
+        rewriteOutputText = ""
+        rewriteBusy = false
+        activePanel = ActivePanel.AI_REWRITE
+        renderActivePanel()
+        if (src.isNotBlank()) runRewriteNow()
+    }
+
+    private fun runTranslateNow() {
+        val pair = InlineTranslateEngine.supportedPairs[selectedTranslatePairIdx]
+        translateBusy = true
+        translateOutputText = "Đang dịch (${pair.label})..."
+        renderActivePanel()
+        InlineTranslateEngine.translateAsync(translateSourceText, pair) { result, _ ->
+            translateBusy = false
+            translateOutputText = result
+            if (activePanel == ActivePanel.TRANSLATE) renderActivePanel()
+        }
+    }
+
+    private fun runRewriteNow() {
+        rewriteBusy = true
+        rewriteOutputText = "Đang tối ưu câu (${selectedRewriteStyle.label})..."
+        renderActivePanel()
+        SmartRewriteEngine.rewriteAsync(
+            input = rewriteSourceText,
+            style = selectedRewriteStyle,
+            optionalGeminiApiKey = prefs.geminiApiKey
+        ) { result ->
+            rewriteBusy = false
+            rewriteOutputText = result
+            if (activePanel == ActivePanel.AI_REWRITE) renderActivePanel()
+        }
+    }
+
     fun close() {
         activePanel = ActivePanel.NONE
         selectionModeActive = false
@@ -98,6 +171,8 @@ class OverlayPanelController(
             ActivePanel.EMOJI -> buildEmojiPanel(p)
             ActivePanel.TEXT_EDIT -> buildTextEditPanel(p)
             ActivePanel.CLIPBOARD -> buildClipboardPanel(p)
+            ActivePanel.TRANSLATE -> buildTranslatePanel(p)
+            ActivePanel.AI_REWRITE -> buildAiRewritePanel(p)
             ActivePanel.NONE -> Unit
         }
     }
@@ -226,33 +301,54 @@ class OverlayPanelController(
     }
 
     private fun buildClipboardPanel(p: GlassPalette) {
+        // Dual Tab Header: [📋 Bộ nhớ tạm] [⚡ Mẫu câu nhanh] + Action Button
         val header = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(32f))
+            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(34f))
         }
-        val titleTv = TextView(context).apply {
-            text = if (isIncognitoActive) "🕶️ Ẩn danh (tạm dừng lưu Clipboard)" else "📋 Bộ nhớ tạm · Nhấn giữ để ghim"
-            textSize = 12f
-            typeface = Typeface.DEFAULT_BOLD
-            setTextColor(p.textSecondary)
-            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+
+        listOf("📋 Bộ nhớ tạm", "⚡ Mẫu câu nhanh").forEachIndexed { idx, label ->
+            val selected = selectedClipboardTab == idx
+            val tabBtn = TextView(context).apply {
+                text = label
+                textSize = 11.5f
+                typeface = if (selected) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
+                setTextColor(if (selected) p.textOnAccent else p.textPrimary)
+                setPadding(dp(10f), dp(4f), dp(10f), dp(4f))
+                background = makePill(if (selected) p.keyAccentStart else p.keySpecialTop, p.keyBorderTop, 11f)
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply { marginEnd = dp(5f) }
+                setOnClickListener {
+                    selectedClipboardTab = idx
+                    renderActivePanel()
+                }
+            }
+            header.addView(tabBtn)
         }
-        val clearBtn = TextView(context).apply {
-            text = "Xóa tạm"
-            textSize = 11.5f
+
+        header.addView(View(context).apply { layoutParams = LinearLayout.LayoutParams(0, 1, 1f) })
+
+        val rightActionBtn = TextView(context).apply {
+            text = if (selectedClipboardTab == 0) "Xóa tạm" else "+ Lưu Clip"
+            textSize = 11f
             typeface = Typeface.DEFAULT_BOLD
             setTextColor(p.textPrimary)
-            setPadding(dp(10f), dp(4f), dp(10f), dp(4f))
+            setPadding(dp(9f), dp(4f), dp(9f), dp(4f))
             background = makePill(p.keySpecialTop, p.keyBorderTop, 10f)
             setOnClickListener {
-                onClearRecentClipboard()
-                lastRecentClips = emptyList()
+                if (selectedClipboardTab == 0) {
+                    onClearRecentClipboard()
+                    lastRecentClips = emptyList()
+                } else {
+                    lastRecentClips.firstOrNull()?.let { prefs.addQuickPhrase(it) }
+                }
                 renderActivePanel()
             }
         }
-        header.addView(titleTv)
-        header.addView(clearBtn)
+        header.addView(rightActionBtn)
         container.addView(header)
 
         val scroll = ScrollView(context).apply {
@@ -264,52 +360,316 @@ class OverlayPanelController(
             orientation = LinearLayout.VERTICAL
         }
 
-        val pinned = prefs.getPinnedClips()
-        val combined = (pinned + lastRecentClips.filter { it !in pinned }).take(14)
+        if (selectedClipboardTab == 0) {
+            val pinned = prefs.getPinnedClips()
+            val combined = (pinned + lastRecentClips.filter { it !in pinned }).take(14)
 
-        if (combined.isEmpty()) {
-            val empty = TextView(context).apply {
-                text = "Chưa có mục sao chép nào."
-                gravity = Gravity.CENTER
-                setTextColor(p.textSecondary)
-                setPadding(dp(12f), dp(28f), dp(12f), dp(28f))
-            }
-            listLayout.addView(empty)
-        } else {
-            combined.forEach { clip ->
-                val isPinned = clip in pinned
-                val card = TextView(context).apply {
-                    text = (if (isPinned) "📌 " else "") + clip.replace("\n", " ").take(90)
-                    setTextColor(p.textPrimary)
-                    textSize = 13.5f
-                    maxLines = 2
-                    setPadding(dp(12f), dp(9f), dp(12f), dp(9f))
-                    background = makePill(
-                        if (isPinned) p.keySpecialTop else p.keyNormalTop,
-                        if (isPinned) p.keyAccentStart else p.keyBorderTop,
-                        12f
-                    )
-                    layoutParams = LinearLayout.LayoutParams(
-                        LinearLayout.LayoutParams.MATCH_PARENT,
-                        LinearLayout.LayoutParams.WRAP_CONTENT
-                    ).apply { bottomMargin = dp(5f) }
-                    setOnClickListener {
-                        onInsertText(clip)
-                        close()
+            if (combined.isEmpty()) {
+                val empty = TextView(context).apply {
+                    text = if (isIncognitoActive) {
+                        "🕶️ Chế độ Ẩn danh đang tắt lưu lịch sử Clipboard."
+                    } else {
+                        "Chưa có mục sao chép (nhấn giữ mục để ghim)."
                     }
-                    setOnLongClickListener {
-                        prefs.togglePinClip(clip)
-                        renderActivePanel()
-                        true
-                    }
+                    gravity = Gravity.CENTER
+                    setTextColor(p.textSecondary)
+                    setPadding(dp(12f), dp(26f), dp(12f), dp(26f))
                 }
-                listLayout.addView(card)
+                listLayout.addView(empty)
+            } else {
+                combined.forEach { clip ->
+                    val isPinned = clip in pinned
+                    val card = TextView(context).apply {
+                        text = (if (isPinned) "📌 " else "") + clip.replace("\n", " ").take(90)
+                        setTextColor(p.textPrimary)
+                        textSize = 13.5f
+                        maxLines = 2
+                        setPadding(dp(12f), dp(9f), dp(12f), dp(9f))
+                        background = makePill(
+                            if (isPinned) p.keySpecialTop else p.keyNormalTop,
+                            if (isPinned) p.keyAccentStart else p.keyBorderTop,
+                            12f
+                        )
+                        layoutParams = LinearLayout.LayoutParams(
+                            LinearLayout.LayoutParams.MATCH_PARENT,
+                            LinearLayout.LayoutParams.WRAP_CONTENT
+                        ).apply { bottomMargin = dp(5f) }
+                        setOnClickListener {
+                            onInsertText(clip)
+                            close()
+                        }
+                        setOnLongClickListener {
+                            prefs.togglePinClip(clip)
+                            renderActivePanel()
+                            true
+                        }
+                    }
+                    listLayout.addView(card)
+                }
+            }
+        } else {
+            // Quick Phrases / Snippets tab
+            val phrases = prefs.getQuickPhrases()
+            if (phrases.isEmpty()) {
+                val empty = TextView(context).apply {
+                    text = "Chưa có mẫu câu. Thêm trong Cài đặt hoặc bấm '+ Lưu Clip'."
+                    gravity = Gravity.CENTER
+                    setTextColor(p.textSecondary)
+                    setPadding(dp(12f), dp(26f), dp(12f), dp(26f))
+                }
+                listLayout.addView(empty)
+            } else {
+                phrases.forEach { phrase ->
+                    val card = TextView(context).apply {
+                        text = "⚡ $phrase"
+                        setTextColor(p.textPrimary)
+                        textSize = 13.5f
+                        maxLines = 2
+                        setPadding(dp(12f), dp(9f), dp(12f), dp(9f))
+                        background = makePill(p.keyNormalTop, p.keyBorderTop, 12f)
+                        layoutParams = LinearLayout.LayoutParams(
+                            LinearLayout.LayoutParams.MATCH_PARENT,
+                            LinearLayout.LayoutParams.WRAP_CONTENT
+                        ).apply { bottomMargin = dp(5f) }
+                        setOnClickListener {
+                            onInsertText(phrase)
+                            close()
+                        }
+                        setOnLongClickListener {
+                            prefs.removeQuickPhrase(phrase)
+                            renderActivePanel()
+                            true
+                        }
+                    }
+                    listLayout.addView(card)
+                }
             }
         }
 
         scroll.addView(listLayout)
         container.addView(scroll)
         container.addView(buildOverlayFooter(p, includeBackspace = true))
+    }
+
+    private fun buildTranslatePanel(p: GlassPalette) {
+        // Language pair selector pills
+        val pairScroll = HorizontalScrollView(context).apply {
+            isHorizontalScrollBarEnabled = false
+            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(34f))
+        }
+        val pairRow = LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        InlineTranslateEngine.supportedPairs.forEachIndexed { idx, pair ->
+            val selected = idx == selectedTranslatePairIdx
+            val pill = TextView(context).apply {
+                text = pair.label
+                textSize = 11.5f
+                typeface = if (selected) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
+                setTextColor(if (selected) p.textOnAccent else p.textPrimary)
+                setPadding(dp(10f), dp(4f), dp(10f), dp(4f))
+                background = makePill(if (selected) p.keyAccentStart else p.keySpecialTop, p.keyBorderTop, 11f)
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply { marginEnd = dp(5f) }
+                setOnClickListener {
+                    selectedTranslatePairIdx = idx
+                    if (translateSourceText.isNotBlank()) runTranslateNow() else renderActivePanel()
+                }
+            }
+            pairRow.addView(pill)
+        }
+        pairScroll.addView(pairRow)
+        container.addView(pairScroll)
+
+        // Content card: Source + Result
+        val bodyScroll = ScrollView(context).apply {
+            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f).apply {
+                topMargin = dp(5f)
+            }
+        }
+        val bodyCol = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+
+        if (translateSourceText.isBlank()) {
+            val hint = TextView(context).apply {
+                text = "🌐 Gõ hoặc bôi đen văn bản trong ô nhập, sau đó chạm nút Dịch để dịch tức thì."
+                gravity = Gravity.CENTER
+                setTextColor(p.textSecondary)
+                textSize = 13f
+                setPadding(dp(14f), dp(24f), dp(14f), dp(24f))
+            }
+            bodyCol.addView(hint)
+        } else {
+            val srcCard = TextView(context).apply {
+                text = "Gốc: $translateSourceText"
+                setTextColor(p.textSecondary)
+                textSize = 12f
+                maxLines = 2
+                setPadding(dp(10f), dp(6f), dp(10f), dp(6f))
+                background = makePill(p.keySpecialTop, p.keyBorderTop, 10f)
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply { bottomMargin = dp(6f) }
+            }
+            val outCard = TextView(context).apply {
+                text = translateOutputText.ifBlank { "Chạm 'Dịch lại' để dịch..." }
+                setTextColor(p.textPrimary)
+                textSize = 14.5f
+                typeface = Typeface.DEFAULT_BOLD
+                setPadding(dp(12f), dp(10f), dp(12f), dp(10f))
+                background = makePill(p.keyNormalTop, p.keyAccentStart, 12f)
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                )
+            }
+            bodyCol.addView(srcCard)
+            bodyCol.addView(outCard)
+        }
+        bodyScroll.addView(bodyCol)
+        container.addView(bodyScroll)
+
+        // Footer: ABC + Re-translate + Replace
+        val footer = LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(36f)).apply {
+                topMargin = dp(5f)
+            }
+        }
+        val backBtn = makeFooterPill("ABC", p, accent = false) { close() }
+        val refreshBtn = makeFooterPill("Dịch lại", p, accent = false) {
+            val (s, sel) = onGrabContextText()
+            if (s.isNotBlank()) {
+                translateSourceText = s
+                translateWasSelected = sel
+                runTranslateNow()
+            }
+        }
+        val applyBtn = makeFooterPill("Thay thế bản dịch", p, accent = true) {
+            if (!translateBusy && translateOutputText.isNotBlank() && !translateOutputText.startsWith("[")) {
+                onReplaceContextText(translateOutputText, translateWasSelected, translateSourceText.length)
+                close()
+            }
+        }
+        footer.addView(backBtn)
+        footer.addView(refreshBtn)
+        footer.addView(applyBtn)
+        container.addView(footer)
+    }
+
+    private fun buildAiRewritePanel(p: GlassPalette) {
+        val styleRow = LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(34f))
+        }
+        SmartRewriteEngine.Style.values().forEach { style ->
+            val selected = style == selectedRewriteStyle
+            val pill = TextView(context).apply {
+                text = style.label
+                gravity = Gravity.CENTER
+                textSize = 11.5f
+                typeface = if (selected) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
+                setTextColor(if (selected) p.textOnAccent else p.textPrimary)
+                background = makePill(if (selected) p.keyAccentStart else p.keySpecialTop, p.keyBorderTop, 11f)
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f).apply {
+                    setMargins(dp(2f), dp(2f), dp(2f), dp(2f))
+                }
+                setOnClickListener {
+                    selectedRewriteStyle = style
+                    if (rewriteSourceText.isNotBlank()) runRewriteNow() else renderActivePanel()
+                }
+            }
+            styleRow.addView(pill)
+        }
+        container.addView(styleRow)
+
+        val bodyScroll = ScrollView(context).apply {
+            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f).apply {
+                topMargin = dp(5f)
+            }
+        }
+        val bodyCol = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+
+        if (rewriteSourceText.isBlank()) {
+            val hint = TextView(context).apply {
+                text = "✨ Gõ câu hoặc bôi đen đoạn văn bản, rồi bấm AI để sửa chính tả, viết lịch sự hoặc rút gọn."
+                gravity = Gravity.CENTER
+                setTextColor(p.textSecondary)
+                textSize = 13f
+                setPadding(dp(14f), dp(24f), dp(14f), dp(24f))
+            }
+            bodyCol.addView(hint)
+        } else {
+            val engineTag = if (prefs.geminiApiKey.isNotBlank()) "✦ Gemini AI" else "✦ AI Ngoại tuyến (Tức thì)"
+            val srcCard = TextView(context).apply {
+                text = "$engineTag · Gốc: $rewriteSourceText"
+                setTextColor(p.textSecondary)
+                textSize = 11.5f
+                maxLines = 2
+                setPadding(dp(10f), dp(6f), dp(10f), dp(6f))
+                background = makePill(p.keySpecialTop, p.keyBorderTop, 10f)
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply { bottomMargin = dp(6f) }
+            }
+            val outCard = TextView(context).apply {
+                text = rewriteOutputText.ifBlank { rewriteSourceText }
+                setTextColor(p.textPrimary)
+                textSize = 14.5f
+                typeface = Typeface.DEFAULT_BOLD
+                setPadding(dp(12f), dp(10f), dp(12f), dp(10f))
+                background = makePill(p.keyNormalTop, p.keyAccentStart, 12f)
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                )
+            }
+            bodyCol.addView(srcCard)
+            bodyCol.addView(outCard)
+        }
+        bodyScroll.addView(bodyCol)
+        container.addView(bodyScroll)
+
+        val footer = LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(36f)).apply {
+                topMargin = dp(5f)
+            }
+        }
+        val backBtn = makeFooterPill("ABC", p, accent = false) { close() }
+        val applyBtn = makeFooterPill("Áp dụng câu đã sửa", p, accent = true) {
+            if (!rewriteBusy && rewriteOutputText.isNotBlank()) {
+                onReplaceContextText(rewriteOutputText, rewriteWasSelected, rewriteSourceText.length)
+                close()
+            }
+        }
+        footer.addView(backBtn)
+        footer.addView(applyBtn)
+        container.addView(footer)
+    }
+
+    private fun makeFooterPill(label: String, p: GlassPalette, accent: Boolean, onClick: () -> Unit): TextView {
+        return TextView(context).apply {
+            text = label
+            gravity = Gravity.CENTER
+            textSize = 12.5f
+            typeface = Typeface.DEFAULT_BOLD
+            setTextColor(if (accent) p.textOnAccent else p.textPrimary)
+            background = makePill(if (accent) p.keyAccentStart else p.keySpecialTop, p.keyBorderTop, 11f)
+            layoutParams = LinearLayout.LayoutParams(
+                if (accent) 0 else dp(76f),
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                if (accent) 1f else 0f
+            ).apply { marginEnd = dp(5f) }
+            setOnClickListener { onClick() }
+        }
     }
 
     private fun makeActionRow(

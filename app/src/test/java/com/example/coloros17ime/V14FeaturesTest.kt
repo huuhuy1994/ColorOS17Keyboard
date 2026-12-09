@@ -1,0 +1,65 @@
+package com.example.coloros17ime
+
+import com.example.coloros17ime.core.ai.InlineTranslateEngine
+import com.example.coloros17ime.core.ai.SmartRewriteEngine
+import com.example.coloros17ime.core.engine.T9InputEngine
+import com.example.coloros17ime.core.update.InAppUpdateManager
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class V14FeaturesTest {
+
+    @Test
+    fun t9EnginePredictsVietnameseAndEnglishFromDigits() {
+        val index = mapOf(
+            "cam" to listOf("cảm", "cam"),
+            "ban" to listOf("bạn", "bàn"),
+            "khong" to listOf("không"),
+            "hello" to listOf("hello")
+        )
+        assertEquals("226", T9InputEngine.wordToDigits("cam"))
+        assertEquals("54664", T9InputEngine.wordToDigits("khong"))
+
+        val res = T9InputEngine.predictFromDigits("226", index)
+        assertTrue("Expected 'cảm' in $res", res.contains("cảm"))
+        assertTrue("Expected 'bạn' in $res", res.contains("bạn"))
+
+        val res2 = T9InputEngine.predictFromDigits("54664", index)
+        assertEquals("không", res2.first())
+    }
+
+    @Test
+    fun smartRewriteCleansGrammarAndStylesOffline() {
+        val raw = "hnay mn ko di dc ak"
+        val fixed = SmartRewriteEngine.rewriteOffline(raw, SmartRewriteEngine.Style.GRAMMAR)
+        assertTrue(fixed.startsWith("Hôm nay mọi người không"))
+        assertTrue(fixed.contains("được"))
+        assertTrue(fixed.endsWith("."))
+
+        val formal = SmartRewriteEngine.rewriteOffline("ok nhe", SmartRewriteEngine.Style.FORMAL)
+        assertTrue(formal.contains("Vâng, đã rõ"))
+        assertTrue(formal.contains("Xin cảm ơn"))
+
+        val concise = SmartRewriteEngine.rewriteOffline("nói chung là tôi thực sự là rất thích", SmartRewriteEngine.Style.CONCISE)
+        assertTrue(!concise.lowercase().contains("nói chung là"))
+        assertTrue(!concise.lowercase().contains("thực sự là"))
+
+        val friendly = SmartRewriteEngine.rewriteOffline("cảm ơn bạn", SmartRewriteEngine.Style.FRIENDLY)
+        assertTrue(friendly.contains("🙏"))
+    }
+
+    @Test
+    fun offlineTranslateFallbackWorks() {
+        val viToEn = InlineTranslateEngine.supportedPairs[0]
+        assertEquals("Thank you", InlineTranslateEngine.tryOfflineFallback("cảm ơn bạn", viToEn))
+        val enToVi = InlineTranslateEngine.supportedPairs[1]
+        assertEquals("Xin chào", InlineTranslateEngine.tryOfflineFallback("hello", enToVi))
+    }
+
+    @Test
+    fun updaterParsesReleaseTagsCorrectly() {
+        assertEquals(14015, InAppUpdateManager.parseVersionCodeFromTag("v14.0.15"))
+        assertEquals(15102, InAppUpdateManager.parseVersionCodeFromTag("v15.1.2"))
+    }
+}

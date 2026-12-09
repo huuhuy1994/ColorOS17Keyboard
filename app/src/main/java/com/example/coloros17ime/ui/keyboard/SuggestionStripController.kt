@@ -11,33 +11,58 @@ import com.example.coloros17ime.ui.theme.GlassPalette
 class SuggestionStripController(
     rootView: View,
     private val onCommitWord: (String) -> Unit,
-    private val onPasteOtp: (String) -> Unit,
+    private val onReplaceGlideWord: (String) -> Unit,
+    private val onSmartActionPaste: (String) -> Unit,
+    private val onUndoTriggered: () -> Unit,
     private val onStopVoice: () -> Unit
 ) {
+    private enum class StripMode { HIDDEN, SUGGESTIONS, GLIDE_ALTS, SMART_PASTE, CALC, UNDO, VOICE, INCOGNITO }
+
     private val strip: LinearLayout = rootView.findViewById(R.id.suggestion_strip)
     private val leftCell: TextView = rootView.findViewById(R.id.sug_left)
     private val centerCell: TextView = rootView.findViewById(R.id.sug_center)
     private val rightCell: TextView = rootView.findViewById(R.id.sug_right)
 
-    private var activeOtpCode: String? = null
-    private var voiceBannerActive = false
+    private var mode: StripMode = StripMode.HIDDEN
+    private var smartPayload: String? = null
+    private var calcFormatted: String? = null
+    private var calcRaw: String? = null
 
     init {
-        listOf(leftCell, centerCell, rightCell).forEach { cell ->
+        listOf(leftCell, centerCell, rightCell).forEachIndexed { idx, cell ->
             cell.setOnClickListener {
-                if (voiceBannerActive) {
-                    onStopVoice()
-                    return@setOnClickListener
+                when (mode) {
+                    StripMode.VOICE -> onStopVoice()
+                    StripMode.UNDO -> {
+                        mode = StripMode.HIDDEN
+                        strip.visibility = View.GONE
+                        onUndoTriggered()
+                    }
+                    StripMode.SMART_PASTE -> {
+                        val payload = smartPayload ?: return@setOnClickListener
+                        mode = StripMode.HIDDEN
+                        smartPayload = null
+                        strip.visibility = View.GONE
+                        onSmartActionPaste(payload)
+                    }
+                    StripMode.CALC -> {
+                        val out = if (idx == 2 && !calcRaw.isNullOrEmpty()) calcRaw!! else calcFormatted
+                        if (!out.isNullOrEmpty()) {
+                            mode = StripMode.HIDDEN
+                            strip.visibility = View.GONE
+                            onSmartActionPaste(out)
+                        }
+                    }
+                    StripMode.GLIDE_ALTS -> {
+                        val word = cell.text?.toString().orEmpty().trim()
+                        if (word.isNotEmpty()) onReplaceGlideWord(word)
+                    }
+                    StripMode.SUGGESTIONS -> {
+                        val word = cell.text?.toString().orEmpty().removeSurrounding("\"").trim()
+                        if (word.isNotEmpty()) onCommitWord(word)
+                    }
+                    StripMode.INCOGNITO, StripMode.HIDDEN -> Unit
                 }
-                val otp = activeOtpCode
-                if (otp != null) {
-                    activeOtpCode = null
-                    strip.visibility = View.GONE
-                    onPasteOtp(otp)
-                    return@setOnClickListener
-                }
-                val word = cell.text?.toString().orEmpty().removeSurrounding("\"").trim()
-                if (word.isNotEmpty() && !word.startsWith("🕶️")) onCommitWord(word)
             }
         }
     }
@@ -60,26 +85,51 @@ class SuggestionStripController(
     }
 
     fun showSuggestions(left: String, center: String, right: String) {
-        voiceBannerActive = false
-        activeOtpCode = null
+        mode = StripMode.SUGGESTIONS
         leftCell.text = left
         centerCell.text = center
         rightCell.text = right
         strip.visibility = View.VISIBLE
     }
 
-    fun showOtp(otpCode: String) {
-        voiceBannerActive = false
-        activeOtpCode = otpCode
-        leftCell.text = "✦ OTP"
-        centerCell.text = otpCode
+    fun showGlideAlternatives(candidates: List<String>) {
+        if (candidates.isEmpty()) return
+        mode = StripMode.GLIDE_ALTS
+        centerCell.text = candidates.getOrNull(0).orEmpty()
+        leftCell.text = candidates.getOrNull(1).orEmpty()
+        rightCell.text = candidates.getOrNull(2).orEmpty()
+        strip.visibility = View.VISIBLE
+    }
+
+    fun showSmartClipboardChip(badge: String, preview: String, payload: String) {
+        mode = StripMode.SMART_PASTE
+        smartPayload = payload
+        leftCell.text = badge
+        centerCell.text = preview
         rightCell.text = "Dán ngay"
         strip.visibility = View.VISIBLE
     }
 
+    fun showCalculatorResult(formatted: String, raw: String) {
+        mode = StripMode.CALC
+        calcFormatted = formatted
+        calcRaw = raw
+        leftCell.text = "🧮 Kết quả"
+        centerCell.text = formatted
+        rightCell.text = if (raw != formatted) raw else "Chèn"
+        strip.visibility = View.VISIBLE
+    }
+
+    fun showUndoBanner(label: String) {
+        mode = StripMode.UNDO
+        leftCell.text = "↩ Hoàn tác"
+        centerCell.text = label.take(18)
+        rightCell.text = "Khôi phục"
+        strip.visibility = View.VISIBLE
+    }
+
     fun showVoiceStatus(statusText: String) {
-        voiceBannerActive = true
-        activeOtpCode = null
+        mode = StripMode.VOICE
         leftCell.text = ""
         centerCell.text = statusText
         rightCell.text = "Dừng"
@@ -87,8 +137,7 @@ class SuggestionStripController(
     }
 
     fun showIncognitoBanner() {
-        voiceBannerActive = false
-        activeOtpCode = null
+        mode = StripMode.INCOGNITO
         leftCell.text = ""
         centerCell.text = "🕶️ Chế độ Ẩn danh đang bật"
         rightCell.text = ""
@@ -96,8 +145,10 @@ class SuggestionStripController(
     }
 
     fun hide() {
-        voiceBannerActive = false
-        activeOtpCode = null
+        mode = StripMode.HIDDEN
+        smartPayload = null
+        calcFormatted = null
+        calcRaw = null
         strip.visibility = View.GONE
     }
 }

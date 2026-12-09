@@ -1,20 +1,12 @@
-# ColorOS 17 · Liquid Glass Keyboard v11.0 (Android 17 / API 37)
+# ColorOS 17 · Liquid Glass Keyboard v14.0 Complete (Android 17 / API 37)
 
-Bản nâng cấp kiến trúc toàn diện v11.0 cho bàn phím **ColorOS 17 · Liquid Glass**, tối ưu hóa cho **Android 17 (API 37)** với giao diện kính lỏng 120Hz, bộ gõ tiếng Việt thông minh và đầy đủ tiện ích soạn thảo chuyên nghiệp.
+Bản hoàn thiện toàn diện **v14.0** cho bàn phím **ColorOS 17 · Frosted Liquid Glass**, tích hợp trọn vẹn bộ tính năng AI tại chỗ, Dịch nhanh, T9, Thống kê gõ phím và **Cập nhật ứng dụng trực tiếp không cần gỡ bản cũ**.
 
-## Điểm nâng cấp chính v11.0
-- **Giao diện Liquid Glass 120Hz (`LiquidGlassKeyboardView`)**: Vẽ trực tiếp trên Canvas tăng tốc phần cứng, có quầng phản quang theo điểm chạm (Specular Press Glow), hiệu ứng nảy lò xo 75ms, đồng bộ màu hình nền **Dynamic Color (Monet)**, làm mờ cửa sổ thật (`setBackgroundBlurRadius`) và sửa triệt để lỗi phím trắng ở Dark Glass.
-- **Bộ gõ Tiếng Việt nâng cao (`VietnameseInputEngine`)**: Telex / Telex mở rộng / VNI, bỏ dấu tự do cuối từ, xử lý chuẩn `gi-`/`qu-`/`uơ→ươ`, tùy chọn bỏ dấu mới/cũ, hoàn tác dấu gõ đúp, **Tự nhả từ Tiếng Anh khi gõ Telex (Auto-Restore English)** và **Dynamic Hitbox** chống gõ trượt.
-- **Từ điển 6.500+ âm tiết & Học từ không giật (`DictionaryManager`)**: Cấu trúc Trie + gõ tắt không dấu (`ko`, `dc`, `mn`, `hnay`), gom lô ghi từ đã học trong RAM để triệt tiêu độ trễ I/O.
-- **Tiện ích thực chiến**:
-  - **Bàn phím số 3×4 (Numpad)** tự động bật cho ô nhập số/SĐT/PIN.
-  - **Panel Emoji & Kaomoji dạng lưới** 6 tab đè tại chỗ không giật chiều cao ứng dụng.
-  - **Bảng điều hướng chỉnh sửa văn bản** (mũi tên 4 chiều, chế độ Chọn, Đầu/Cuối dòng, Cắt/Chép/Dán/Xóa từ).
-  - **Bộ nhớ tạm (Clipboard)** hỗ trợ ghim, nhận diện & dán 1 chạm **mã OTP**.
-  - **Đa chế độ bố cục**: Toàn màn hình, 1 tay trái/phải, **Tách đôi (Split)** và **Bàn phím nổi (Floating)** kéo thả tự do.
-  - **Chế độ Ẩn danh (Incognito)** tự động theo trình duyệt & bật nhanh trên thanh công cụ.
-  - **Âm thanh kính chạm (Soft Glass Sound)** tổng hợp PCM độ trễ thấp + Haptics phân tầng.
-  - **Nhập giọng nói (Voice IME)** & **Sao lưu / Khôi phục cấu hình JSON**.
-
-## Build APK
-Dự án sử dụng **AGP 9.1.1**, **Gradle 9.3.1**, **JDK 21**, **compileSdk / targetSdk = 37 (Android 17)** và đi kèm workflow GitHub Actions tại `.github/workflows/build-apk.yml`.
+## Điểm mới nổi bật trong v14.0
+- **Cập nhật ứng dụng không cần gỡ bản cũ (`InAppUpdateManager` + Permanent Signing Keystore):**
+  - Tích hợp khóa ký cố định `app/coloros17-signing.jks` (RSA-2048, hiệu lực 25 năm) ngay trong Gradle cho cả Debug & Release, kết hợp `versionCode` tự động tăng theo số build CI (`14000 + run_number`) và kho cấu hình cố định `coloros17_ime_prefs_stable` (tự động di chuyển dữ liệu từ bản cũ).
+  - Hỗ trợ **cập nhật 1 chạm trực tiếp từ GitHub Releases** hoặc **chọn file `.apk` tải về để cài đè giữ nguyên 100% cài đặt, từ đã học, gõ tắt, mẫu câu và ảnh nền**.
+- **Dịch nhanh trực tiếp trên thanh công cụ (`InlineTranslateEngine`):** Dịch tức thì `Việt ↔ Anh / Trung / Nhật / Hàn / Pháp` ngay trên khung bàn phím (có từ điển cụm từ ngoại tuyến dự phòng) và thay thế 1 chạm.
+- **Trợ lý AI chỉnh văn phong & ngữ pháp tại chỗ (`SmartRewriteEngine`):** 4 phong cách (`Sửa lỗi`, `Lịch sự`, `Gọn gàng`, `Thân thiện`) chạy tức thì 100% ngoại tuyến + tùy chọn nhập Gemini API Key để nâng cấp lên AI đám mây.
+- **Bố cục T9 Tiếng Việt gọn 1 tay (`T9InputEngine`) & 4 kiểu Font mặt phím:** Chuyển nhanh giữa Toàn màn hình / 1 tay / Tách đôi / Nổi / **T9 3×4 dự đoán tiếng Việt**; chọn 4 kiểu font chữ mặt phím (`ColorOS Sans`, `Mảnh mượt`, `Nét đậm`, `Monospace`).
+- **Thống kê tốc độ gõ (`TypingStatsTracker`) & Cử chỉ vuốt lên gõ ký tự phụ:** Theo dõi WPM trung bình, WPM cao nhất, tổng từ & gõ lướt (tự tắt ở Ẩn danh); vuốt thẳng lên trên bất kỳ phím nào để gõ tức thì ký tự phụ (`q↑→@`, `d↑→đ`, `e↑→ê`, `f↑→-`...).

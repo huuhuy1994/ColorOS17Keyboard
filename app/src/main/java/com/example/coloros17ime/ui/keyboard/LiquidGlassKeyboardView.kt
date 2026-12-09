@@ -5,7 +5,9 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.LinearGradient
 import android.graphics.Paint
+import android.graphics.Path
 import android.graphics.RadialGradient
+import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.Shader
 import android.graphics.Typeface
@@ -22,12 +24,20 @@ import android.widget.LinearLayout
 import android.widget.PopupWindow
 import android.widget.TextView
 import com.example.coloros17ime.R
+import com.example.coloros17ime.core.engine.GlideTypingDecoder
 import com.example.coloros17ime.core.haptic.HapticFeedbackEngine
 import com.example.coloros17ime.core.sound.GlassSoundEngine
 import com.example.coloros17ime.ui.theme.GlassPalette
 import kotlin.math.abs
 import kotlin.math.hypot
 
+/**
+ * Hardware-accelerated 120Hz Canvas keyboard view v13.0:
+ * - Glide/Swipe Typing with luminous tapering Liquid Light Trail
+ * - Subtle top-right secondary symbol/accent hints on keycaps
+ * - Configurable key font size (16..24sp) & long-press delay (180..450ms)
+ * - Dirty-Rect redraw optimization + Ultra-Fast Typing Mode (>8 keys/sec skips bounce overhead)
+ */
 class LiquidGlassKeyboardView @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
@@ -37,6 +47,13 @@ class LiquidGlassKeyboardView @JvmOverloads constructor(
     interface Callback {
         fun onKeyTap(code: String)
         fun onLongPressVariantSelected(text: String)
+        fun onFlickUpSubHint(text: String)
+        fun onGlideSwipeCompleted(
+            visitedKeys: List<Char>,
+            pathPoints: List<GlideTypingDecoder.Point2D>,
+            keyCenters: Map<Char, GlideTypingDecoder.Point2D>,
+            keyUnitWidth: Float
+        )
         fun onSpaceTrackpadStep(direction: Int)
         fun onBackspaceSwipeDelete(wholeWord: Boolean)
         fun onBackspaceRepeatDelete()
@@ -49,6 +66,10 @@ class LiquidGlassKeyboardView @JvmOverloads constructor(
     private var palette: GlassPalette? = null
     private var keyboardMode: KeyboardMode = KeyboardMode.QWERTY
     private var showNumberRow = true
+    private var showSubHints = true
+    private var flickUpSubHintEnabled = true
+    private var keyFontStyle = 0
+    private var glideTypingEnabled = true
     private var isSplitMode = false
     private var isShifted = false
     private var isCapsLock = false
@@ -58,12 +79,26 @@ class LiquidGlassKeyboardView @JvmOverloads constructor(
     private var imeAction = EditorInfo.IME_ACTION_NONE
     private var keyHeightDp = 46
     private var keyCornerDp = 13
+    private var keyFontSp = 19
+    private var longPressDelayMs = 300
     private var boostedHitboxKeys: Set<String> = emptySet()
 
     private val drawnKeys = ArrayList<DrawnKey>(52)
+    private val letterCenterMap = HashMap<Char, GlideTypingDecoder.Point2D>(32)
+    private var averageLetterKeyWidth = 90f
+
     private val activePointers = HashMap<Int, PointerSession>()
     private val springStates = HashMap<String, SpringState>()
     private val handler = Handler(Looper.getMainLooper())
+    private var lastKeyDownTimeMs = 0L
+
+    // Glide trail visual state (120Hz liquid light ribbon)
+    private data class TrailPoint(val x: Float, val y: Float, val timeMs: Long)
+    private val glideTrail = ArrayList<TrailPoint>(64)
+    private val glideVisitedKeys = ArrayList<Char>(32)
+    private val glidePoints2D = ArrayList<GlideTypingDecoder.Point2D>(64)
+    private var isGlideActive = false
+    private var glidePointerId = -1
 
     private var popupWindow: PopupWindow? = null
     private val popupViews = ArrayList<TextView>()
@@ -74,6 +109,8 @@ class LiquidGlassKeyboardView @JvmOverloads constructor(
     private val glossPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val glowPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val glossRect = RectF()
+    private val dirtyRect = Rect()
+
     private val borderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
         strokeWidth = dp(1f).coerceAtLeast(1f)
@@ -87,6 +124,22 @@ class LiquidGlassKeyboardView @JvmOverloads constructor(
         textAlign = Paint.Align.CENTER
         typeface = Typeface.create("sans-serif-medium", Typeface.BOLD)
     }
+    private val subHintPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        textAlign = Paint.Align.RIGHT
+        typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+        textSize = sp(9.5f)
+    }
+    private val trailOuterPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        strokeCap = Paint.Cap.ROUND
+        strokeJoin = Paint.Join.ROUND
+    }
+    private val trailCorePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        strokeCap = Paint.Cap.ROUND
+        strokeJoin = Paint.Join.ROUND
+    }
+    private val trailPath = Path()
 
     private data class SpringState(
         val startTimeMs: Long,
@@ -98,6 +151,7 @@ class LiquidGlassKeyboardView @JvmOverloads constructor(
     private data class PointerSession(
         var key: DrawnKey,
         var downX: Float,
+        var downY: Float,
         var lastMoveX: Float,
         var touchX: Float,
         var touchY: Float,
@@ -110,6 +164,9 @@ class LiquidGlassKeyboardView @JvmOverloads constructor(
         palette: GlassPalette,
         keyboardMode: KeyboardMode,
         showNumberRow: Boolean,
+        showSubHints: Boolean,
+        flickUpSubHintEnabled: Boolean,
+        glideTypingEnabled: Boolean,
         isSplitMode: Boolean,
         isShifted: Boolean,
         isCapsLock: Boolean,
@@ -118,7 +175,10 @@ class LiquidGlassKeyboardView @JvmOverloads constructor(
         inputMode: Int,
         imeAction: Int,
         keyHeightDp: Int,
-        keyCornerDp: Int
+        keyCornerDp: Int,
+        keyFontSp: Int,
+        keyFontStyle: Int,
+        longPressDelayMs: Int
     ) {
         val layoutChanged = this.showNumberRow != showNumberRow ||
             this.keyboardMode != keyboardMode ||
@@ -128,6 +188,9 @@ class LiquidGlassKeyboardView @JvmOverloads constructor(
         this.palette = palette
         this.keyboardMode = keyboardMode
         this.showNumberRow = showNumberRow
+        this.showSubHints = showSubHints
+        this.flickUpSubHintEnabled = flickUpSubHintEnabled
+        this.glideTypingEnabled = glideTypingEnabled
         this.isSplitMode = isSplitMode
         this.isShifted = isShifted
         this.isCapsLock = isCapsLock
@@ -137,6 +200,10 @@ class LiquidGlassKeyboardView @JvmOverloads constructor(
         this.imeAction = imeAction
         this.keyHeightDp = keyHeightDp
         this.keyCornerDp = keyCornerDp
+        this.keyFontSp = keyFontSp
+        this.keyFontStyle = keyFontStyle
+        this.longPressDelayMs = longPressDelayMs
+        applyFontStyle(keyFontStyle)
 
         if (layoutChanged) {
             requestLayout()
@@ -153,6 +220,27 @@ class LiquidGlassKeyboardView @JvmOverloads constructor(
         }
     }
 
+    private fun applyFontStyle(style: Int) {
+        when (style) {
+            1 -> { // Rounded / Light soft modern look
+                textPaint.typeface = Typeface.create("sans-serif-light", Typeface.NORMAL)
+                boldTextPaint.typeface = Typeface.create("sans-serif", Typeface.BOLD)
+            }
+            2 -> { // High-contrast Bold
+                textPaint.typeface = Typeface.create("sans-serif-medium", Typeface.BOLD)
+                boldTextPaint.typeface = Typeface.create("sans-serif", Typeface.BOLD)
+            }
+            3 -> { // Technical Monospace
+                textPaint.typeface = Typeface.MONOSPACE
+                boldTextPaint.typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
+            }
+            else -> { // ColorOS Clean Sans
+                textPaint.typeface = Typeface.create("sans-serif", Typeface.NORMAL)
+                boldTextPaint.typeface = Typeface.create("sans-serif-medium", Typeface.BOLD)
+            }
+        }
+    }
+
     fun updateDynamicHitbox(predictedKeys: Set<String>) {
         this.boostedHitboxKeys = predictedKeys
     }
@@ -164,9 +252,11 @@ class LiquidGlassKeyboardView @JvmOverloads constructor(
         val rows = when (keyboardMode) {
             KeyboardMode.QWERTY -> KeyboardLayouts.qwertyRows.size
             KeyboardMode.SYMBOLS -> KeyboardLayouts.symbolRows.size
+            KeyboardMode.SYMBOLS_EXTRA -> KeyboardLayouts.symbolExtraRows.size
             KeyboardMode.NUMPAD -> KeyboardLayouts.numpadRows.size
+            KeyboardMode.T9 -> KeyboardLayouts.t9Rows.size
         }
-        val rowH = if (keyboardMode == KeyboardMode.NUMPAD) dp((keyHeightDp + 6).toFloat()) else dp(keyHeightDp.toFloat())
+        val rowH = if (keyboardMode == KeyboardMode.NUMPAD || keyboardMode == KeyboardMode.T9) dp((keyHeightDp + 6).toFloat()) else dp(keyHeightDp.toFloat())
         val gapY = dp(6f)
         val totalH = (paddingTop + paddingBottom + numH + rows * rowH + rows * gapY + dp(4f)).toInt()
         setMeasuredDimension(w, totalH)
@@ -179,13 +269,14 @@ class LiquidGlassKeyboardView @JvmOverloads constructor(
 
     private fun rebuildGeometry(totalWidth: Int) {
         drawnKeys.clear()
+        letterCenterMap.clear()
         if (totalWidth <= 0) return
 
         val availWidth = (totalWidth - paddingLeft - paddingRight).toFloat()
         var topY = paddingTop.toFloat()
         val gapX = dp(5f)
         val gapY = dp(6f)
-        val splitGap = if (isSplitMode && keyboardMode != KeyboardMode.NUMPAD) availWidth * 0.14f else 0f
+        val splitGap = if (isSplitMode && keyboardMode != KeyboardMode.NUMPAD && keyboardMode != KeyboardMode.T9) availWidth * 0.14f else 0f
 
         if (showNumberRow && keyboardMode == KeyboardMode.QWERTY) {
             val rowH = dp(36f)
@@ -197,15 +288,29 @@ class LiquidGlassKeyboardView @JvmOverloads constructor(
         val activeRows = when (keyboardMode) {
             KeyboardMode.QWERTY -> KeyboardLayouts.qwertyRows
             KeyboardMode.SYMBOLS -> KeyboardLayouts.symbolRows
+            KeyboardMode.SYMBOLS_EXTRA -> KeyboardLayouts.symbolExtraRows
             KeyboardMode.NUMPAD -> KeyboardLayouts.numpadRows
+            KeyboardMode.T9 -> KeyboardLayouts.t9Rows
         }
-        val rowH = if (keyboardMode == KeyboardMode.NUMPAD) dp((keyHeightDp + 6).toFloat()) else dp(keyHeightDp.toFloat())
+        val rowH = if (keyboardMode == KeyboardMode.NUMPAD || keyboardMode == KeyboardMode.T9) dp((keyHeightDp + 6).toFloat()) else dp(keyHeightDp.toFloat())
         activeRows.forEachIndexed { idx, row ->
             topY += gapY
             val inset = if (idx == 1 && keyboardMode == KeyboardMode.QWERTY && !isSplitMode) dp(14f) else 0f
             layoutRow(row, availWidth, topY, rowH, inset, gapX, splitGap, isNumberRow = false)
             topY += rowH
         }
+
+        var wSum = 0f
+        var wCnt = 0
+        for (dk in drawnKeys) {
+            if (!dk.isNumberRow && dk.spec.code.length == 1 && dk.spec.code[0].isLetter()) {
+                val ch = dk.spec.code[0].lowercaseChar()
+                letterCenterMap[ch] = GlideTypingDecoder.Point2D(dk.bounds.centerX(), dk.bounds.centerY())
+                wSum += dk.bounds.width()
+                wCnt++
+            }
+        }
+        if (wCnt > 0) averageLetterKeyWidth = wSum / wCnt
     }
 
     private fun layoutRow(
@@ -244,13 +349,19 @@ class LiquidGlassKeyboardView @JvmOverloads constructor(
         val now = SystemClock.uptimeMillis()
         val activeByCode = activePointers.values.associateBy { it.key.spec.code }
         var needsNextFrame = false
+        var singleDirtyKey: RectF? = null
+        var activeAnimCount = 0
 
         for (dk in drawnKeys) {
             val r = dk.bounds
-            val session = activeByCode[dk.spec.code]
+            val session = if (isGlideActive) null else activeByCode[dk.spec.code]
             val pressed = session != null
             val shiftActive = dk.spec.code == "SHIFT" && (isShifted || isCapsLock)
-            val scale = computeSpringScale(dk.spec.code, now) { needsNextFrame = true }
+            val scale = computeSpringScale(dk.spec.code, now) {
+                needsNextFrame = true
+                activeAnimCount++
+                singleDirtyKey = r
+            }
 
             canvas.save()
             if (scale != 1f) {
@@ -285,7 +396,7 @@ class LiquidGlassKeyboardView @JvmOverloads constructor(
             )
             canvas.drawRoundRect(r, radius, radius, fillPaint)
 
-            // Liquid Glass upper specular sheen reflection band (top 44% of keycap)
+            // Liquid Glass upper specular sheen band
             val inset = dp(1.2f)
             glossRect.set(
                 r.left + inset,
@@ -320,6 +431,16 @@ class LiquidGlassKeyboardView @JvmOverloads constructor(
             )
             canvas.drawRoundRect(r, radius, radius, borderPaint)
 
+            // Secondary subtle sub-hint in top-right corner of keycap
+            if (showSubHints && keyboardMode == KeyboardMode.QWERTY && !dk.isNumberRow) {
+                val hint = dk.spec.subHint
+                if (hint != null) {
+                    subHintPaint.color = p.subHintColor
+                    canvas.drawText(hint, r.right - dp(4.5f), r.top + dp(11f), subHintPaint)
+                }
+            }
+
+            // Primary key label
             val label = formatLabel(dk.spec.code)
             val paint = if (dk.spec.type == KeyType.ENTER || shiftActive || keyboardMode == KeyboardMode.NUMPAD) {
                 boldTextPaint
@@ -332,19 +453,86 @@ class LiquidGlassKeyboardView @JvmOverloads constructor(
                 else -> p.textPrimary
             }
             paint.textSize = when {
-                keyboardMode == KeyboardMode.NUMPAD && dk.spec.code.length == 1 -> sp(22f)
+                keyboardMode == KeyboardMode.NUMPAD && dk.spec.code.length == 1 -> sp((keyFontSp + 3).toFloat())
                 dk.spec.type == KeyType.SPACE -> sp(12.5f)
                 dk.spec.type == KeyType.ENTER && label.length > 2 -> sp(13.5f)
-                dk.spec.code == "SYM" || dk.spec.code == "ABC" -> sp(13.5f)
-                dk.isNumberRow -> sp(15f)
-                else -> sp(19.5f)
+                dk.spec.code == "SYM" || dk.spec.code == "SYM2" || dk.spec.code == "ABC" -> sp(13.5f)
+                dk.isNumberRow -> sp((keyFontSp - 4).coerceAtLeast(13).toFloat())
+                else -> sp(keyFontSp.toFloat())
             }
-            val textY = r.centerY() - (paint.descent() + paint.ascent()) / 2f
-            canvas.drawText(label, r.centerX(), textY, paint)
+            if (keyboardMode == KeyboardMode.T9 && dk.spec.code.startsWith("T9_")) {
+                paint.textSize = sp((keyFontSp + 1).toFloat())
+                val numY = r.centerY() - dp(3f)
+                canvas.drawText(label, r.centerX(), numY, paint)
+                val letters = dk.spec.subHint.orEmpty()
+                if (letters.isNotEmpty()) {
+                    subHintPaint.textAlign = Paint.Align.CENTER
+                    subHintPaint.textSize = sp(10.5f)
+                    subHintPaint.color = p.textSecondary
+                    canvas.drawText(letters, r.centerX(), r.bottom - dp(7f), subHintPaint)
+                    subHintPaint.textAlign = Paint.Align.RIGHT
+                    subHintPaint.textSize = sp(9.5f)
+                }
+            } else {
+                val textY = r.centerY() - (paint.descent() + paint.ascent()) / 2f
+                canvas.drawText(label, r.centerX(), textY, paint)
+            }
             canvas.restore()
         }
 
-        if (needsNextFrame) postInvalidateOnAnimation()
+        // Draw luminous liquid light trail while Glide Typing or fading out
+        if (glideTrail.isNotEmpty()) {
+            val trailAlive = drawLiquidGlideTrail(canvas, p, now)
+            if (trailAlive) needsNextFrame = true
+        }
+
+        if (needsNextFrame) {
+            if (glideTrail.isEmpty() && activeAnimCount == 1 && singleDirtyKey != null) {
+                val pad = dp(4f).toInt()
+                dirtyRect.set(
+                    (singleDirtyKey!!.left - pad).toInt(),
+                    (singleDirtyKey!!.top - pad).toInt(),
+                    (singleDirtyKey!!.right + pad).toInt(),
+                    (singleDirtyKey!!.bottom + pad).toInt()
+                )
+                @Suppress("DEPRECATION")
+                postInvalidateOnAnimation(dirtyRect.left, dirtyRect.top, dirtyRect.right, dirtyRect.bottom)
+            } else {
+                postInvalidateOnAnimation()
+            }
+        }
+    }
+
+    private fun drawLiquidGlideTrail(canvas: Canvas, p: GlassPalette, now: Long): Boolean {
+        val ttl = 230L
+        glideTrail.removeAll { now - it.timeMs > ttl }
+        if (glideTrail.size < 2) return glideTrail.isNotEmpty()
+
+        val baseColor = p.glideTrailColor
+        val r = Color.red(baseColor)
+        val g = Color.green(baseColor)
+        val b = Color.blue(baseColor)
+
+        for (i in 1 until glideTrail.size) {
+            val a = glideTrail[i - 1]
+            val c = glideTrail[i]
+            val progress = i.toFloat() / glideTrail.size.toFloat()
+            val ageFactor = (1f - ((now - c.timeMs).toFloat() / ttl.toFloat())).coerceIn(0f, 1f)
+            val widthPx = dp(2.5f + 7.5f * progress) * ageFactor
+
+            trailPath.reset()
+            trailPath.moveTo(a.x, a.y)
+            trailPath.lineTo(c.x, c.y)
+
+            trailOuterPaint.strokeWidth = widthPx * 1.65f
+            trailOuterPaint.color = Color.argb((125 * progress * ageFactor).toInt().coerceIn(0, 255), r, g, b)
+            canvas.drawPath(trailPath, trailOuterPaint)
+
+            trailCorePaint.strokeWidth = widthPx * 0.6f
+            trailCorePaint.color = Color.argb((235 * progress * ageFactor).toInt().coerceIn(0, 255), 255, 255, 255)
+            canvas.drawPath(trailPath, trailCorePaint)
+        }
+        return true
     }
 
     private fun computeSpringScale(code: String, now: Long, onActive: () -> Unit): Float {
@@ -366,6 +554,10 @@ class LiquidGlassKeyboardView @JvmOverloads constructor(
 
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN, MotionEvent.ACTION_POINTER_DOWN -> {
+                val now = SystemClock.uptimeMillis()
+                val ultraFastTyping = (now - lastKeyDownTimeMs) < 125L // >8 keys/sec
+                lastKeyDownTimeMs = now
+
                 val x = event.getX(actionIndex)
                 val y = event.getY(actionIndex)
                 val hit = findKeySmart(x, y) ?: return true
@@ -377,14 +569,16 @@ class LiquidGlassKeyboardView @JvmOverloads constructor(
                     for ((oldId, oldSession) in toFlush) {
                         cancelRunnable(oldSession)
                         activePointers.remove(oldId)
-                        triggerReleaseSpring(oldSession.key.spec.code)
+                        if (!ultraFastTyping) triggerReleaseSpring(oldSession.key.spec.code)
                         callback?.onKeyTap(oldSession.key.spec.code)
                     }
                 }
 
-                val session = PointerSession(hit, x, x, x, y)
+                val session = PointerSession(hit, x, y, x, x, y)
                 activePointers[pointerId] = session
-                springStates[hit.spec.code] = SpringState(SystemClock.uptimeMillis(), 1f, 0.94f, 60L)
+                if (!ultraFastTyping) {
+                    springStates[hit.spec.code] = SpringState(now, 1f, 0.94f, 55L)
+                }
 
                 val hapticType = if (hit.spec.type == KeyType.NORMAL) {
                     HapticFeedbackEngine.Intensity.LETTER
@@ -395,21 +589,22 @@ class LiquidGlassKeyboardView @JvmOverloads constructor(
                 val soundType = when (hit.spec.code) {
                     "SPACE" -> GlassSoundEngine.ToneType.SPACE
                     "DEL" -> GlassSoundEngine.ToneType.DELETE
-                    "SHIFT", "ENTER", "SYM", "ABC" -> GlassSoundEngine.ToneType.SPECIAL
+                    "SHIFT", "ENTER", "SYM", "SYM2", "ABC" -> GlassSoundEngine.ToneType.SPECIAL
                     else -> GlassSoundEngine.ToneType.LETTER
                 }
                 callback?.onKeySound(soundType)
 
-                if (showKeyPreview && hit.spec.type == KeyType.NORMAL && !isPasswordField && keyboardMode != KeyboardMode.NUMPAD) {
+                if (showKeyPreview && hit.spec.type == KeyType.NORMAL && !isPasswordField && keyboardMode != KeyboardMode.NUMPAD && keyboardMode != KeyboardMode.T9) {
                     showSingleKeyPreview(hit, formatLabel(hit.spec.code))
                 }
 
                 scheduleLongPressOrRepeat(session)
-                invalidate()
+                invalidateKeyBounds(hit.bounds)
                 return true
             }
 
             MotionEvent.ACTION_MOVE -> {
+                val now = SystemClock.uptimeMillis()
                 for (i in 0 until event.pointerCount) {
                     val id = event.getPointerId(i)
                     val session = activePointers[id] ?: continue
@@ -418,7 +613,8 @@ class LiquidGlassKeyboardView @JvmOverloads constructor(
                     session.touchX = x
                     session.touchY = y
                     val deltaStep = x - session.lastMoveX
-                    val totalDelta = x - session.downX
+                    val totalDeltaX = x - session.downX
+                    val totalDist = hypot(x - session.downX, y - session.downY)
 
                     if (session.key.spec.code == "SPACE" && abs(deltaStep) > dp(13f)) {
                         session.isDragging = true
@@ -434,7 +630,62 @@ class LiquidGlassKeyboardView @JvmOverloads constructor(
                         callback?.onHaptic(HapticFeedbackEngine.Intensity.GESTURE_TICK)
                         session.downX = x
                     } else if (session.longPressTriggered && popupViews.isNotEmpty()) {
-                        updatePopupSelection(totalDelta)
+                        updatePopupSelection(totalDeltaX)
+                    } else if (
+                        flickUpSubHintEnabled &&
+                        !isGlideActive &&
+                        !session.longPressTriggered &&
+                        !session.isDragging &&
+                        keyboardMode == KeyboardMode.QWERTY &&
+                        !session.key.isNumberRow &&
+                        session.key.spec.subHint != null &&
+                        (session.downY - y) > session.key.bounds.height() * 0.56f &&
+                        abs(session.downY - y) > abs(x - session.downX) * 1.55f
+                    ) {
+                        session.isDragging = true
+                        cancelRunnable(session)
+                        dismissPopup()
+                        val rawHint = session.key.spec.subHint!!
+                        val outHint = if ((isShifted || isCapsLock) && rawHint.length == 1 && rawHint[0].isLetter()) {
+                            rawHint.uppercase()
+                        } else rawHint
+                        callback?.onHaptic(HapticFeedbackEngine.Intensity.LONG_PRESS)
+                        callback?.onFlickUpSubHint(outHint)
+                    } else if (
+                        glideTypingEnabled &&
+                        !isPasswordField &&
+                        keyboardMode == KeyboardMode.QWERTY &&
+                        !session.longPressTriggered &&
+                        !session.key.isNumberRow &&
+                        session.key.spec.code.length == 1 &&
+                        session.key.spec.code[0].isLetter() &&
+                        (isGlideActive && id == glidePointerId || (!isGlideActive && activePointers.size == 1 && totalDist > averageLetterKeyWidth * 0.62f))
+                    ) {
+                        if (!isGlideActive) {
+                            isGlideActive = true
+                            glidePointerId = id
+                            session.isDragging = true
+                            cancelRunnable(session)
+                            dismissPopup()
+                            glideTrail.clear()
+                            glideVisitedKeys.clear()
+                            glidePoints2D.clear()
+                            glideVisitedKeys.add(session.key.spec.code[0].lowercaseChar())
+                            glidePoints2D.add(GlideTypingDecoder.Point2D(session.downX, session.downY))
+                            glideTrail.add(TrailPoint(session.downX, session.downY, now))
+                        }
+                        glideTrail.add(TrailPoint(x, y, now))
+                        if (glideTrail.size > 64) glideTrail.removeAt(0)
+                        glidePoints2D.add(GlideTypingDecoder.Point2D(x, y))
+                        val over = drawnKeys.firstOrNull {
+                            !it.isNumberRow && it.spec.code.length == 1 && it.spec.code[0].isLetter() && it.bounds.contains(x, y)
+                        }
+                        if (over != null) {
+                            val ch = over.spec.code[0].lowercaseChar()
+                            if (glideVisitedKeys.lastOrNull() != ch) {
+                                glideVisitedKeys.add(ch)
+                            }
+                        }
                     }
                 }
                 invalidate()
@@ -443,22 +694,43 @@ class LiquidGlassKeyboardView @JvmOverloads constructor(
 
             MotionEvent.ACTION_UP, MotionEvent.ACTION_POINTER_UP -> {
                 val session = activePointers.remove(pointerId)
+                if (isGlideActive && pointerId == glidePointerId) {
+                    isGlideActive = false
+                    glidePointerId = -1
+                    if (glideVisitedKeys.size >= 2) {
+                        callback?.onGlideSwipeCompleted(
+                            visitedKeys = ArrayList(glideVisitedKeys),
+                            pathPoints = ArrayList(glidePoints2D),
+                            keyCenters = HashMap(letterCenterMap),
+                            keyUnitWidth = averageLetterKeyWidth
+                        )
+                    } else if (session != null) {
+                        callback?.onKeyTap(session.key.spec.code)
+                    }
+                    invalidate()
+                    return true
+                }
+
                 if (session != null) {
                     cancelRunnable(session)
-                    triggerReleaseSpring(session.key.spec.code)
+                    val fast = (SystemClock.uptimeMillis() - lastKeyDownTimeMs) < 125L
+                    if (!fast) triggerReleaseSpring(session.key.spec.code)
                     if (session.longPressTriggered && popupValues.isNotEmpty()) {
                         val chosen = popupValues[selectedPopupIdx.coerceIn(0, popupValues.lastIndex)]
                         callback?.onLongPressVariantSelected(chosen)
                     } else if (!session.longPressTriggered && !session.isDragging) {
                         callback?.onKeyTap(session.key.spec.code)
                     }
+                    invalidateKeyBounds(session.key.bounds)
                 }
                 if (activePointers.isEmpty()) dismissPopup()
-                invalidate()
                 return true
             }
 
             MotionEvent.ACTION_CANCEL -> {
+                isGlideActive = false
+                glidePointerId = -1
+                glideTrail.clear()
                 activePointers.values.forEach {
                     cancelRunnable(it)
                     triggerReleaseSpring(it.key.spec.code)
@@ -472,8 +744,14 @@ class LiquidGlassKeyboardView @JvmOverloads constructor(
         return super.onTouchEvent(event)
     }
 
+    private fun invalidateKeyBounds(r: RectF) {
+        val pad = dp(5f).toInt()
+        @Suppress("DEPRECATION")
+        invalidate((r.left - pad).toInt(), (r.top - pad).toInt(), (r.right + pad).toInt(), (r.bottom + pad).toInt())
+    }
+
     private fun triggerReleaseSpring(code: String) {
-        springStates[code] = SpringState(SystemClock.uptimeMillis(), 0.94f, 1f, 80L)
+        springStates[code] = SpringState(SystemClock.uptimeMillis(), 0.94f, 1f, 75L)
     }
 
     private fun findKeySmart(x: Float, y: Float): DrawnKey? {
@@ -509,18 +787,19 @@ class LiquidGlassKeyboardView @JvmOverloads constructor(
                 }
             }
             session.pendingRunnable = repeater
-            handler.postDelayed(repeater, 360L)
+            handler.postDelayed(repeater, (longPressDelayMs + 50).toLong())
             return
         }
 
         val variants = KeyboardLayouts.longPressVariants[code.lowercase()] ?: return
         val lpRunnable = Runnable {
+            if (isGlideActive) return@Runnable
             session.longPressTriggered = true
             callback?.onHaptic(HapticFeedbackEngine.Intensity.LONG_PRESS)
             showLongPressPopup(session.key, variants)
         }
         session.pendingRunnable = lpRunnable
-        handler.postDelayed(lpRunnable, 320L)
+        handler.postDelayed(lpRunnable, longPressDelayMs.toLong())
     }
 
     private fun cancelRunnable(session: PointerSession) {
@@ -567,7 +846,7 @@ class LiquidGlassKeyboardView @JvmOverloads constructor(
             setPadding(dp(6f).toInt(), dp(4f).toInt(), dp(6f).toInt(), dp(4f).toInt())
         }
         popupViews.clear()
-        popupValues = variants.map { if (isShifted || isCapsLock) it.uppercase() else it }
+        popupValues = variants.map { if ((isShifted || isCapsLock) && it.length == 1 && it[0].isLetter()) it.uppercase() else it }
         selectedPopupIdx = 0
 
         popupValues.forEachIndexed { idx, v ->
@@ -630,10 +909,20 @@ class LiquidGlassKeyboardView @JvmOverloads constructor(
         }
         "DEL" -> "⌫"
         "SYM" -> "?123"
+        "SYM2" -> "=\\<"
+        "T9_1" -> "1"
+        "T9_2" -> "2"
+        "T9_3" -> "3"
+        "T9_4" -> "4"
+        "T9_5" -> "5"
+        "T9_6" -> "6"
+        "T9_7" -> "7"
+        "T9_8" -> "8"
+        "T9_9" -> "9"
         "SPACE" -> when (inputMode) {
             0 -> "Tiếng Việt · Telex"
             1 -> "Tiếng Việt · VNI"
-            else -> "English · Liquid Glass"
+            else -> "English · ColorOS 17"
         }
         "ENTER" -> when (imeAction) {
             EditorInfo.IME_ACTION_SEARCH -> "Tìm"
