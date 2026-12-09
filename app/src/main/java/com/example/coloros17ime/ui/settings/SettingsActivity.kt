@@ -46,6 +46,8 @@ class SettingsActivity : AppCompatActivity() {
     private lateinit var settingsScroll: ScrollView
 
     private var activeTabIndex = 0
+    private var isSyncingUi = false
+    private val accentChipViews = ArrayList<TextView>(10)
 
     private val tabIds = listOf(R.id.tab_home, R.id.tab_appearance, R.id.tab_typing, R.id.tab_tools)
     private val pageIds = listOf(R.id.page_home, R.id.page_appearance, R.id.page_typing, R.id.page_tools)
@@ -291,83 +293,114 @@ class SettingsActivity : AppCompatActivity() {
         val etHex = findViewById<EditText>(R.id.et_custom_accent_hex)
         etHex.setText(prefs.customAccentHex)
         findViewById<Button>(R.id.btn_apply_custom_accent).setOnClickListener {
-            val raw = etHex.text.toString().trim()
-            val formatted = if (raw.startsWith("#")) raw else "#$raw"
-            if (GlassColorMath.parseHexColorOrNull(formatted) != null) {
-                prefs.useDynamicColor = false
-                findViewById<Switch>(R.id.sw_dynamic_color).isChecked = false
-                prefs.customAccentHex = formatted.uppercase()
-                prefs.accentPresetIndex = -1
-                etHex.setText(prefs.customAccentHex)
-                applyLiquidGlassTheme()
-                Toast.makeText(this, "Đã áp dụng màu nhấn $formatted", Toast.LENGTH_SHORT).show()
-            } else {
-                Toast.makeText(this, "Mã màu không hợp lệ (ví dụ: #2B3548)", Toast.LENGTH_SHORT).show()
+            try {
+                val raw = etHex.text.toString().trim()
+                val formatted = if (raw.startsWith("#")) raw else "#$raw"
+                if (GlassColorMath.parseHexColorOrNull(formatted) != null) {
+                    isSyncingUi = true
+                    prefs.useDynamicColor = false
+                    findViewById<Switch>(R.id.sw_dynamic_color).isChecked = false
+                    isSyncingUi = false
+                    prefs.customAccentHex = formatted.uppercase()
+                    prefs.accentPresetIndex = -1
+                    etHex.setText(prefs.customAccentHex)
+                    applyLiquidGlassTheme()
+                    Toast.makeText(this, "Đã áp dụng màu nhấn ${prefs.customAccentHex}", Toast.LENGTH_SHORT).show()
+                } else {
+                    Toast.makeText(this, "Mã màu không hợp lệ (ví dụ: #2B3548)", Toast.LENGTH_SHORT).show()
+                }
+            } catch (_: Throwable) {
+                isSyncingUi = false
             }
         }
-        rebuildAccentSwatchRow()
+        initAccentSwatchRowOnce()
     }
 
-    private fun rebuildAccentSwatchRow() {
+    /**
+     * Creates accent swatch chips ONCE and updates them in-place on clicks.
+     * Eliminates synchronous removeAllViews() inside a child's OnClickListener (which crashed on click).
+     */
+    private fun initAccentSwatchRowOnce() {
         val row = findViewById<LinearLayout>(R.id.accent_swatch_row)
         row.removeAllViews()
+        accentChipViews.clear()
         val d = resources.displayMetrics.density
-        val dark = GlassThemeEngine.isDarkEffective(this, prefs)
 
         GlassThemeEngine.accentSwatches.forEachIndexed { idx, swatch ->
-            val selected = !prefs.useDynamicColor && prefs.accentPresetIndex == idx
-            val baseColor = Color.parseColor(swatch.startHex)
-            val txtColor = if (GlassColorMath.isLightColor(baseColor)) Color.parseColor("#111928") else Color.WHITE
-
             val chip = TextView(this).apply {
-                text = if (selected) "✓ ${swatch.name}" else swatch.name
                 textSize = 11.5f
-                setTextColor(txtColor)
-                setPadding((11 * d).toInt(), (6 * d).toInt(), (11 * d).toInt(), (6 * d).toInt())
-                background = GradientDrawable(
-                    GradientDrawable.Orientation.TL_BR,
-                    intArrayOf(baseColor, Color.parseColor(swatch.endHex))
-                ).apply {
-                    cornerRadius = 14f * d
-                    val strokeW = if (selected) (2.2f * d).toInt().coerceAtLeast(2) else (1f * d).toInt().coerceAtLeast(1)
-                    val strokeC = if (selected) {
-                        if (dark) Color.WHITE else Color.parseColor("#111928")
-                    } else {
-                        Color.argb(120, 255, 255, 255)
-                    }
-                    setStroke(strokeW, strokeC)
-                }
+                setPadding((11 * d).toInt(), (7 * d).toInt(), (11 * d).toInt(), (7 * d).toInt())
                 layoutParams = LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.WRAP_CONTENT,
                     LinearLayout.LayoutParams.WRAP_CONTENT
                 ).apply { marginEnd = (6 * d).toInt() }
+                isClickable = true
+                isFocusable = true
                 setOnClickListener {
-                    prefs.useDynamicColor = false
-                    findViewById<Switch>(R.id.sw_dynamic_color).isChecked = false
-                    prefs.accentPresetIndex = idx
-                    prefs.customAccentHex = swatch.startHex
-                    findViewById<EditText>(R.id.et_custom_accent_hex).setText(swatch.startHex)
-                    applyLiquidGlassTheme()
+                    try {
+                        isSyncingUi = true
+                        prefs.useDynamicColor = false
+                        findViewById<Switch>(R.id.sw_dynamic_color).isChecked = false
+                        isSyncingUi = false
+                        prefs.accentPresetIndex = idx
+                        prefs.customAccentHex = swatch.startHex
+                        findViewById<EditText>(R.id.et_custom_accent_hex).setText(swatch.startHex)
+                        applyLiquidGlassTheme()
+                    } catch (_: Throwable) {
+                        isSyncingUi = false
+                    }
                 }
             }
+            accentChipViews.add(chip)
             row.addView(chip)
         }
     }
 
+    private fun refreshAccentSwatchStates(dark: Boolean) {
+        if (accentChipViews.size != GlassThemeEngine.accentSwatches.size) {
+            initAccentSwatchRowOnce()
+        }
+        val d = resources.displayMetrics.density
+        GlassThemeEngine.accentSwatches.forEachIndexed { idx, swatch ->
+            val chip = accentChipViews.getOrNull(idx) ?: return@forEachIndexed
+            val selected = !prefs.useDynamicColor && prefs.accentPresetIndex == idx
+            val baseColor = Color.parseColor(swatch.startHex)
+            val endColor = Color.parseColor(swatch.endHex)
+            val txtColor = if (GlassColorMath.isLightColor(baseColor)) Color.parseColor("#111928") else Color.WHITE
+
+            chip.text = if (selected) "✓ ${swatch.name}" else swatch.name
+            chip.setTextColor(txtColor)
+            chip.background = GradientDrawable(
+                GradientDrawable.Orientation.TL_BR,
+                intArrayOf(baseColor, endColor)
+            ).apply {
+                cornerRadius = 14f * d
+                val strokeW = if (selected) (2.2f * d).toInt().coerceAtLeast(2) else (1f * d).toInt().coerceAtLeast(1)
+                val strokeC = if (selected) {
+                    if (dark) Color.WHITE else Color.parseColor("#111928")
+                } else {
+                    Color.argb(120, 255, 255, 255)
+                }
+                setStroke(strokeW, strokeC)
+            }
+        }
+    }
+
     private fun setupSliders() {
-        bindSeekBar(R.id.sb_panel_opacity, R.id.tv_panel_opacity_label, prefs.panelOpacityPct - 20) { p, _ ->
-            val v = 20 + p
+        bindSeekBar(R.id.sb_panel_opacity, R.id.tv_panel_opacity_label, prefs.panelOpacityPct - 10) { p, _ ->
+            val v = 10 + p
             prefs.panelOpacityPct = v
             "Độ mờ nền bàn phím: $v%"
         }
-        bindSeekBar(R.id.sb_key_opacity, R.id.tv_opacity_label, prefs.keyOpacityPct - 20) { p, _ ->
-            val v = 20 + p
+        bindSeekBar(R.id.sb_key_opacity, R.id.tv_opacity_label, prefs.keyOpacityPct - 15) { p, _ ->
+            val v = 15 + p
             prefs.keyOpacityPct = v
             "Độ mờ mặt phím: $v%"
         }
         bindSeekBar(R.id.sb_glass_blur, R.id.tv_blur_label, prefs.glassBlurRadius) { p, _ ->
             prefs.glassBlurRadius = p
-            "Độ nhòe kính (Glass Blur): $p px"
+            val blurMode = if (GlassThemeEngine.isHardwareWindowBlurSupported(this)) "GPU Blur" else "Kính mờ"
+            "Độ nhòe kính ($blurMode): $p"
         }
         bindSeekBar(R.id.sb_border_glow, R.id.tv_border_glow_label, prefs.borderGlowPct) { p, _ ->
             prefs.borderGlowPct = p
@@ -430,7 +463,14 @@ class SettingsActivity : AppCompatActivity() {
     }
 
     private fun setupSwitches() {
-        bindSwitch(R.id.sw_dynamic_color, prefs.useDynamicColor) { prefs.useDynamicColor = it; applyLiquidGlassTheme() }
+        bindSwitch(R.id.sw_dynamic_color, prefs.useDynamicColor) { checked ->
+            if (isSyncingUi) return@bindSwitch
+            try {
+                prefs.useDynamicColor = checked
+                applyLiquidGlassTheme()
+            } catch (_: Throwable) {
+            }
+        }
         bindSwitch(R.id.sw_glide_typing, prefs.glideTypingEnabled) { prefs.glideTypingEnabled = it }
         bindSwitch(R.id.sw_dual_language, prefs.dualLanguageSuggestions) { prefs.dualLanguageSuggestions = it }
         bindSwitch(R.id.sw_inline_calc, prefs.inlineCalculatorEnabled) { prefs.inlineCalculatorEnabled = it }
@@ -707,7 +747,7 @@ class SettingsActivity : AppCompatActivity() {
             }
         }
 
-        rebuildAccentSwatchRow()
+        refreshAccentSwatchStates(dark)
         updateTabStyles(dark)
     }
 

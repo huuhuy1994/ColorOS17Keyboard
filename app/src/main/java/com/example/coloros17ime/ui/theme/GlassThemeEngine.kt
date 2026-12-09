@@ -7,7 +7,9 @@ import android.graphics.Outline
 import android.graphics.RenderEffect
 import android.graphics.Shader
 import android.graphics.drawable.ColorDrawable
+import android.graphics.drawable.GradientDrawable
 import android.os.Build
+import android.view.Gravity
 import android.view.View
 import android.view.ViewOutlineProvider
 import android.view.Window
@@ -57,9 +59,6 @@ data class GlassPalette(
     val activeShiftFill: Int
 )
 
-/**
- * Pure-Kotlin ARGB color utilities (100% JVM unit-test safe without android.graphics.Color).
- */
 object GlassColorMath {
     fun parseHexColorOrNull(raw: String): Int? {
         val cleaned = raw.trim().removePrefix("#")
@@ -96,10 +95,6 @@ object GlassColorMath {
 
 object GlassThemeEngine {
 
-    /**
-     * Curated Accent Swatches for Enter & Shift keys.
-     * Index 0 is Dark Graphite by default (matching sleek ColorOS 17 Dark theme).
-     */
     val accentSwatches = listOf(
         AccentSwatch("Tối Graphite", "#2E3A4E", "#1F2838", "#161D2B"),
         AccentSwatch("Đen Obsidian", "#222733", "#151922", "#0E1118"),
@@ -114,8 +109,8 @@ object GlassThemeEngine {
 
     fun isDarkEffective(context: Context, prefs: KeyboardPrefs): Boolean {
         when (prefs.glassPreset) {
-            1, 2 -> return false // Porcelain Ice / Glacier Blue
-            3, 4 -> return true  // Obsidian Smoke / Aurora Lavender
+            1, 2 -> return false
+            3, 4 -> return true
         }
         return when (prefs.themeMode) {
             1 -> false
@@ -128,6 +123,16 @@ object GlassThemeEngine {
         }
     }
 
+    fun isHardwareWindowBlurSupported(context: Context): Boolean {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return false
+        return try {
+            val wm = context.getSystemService(Context.WINDOW_SERVICE) as? WindowManager
+            wm?.isCrossWindowBlurEnabled == true
+        } catch (_: Throwable) {
+            false
+        }
+    }
+
     fun buildPalette(
         context: Context,
         prefs: KeyboardPrefs,
@@ -136,72 +141,74 @@ object GlassThemeEngine {
     ): GlassPalette {
         val dark = isDarkEffective(context, prefs) || incognitoActive
 
-        // Independent balanced sliders for Panel Opacity (20..95%), Key Opacity (20..95%), and Border Glow (0..100%)
-        val panelNorm = ((prefs.panelOpacityPct.coerceIn(20, 95) - 20f) / 75f).coerceIn(0f, 1f)
-        val keyNorm = ((prefs.keyOpacityPct.coerceIn(20, 95) - 20f) / 75f).coerceIn(0f, 1f)
+        // Wide, immediately visible slider curves:
+        // panelOpacityPct (10..95%) -> panel alpha 28..242 (so real hardware blur shines vividly at 35..60%!)
+        // keyOpacityPct (15..95%) -> key alpha 42..238
+        // borderGlowPct (0..100%) -> rim alpha 0..250
+        val panelNorm = ((prefs.panelOpacityPct.coerceIn(10, 95) - 10f) / 85f).coerceIn(0f, 1f)
+        val keyNorm = ((prefs.keyOpacityPct.coerceIn(15, 95) - 15f) / 80f).coerceIn(0f, 1f)
         val borderNorm = (prefs.borderGlowPct.coerceIn(0, 100) / 100f)
-        val wpOffset = if (hasWallpaper) -36 else 0
+        val wpOffset = if (hasWallpaper) -28 else 0
 
         val (accentStart, accentEnd, accentPressed) = resolveAccentColors(context, prefs, incognitoActive)
         val onAccentText = if (GlassColorMath.isLightColor(accentStart)) Color.parseColor("#111928") else Color.WHITE
 
         return if (dark) {
-            // Balanced Dark ColorOS 17 Frosted Glass: smooth frosted depth, sharp text contrast
-            val panelTopAlpha = (96 + panelNorm * 138 + wpOffset).roundToInt().coerceIn(70, 238)
-            val panelBotAlpha = (118 + panelNorm * 124 + wpOffset).roundToInt().coerceIn(88, 246)
-            val normalTopAlpha = (84 + keyNorm * 144).roundToInt().coerceIn(66, 232)
-            val normalBotAlpha = (62 + keyNorm * 126).roundToInt().coerceIn(48, 198)
-            val specialAlpha = (74 + keyNorm * 128).roundToInt().coerceIn(58, 208)
+            val panelTopAlpha = (28 + panelNorm * 204 + wpOffset).roundToInt().coerceIn(22, 236)
+            val panelBotAlpha = (42 + panelNorm * 202 + wpOffset).roundToInt().coerceIn(32, 246)
+            val normalTopAlpha = (42 + keyNorm * 190).roundToInt().coerceIn(36, 236)
+            val normalBotAlpha = (28 + keyNorm * 172).roundToInt().coerceIn(24, 206)
+            val specialAlpha = (36 + keyNorm * 176).roundToInt().coerceIn(30, 216)
 
-            val panelRimAlpha = (borderNorm * 235f).roundToInt().coerceIn(0, 240)
-            val keyRimTopAlpha = (borderNorm * 220f).roundToInt().coerceIn(0, 230)
-            val keyRimBotAlpha = (borderNorm * 78f).roundToInt().coerceIn(0, 90)
-            val glossTopAlpha = (16 + borderNorm * 62f).roundToInt().coerceIn(8, 86)
+            val panelRimAlpha = (borderNorm * 245f).roundToInt().coerceIn(0, 250)
+            val keyRimTopAlpha = (borderNorm * 235f).roundToInt().coerceIn(0, 240)
+            val keyRimBotAlpha = (borderNorm * 88f).roundToInt().coerceIn(0, 96)
+            val glossTopAlpha = (borderNorm * 78f).roundToInt().coerceIn(0, 88)
 
             val isAurora = prefs.glassPreset == 4 && !incognitoActive
             val isObsidian = prefs.glassPreset == 3 && !incognitoActive
 
             val topPanel = when {
-                incognitoActive -> Color.argb(panelTopAlpha, 26, 18, 46)
-                isAurora -> Color.argb(panelTopAlpha, 34, 24, 58)
+                incognitoActive -> Color.argb(panelTopAlpha, 28, 18, 50)
+                isAurora -> Color.argb(panelTopAlpha, 38, 26, 66)
                 isObsidian -> Color.argb(panelTopAlpha, 16, 18, 24)
-                else -> Color.argb(panelTopAlpha, 20, 26, 39) // Refined Dark Slate ColorOS 17
+                else -> Color.argb(panelTopAlpha, 20, 27, 42)
             }
             val botPanel = when {
-                incognitoActive -> Color.argb(panelBotAlpha, 14, 10, 28)
-                isAurora -> Color.argb(panelBotAlpha, 18, 13, 36)
-                isObsidian -> Color.argb(panelBotAlpha, 10, 11, 15)
-                else -> Color.argb(panelBotAlpha, 12, 16, 25)
+                incognitoActive -> Color.argb(panelBotAlpha, 16, 10, 32)
+                isAurora -> Color.argb(panelBotAlpha, 20, 14, 42)
+                isObsidian -> Color.argb(panelBotAlpha, 10, 11, 16)
+                else -> Color.argb(panelBotAlpha, 12, 16, 28)
             }
+            val bloomScale = (0.35f + panelNorm * 0.65f)
             val bloom1 = when {
-                incognitoActive -> Color.argb(96, 134, 88, 248)
-                isAurora -> Color.argb(115, 168, 112, 248)
-                isObsidian -> Color.argb(66, 142, 156, 182)
-                else -> Color.argb(88, 76, 118, 188) // Subtle calm twilight blue-steel bloom
+                incognitoActive -> Color.argb((84 * bloomScale).roundToInt(), 138, 92, 248)
+                isAurora -> Color.argb((105 * bloomScale).roundToInt(), 174, 118, 250)
+                isObsidian -> Color.argb((58 * bloomScale).roundToInt(), 148, 162, 190)
+                else -> Color.argb((78 * bloomScale).roundToInt(), 82, 128, 202)
             }
             val bloom2 = when {
-                incognitoActive -> Color.argb(78, 84, 116, 238)
-                isAurora -> Color.argb(92, 102, 156, 244)
-                isObsidian -> Color.argb(52, 102, 114, 142)
-                else -> Color.argb(72, 92, 104, 162)
+                incognitoActive -> Color.argb((68 * bloomScale).roundToInt(), 88, 122, 240)
+                isAurora -> Color.argb((84 * bloomScale).roundToInt(), 106, 164, 246)
+                isObsidian -> Color.argb((46 * bloomScale).roundToInt(), 108, 120, 148)
+                else -> Color.argb((64 * bloomScale).roundToInt(), 96, 112, 174)
             }
             val keyTop = when {
-                isAurora -> Color.argb(normalTopAlpha, 82, 68, 128)
-                isObsidian -> Color.argb(normalTopAlpha, 58, 63, 74)
-                else -> Color.argb(normalTopAlpha, 68, 80, 106)
+                isAurora -> Color.argb(normalTopAlpha, 86, 72, 136)
+                isObsidian -> Color.argb(normalTopAlpha, 60, 66, 78)
+                else -> Color.argb(normalTopAlpha, 72, 86, 114)
             }
             val keyBot = when {
-                isAurora -> Color.argb(normalBotAlpha, 48, 38, 84)
-                isObsidian -> Color.argb(normalBotAlpha, 35, 39, 48)
-                else -> Color.argb(normalBotAlpha, 42, 50, 70)
+                isAurora -> Color.argb(normalBotAlpha, 50, 40, 88)
+                isObsidian -> Color.argb(normalBotAlpha, 36, 40, 50)
+                else -> Color.argb(normalBotAlpha, 44, 54, 76)
             }
             val specTop = when {
-                isAurora -> Color.argb(specialAlpha, 54, 44, 94)
-                isObsidian -> Color.argb(specialAlpha, 38, 42, 52)
-                else -> Color.argb(specialAlpha, 44, 54, 76)
+                isAurora -> Color.argb(specialAlpha, 56, 46, 98)
+                isObsidian -> Color.argb(specialAlpha, 40, 44, 56)
+                else -> Color.argb(specialAlpha, 46, 58, 82)
             }
-
-            val rimRgb = if (isAurora) Triple(224, 204, 255) else Triple(208, 224, 248)
+            val rimRgb = if (isAurora) Triple(226, 206, 255) else Triple(212, 228, 252)
 
             GlassPalette(
                 isDark = true,
@@ -215,38 +222,37 @@ object GlassThemeEngine {
                 toolbarPillBorder = Color.argb((keyRimTopAlpha * 0.85f).roundToInt(), rimRgb.first, rimRgb.second, rimRgb.third),
                 keyNormalTop = keyTop,
                 keyNormalBottom = keyBot,
-                keyNormalPressed = Color.argb(236, 98, 118, 156),
+                keyNormalPressed = Color.argb(236, 102, 124, 164),
                 keyGlossTop = Color.argb(glossTopAlpha, 236, 246, 255),
                 keyGlossBottom = Color.argb(6, 236, 246, 255),
                 keySpecialTop = specTop,
-                keySpecialBottom = Color.argb((specialAlpha * 0.84f).roundToInt(), 25, 31, 46),
-                keySpecialPressed = Color.argb(226, 70, 86, 120),
+                keySpecialBottom = Color.argb((specialAlpha * 0.84f).roundToInt(), 26, 32, 48),
+                keySpecialPressed = Color.argb(226, 72, 90, 126),
                 keyAccentStart = accentStart,
                 keyAccentEnd = accentEnd,
                 keyAccentPressed = accentPressed,
                 keyBorderTop = Color.argb(keyRimTopAlpha, rimRgb.first, rimRgb.second, rimRgb.third),
-                keyBorderBottom = Color.argb(keyRimBotAlpha, 146, 174, 218),
-                keyShadowColor = Color.argb(96, 2, 4, 12),
-                specularGlowColor = Color.argb(140, 222, 238, 255),
+                keyBorderBottom = Color.argb(keyRimBotAlpha, 148, 178, 224),
+                keyShadowColor = Color.argb((54 + keyNorm * 48).roundToInt(), 2, 4, 12),
+                specularGlowColor = Color.argb(145, 222, 238, 255),
                 glideTrailColor = if (GlassColorMath.isLightColor(accentStart)) accentStart else Color.parseColor("#7CC4FF"),
-                textPrimary = Color.parseColor("#F4F7FF"),
-                textSecondary = Color.parseColor("#ABBCD8"),
-                subHintColor = Color.argb(145, 198, 214, 242),
+                textPrimary = Color.parseColor("#F5F8FF"),
+                textSecondary = Color.parseColor("#B0C2DE"),
+                subHintColor = Color.argb(150, 200, 216, 244),
                 textOnAccent = onAccentText,
                 activeShiftFill = accentStart
             )
         } else {
-            // Balanced Light ColorOS 17 Frosted Glass (Default Light, Porcelain Ice, Glacier Blue)
-            val panelTopAlpha = (118 + panelNorm * 124 + wpOffset).roundToInt().coerceIn(88, 244)
-            val panelBotAlpha = (140 + panelNorm * 108 + wpOffset).roundToInt().coerceIn(104, 250)
-            val normalTopAlpha = (132 + keyNorm * 116).roundToInt().coerceIn(112, 248)
-            val normalBotAlpha = (108 + keyNorm * 122).roundToInt().coerceIn(92, 234)
-            val specialAlpha = (112 + keyNorm * 114).roundToInt().coerceIn(96, 230)
+            val panelTopAlpha = (38 + panelNorm * 202 + wpOffset).roundToInt().coerceIn(30, 242)
+            val panelBotAlpha = (54 + panelNorm * 194 + wpOffset).roundToInt().coerceIn(42, 248)
+            val normalTopAlpha = (56 + keyNorm * 190).roundToInt().coerceIn(46, 248)
+            val normalBotAlpha = (40 + keyNorm * 192).roundToInt().coerceIn(34, 236)
+            val specialAlpha = (48 + keyNorm * 180).roundToInt().coerceIn(40, 232)
 
-            val panelRimAlpha = (borderNorm * 250f).roundToInt().coerceIn(0, 252)
-            val keyRimTopAlpha = (borderNorm * 245f).roundToInt().coerceIn(0, 252)
-            val keyRimBotAlpha = (borderNorm * 125f).roundToInt().coerceIn(0, 140)
-            val glossTopAlpha = (28 + borderNorm * 125f).roundToInt().coerceIn(16, 160)
+            val panelRimAlpha = (borderNorm * 252f).roundToInt().coerceIn(0, 254)
+            val keyRimTopAlpha = (borderNorm * 248f).roundToInt().coerceIn(0, 254)
+            val keyRimBotAlpha = (borderNorm * 130f).roundToInt().coerceIn(0, 145)
+            val glossTopAlpha = (borderNorm * 150f).roundToInt().coerceIn(0, 165)
 
             val isGlacier = prefs.glassPreset == 2
             val isPorcelain = prefs.glassPreset == 1
@@ -261,15 +267,16 @@ object GlassThemeEngine {
                 isPorcelain -> Color.argb(panelBotAlpha, 226, 232, 242)
                 else -> Color.argb(panelBotAlpha, 208, 222, 240)
             }
+            val bloomScale = (0.35f + panelNorm * 0.65f)
             val bloom1 = when {
-                isGlacier -> Color.argb(128, 128, 210, 252)
-                isPorcelain -> Color.argb(150, 255, 255, 255)
-                else -> Color.argb(138, 255, 255, 255)
+                isGlacier -> Color.argb((118 * bloomScale).roundToInt(), 128, 210, 252)
+                isPorcelain -> Color.argb((138 * bloomScale).roundToInt(), 255, 255, 255)
+                else -> Color.argb((126 * bloomScale).roundToInt(), 255, 255, 255)
             }
             val bloom2 = when {
-                isGlacier -> Color.argb(98, 152, 198, 248)
-                isPorcelain -> Color.argb(95, 210, 222, 242)
-                else -> Color.argb(104, 184, 212, 244)
+                isGlacier -> Color.argb((92 * bloomScale).roundToInt(), 152, 198, 248)
+                isPorcelain -> Color.argb((88 * bloomScale).roundToInt(), 210, 222, 242)
+                else -> Color.argb((96 * bloomScale).roundToInt(), 184, 212, 244)
             }
             val specTop = when {
                 isGlacier -> Color.argb(specialAlpha, 192, 220, 246)
@@ -285,7 +292,7 @@ object GlassThemeEngine {
                 panelBorderColor = Color.argb(panelRimAlpha, 255, 255, 255),
                 bloomColorPrimary = bloom1,
                 bloomColorSecondary = bloom2,
-                toolbarPillFill = Color.argb((normalTopAlpha * 0.92f).roundToInt().coerceIn(110, 232), 250, 253, 255),
+                toolbarPillFill = Color.argb((normalTopAlpha * 0.92f).roundToInt().coerceIn(55, 232), 250, 253, 255),
                 toolbarPillBorder = Color.argb(keyRimTopAlpha, 255, 255, 255),
                 keyNormalTop = Color.argb(normalTopAlpha, 255, 255, 255),
                 keyNormalBottom = Color.argb(normalBotAlpha, 238, 245, 254),
@@ -300,7 +307,7 @@ object GlassThemeEngine {
                 keyAccentPressed = accentPressed,
                 keyBorderTop = Color.argb(keyRimTopAlpha, 255, 255, 255),
                 keyBorderBottom = Color.argb(keyRimBotAlpha, 148, 178, 218),
-                keyShadowColor = Color.argb(36, 18, 38, 76),
+                keyShadowColor = Color.argb((22 + keyNorm * 22).roundToInt(), 18, 38, 76),
                 specularGlowColor = Color.argb(165, 255, 255, 255),
                 glideTrailColor = accentStart,
                 textPrimary = Color.parseColor("#131B2A"),
@@ -328,18 +335,16 @@ object GlassThemeEngine {
             )
         }
 
-        // Dynamic Color overrides swatches when explicitly enabled by user
         if (prefs.useDynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             try {
                 val c1 = ContextCompat.getColor(context, android.R.color.system_accent1_600)
                 val c2 = ContextCompat.getColor(context, android.R.color.system_accent1_700)
                 val c3 = ContextCompat.getColor(context, android.R.color.system_accent1_800)
                 return Triple(c1, c2, c3)
-            } catch (_: Exception) {
+            } catch (_: Throwable) {
             }
         }
 
-        // Custom Hex color mode (-1)
         if (prefs.accentPresetIndex == -1) {
             val base = GlassColorMath.parseHexColorOrNull(prefs.customAccentHex)
             if (base != null) {
@@ -349,7 +354,6 @@ object GlassThemeEngine {
             }
         }
 
-        // Curated swatch index (default 0 = Dark Graphite #2E3A4E -> #1F2838)
         val swatch = accentSwatches.getOrElse(prefs.accentPresetIndex.coerceIn(0, accentSwatches.lastIndex)) {
             accentSwatches[0]
         }
@@ -360,10 +364,6 @@ object GlassThemeEngine {
         )
     }
 
-    /**
-     * Applies user-adjustable GPU Gaussian RenderEffect blur (0..60px) strictly to the
-     * internal keyboard glass backdrop view so the app behind the IME stays 100% sharp.
-     */
     fun applyGpuGlassBlurToBackdrop(
         backdropView: View,
         cornerRadiusPx: Float,
@@ -382,7 +382,7 @@ object GlassThemeEngine {
         backdropView.clipToOutline = true
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             try {
-                val r = blurRadiusPx.coerceIn(0, 60).toFloat()
+                val r = (blurRadiusPx.coerceIn(0, 80) * 0.75f)
                 if (r >= 1f) {
                     backdropView.setRenderEffect(
                         RenderEffect.createBlurEffect(r, r, Shader.TileMode.CLAMP)
@@ -390,34 +390,89 @@ object GlassThemeEngine {
                 } else {
                     backdropView.setRenderEffect(null)
                 }
-            } catch (_: Exception) {
+            } catch (_: Throwable) {
             }
         }
     }
 
-    fun configureFrostedImeWindow(window: Window?, isDark: Boolean) {
+    /**
+     * Enables REAL Android 12-17 Hardware Cross-Window Frosted Glass Blur STRICTLY inside
+     * the bottom-docked keyboard IME window bounds — NEVER sets FLAG_BLUR_BEHIND so the app
+     * above the keyboard remains 100% razor-sharp!
+     */
+    fun configureFrostedImeWindow(
+        window: Window?,
+        keyboardRoot: View?,
+        palette: GlassPalette,
+        topCornerPx: Float,
+        bottomCornerPx: Float,
+        blurStrength: Int,
+        density: Float
+    ) {
         if (window == null) return
         try {
+            // NEVER use FLAG_BLUR_BEHIND (that blurs the entire screen above the keyboard!)
             window.clearFlags(
                 WindowManager.LayoutParams.FLAG_BLUR_BEHIND or
                     WindowManager.LayoutParams.FLAG_DIM_BEHIND
             )
             window.setDimAmount(0f)
-            window.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+            window.setGravity(Gravity.BOTTOM)
+            window.setLayout(
+                WindowManager.LayoutParams.MATCH_PARENT,
+                WindowManager.LayoutParams.WRAP_CONTENT
+            )
 
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                window.setBackgroundBlurRadius(0)
+            val wm = window.windowManager
+            val hardwareBlurSupported = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+                wm?.isCrossWindowBlurEnabled == true
+
+            val decorH = window.decorView.height
+            val rootH = keyboardRoot?.height ?: 0
+            val tolerancePx = (72f * density).toInt()
+            // Strict safety check: ONLY turn on setBackgroundBlurRadius when the IME Window itself
+            // wraps the keyboard (not full-screen), guaranteeing the app above is NEVER blurred!
+            val isWindowStrictlyBounded = rootH > 0 && decorH > 0 && decorH <= rootH + tolerancePx
+
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && hardwareBlurSupported && isWindowStrictlyBounded && blurStrength > 0) {
+                // Map user slider 1..80 -> 2..120px real SurfaceFlinger Gaussian frosted blur
+                val surfaceBlurPx = (blurStrength.coerceIn(1, 80) * 1.5f).roundToInt().coerceIn(2, 120)
+                // Window background MUST carry rounded corners + slight alpha so SurfaceFlinger clips blur cleanly to 26dp top corners
+                val subtleTint = Color.argb(
+                    if (palette.isDark) 18 else 24,
+                    Color.red(palette.panelTopColor),
+                    Color.green(palette.panelTopColor),
+                    Color.blue(palette.panelTopColor)
+                )
+                val roundedBlurBg = GradientDrawable().apply {
+                    shape = GradientDrawable.RECTANGLE
+                    setColor(subtleTint)
+                    cornerRadii = floatArrayOf(
+                        topCornerPx, topCornerPx, topCornerPx, topCornerPx,
+                        bottomCornerPx, bottomCornerPx, bottomCornerPx, bottomCornerPx
+                    )
+                }
+                window.setBackgroundDrawable(roundedBlurBg)
+                window.setBackgroundBlurRadius(surfaceBlurPx)
                 window.attributes = window.attributes.apply {
                     blurBehindRadius = 0
+                }
+            } else {
+                window.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    window.setBackgroundBlurRadius(0)
+                    window.attributes = window.attributes.apply {
+                        blurBehindRadius = 0
+                    }
                 }
             }
 
             @Suppress("DEPRECATION")
             window.navigationBarColor = Color.TRANSPARENT
             WindowCompat.getInsetsController(window, window.decorView).apply {
-                isAppearanceLightNavigationBars = !isDark
+                isAppearanceLightNavigationBars = !palette.isDark
             }
-        } catch (_: Exception) {
+        } catch (_: Throwable) {
         }
     }
 }

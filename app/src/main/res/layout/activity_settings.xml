@@ -60,7 +60,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:paddingStart="8dp"
-                android:text="v15.3"
+                android:text="v15.4"
                 android:textSize="12sp"
                 android:textStyle="bold" />
         </LinearLayout>
@@ -613,7 +613,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
-                        android:text="Độ mờ nền bàn phím: 68%"
+                        android:text="Độ mờ nền bàn phím: 50%"
                         android:textSize="13sp"
                         android:textStyle="bold" />
 
@@ -621,15 +621,15 @@
                         android:id="@+id/sb_panel_opacity"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:max="75"
-                        android:progress="48" />
+                        android:max="85"
+                        android:progress="40" />
 
                     <TextView
                         android:id="@+id/tv_opacity_label"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="6dp"
-                        android:text="Độ mờ mặt phím: 72%"
+                        android:text="Độ mờ mặt phím: 58%"
                         android:textSize="13sp"
                         android:textStyle="bold" />
 
@@ -637,15 +637,15 @@
                         android:id="@+id/sb_key_opacity"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:max="75"
-                        android:progress="52" />
+                        android:max="80"
+                        android:progress="43" />
 
                     <TextView
                         android:id="@+id/tv_blur_label"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="6dp"
-                        android:text="Độ nhòe kính (Glass Blur): 36 px"
+                        android:text="Độ nhòe kính mờ (Glass Blur): 45"
                         android:textSize="13sp"
                         android:textStyle="bold" />
 
@@ -653,15 +653,15 @@
                         android:id="@+id/sb_glass_blur"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:max="60"
-                        android:progress="36" />
+                        android:max="80"
+                        android:progress="45" />
 
                     <TextView
                         android:id="@+id/tv_border_glow_label"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="6dp"
-                        android:text="Độ sáng viền kính: 62%"
+                        android:text="Độ sáng viền kính: 70%"
                         android:textSize="13sp"
                         android:textStyle="bold" />
 
@@ -670,7 +670,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:max="100"
-                        android:progress="62" />
+                        android:progress="70" />
 
                     <TextView
                         android:id="@+id/tv_height_label"
@@ -995,7 +995,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
-                        android:text="v15.3.0 · Đã ký cố định — giữ nguyên 100% cài đặt"
+                        android:text="v15.4.0 · Đã ký cố định — giữ nguyên 100% cài đặt"
                         android:textSize="12sp" />
 
                     <EditText

@@ -195,23 +195,23 @@ class KeyboardPrefs(context: Context) {
         get() = prefs.getInt("long_press_delay_ms", 300).coerceIn(180, 450)
         set(value) = prefs.edit().putInt("long_press_delay_ms", value.coerceIn(180, 450)).apply()
 
-    // Separate Panel (Background) Opacity % & Keycap Opacity % (balanced ColorOS 17 defaults)
+    // Separate Panel (Background) Opacity % & Keycap Opacity % (true ColorOS 17 Frosted Glass defaults)
     var panelOpacityPct: Int
-        get() = prefs.getInt("panel_opacity_pct", 68).coerceIn(20, 95)
-        set(value) = prefs.edit().putInt("panel_opacity_pct", value.coerceIn(20, 95)).apply()
+        get() = prefs.getInt("panel_opacity_pct", 50).coerceIn(10, 95)
+        set(value) = prefs.edit().putInt("panel_opacity_pct", value.coerceIn(10, 95)).apply()
 
     var keyOpacityPct: Int
-        get() = prefs.getInt("key_opacity_pct", 72).coerceIn(20, 95)
-        set(value) = prefs.edit().putInt("key_opacity_pct", value.coerceIn(20, 95)).apply()
+        get() = prefs.getInt("key_opacity_pct", 58).coerceIn(15, 95)
+        set(value) = prefs.edit().putInt("key_opacity_pct", value.coerceIn(15, 95)).apply()
 
-    // GPU Gaussian Blur Radius in px (0..60, balanced default = 36)
+    // Real Hardware Backdrop Blur Strength (0..80, default = 45 -> ~68px SurfaceFlinger Gaussian blur)
     var glassBlurRadius: Int
-        get() = prefs.getInt("glass_blur_radius", 36).coerceIn(0, 60)
-        set(value) = prefs.edit().putInt("glass_blur_radius", value.coerceIn(0, 60)).apply()
+        get() = prefs.getInt("glass_blur_radius", 45).coerceIn(0, 80)
+        set(value) = prefs.edit().putInt("glass_blur_radius", value.coerceIn(0, 80)).apply()
 
-    // Specular Glass Rim / Border Brightness % (0..100, balanced default = 62)
+    // Specular Glass Rim / Border Brightness % (0..100, default = 70)
     var borderGlowPct: Int
-        get() = prefs.getInt("border_glow_pct", 62).coerceIn(0, 100)
+        get() = prefs.getInt("border_glow_pct", 70).coerceIn(0, 100)
         set(value) = prefs.edit().putInt("border_glow_pct", value.coerceIn(0, 100)).apply()
 
     // Accent color for Enter/Shift: 0 = Dark Graphite (default), 1..8 = curated swatches, -1 = custom hex

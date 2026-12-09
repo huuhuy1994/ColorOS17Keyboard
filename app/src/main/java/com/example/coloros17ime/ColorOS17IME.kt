@@ -7,6 +7,8 @@ import android.content.SharedPreferences
 import android.content.res.Configuration
 import android.inputmethodservice.InputMethodService
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import android.text.InputType
 import android.util.TypedValue
 import android.view.Gravity
@@ -98,8 +100,19 @@ class ColorOS17IME : InputMethodService(),
     private val isIncognitoEffective: Boolean
         get() = prefs.incognitoMode || isEditorIncognito
 
+    private val uiHandler = Handler(Looper.getMainLooper())
+    private val refreshUiRunnable = Runnable {
+        if (::rootView.isInitialized) {
+            try {
+                refreshAllUi()
+            } catch (_: Throwable) {
+            }
+        }
+    }
+
     private val prefListener = SharedPreferences.OnSharedPreferenceChangeListener { _, _ ->
-        if (::rootView.isInitialized) refreshAllUi()
+        uiHandler.removeCallbacks(refreshUiRunnable)
+        uiHandler.post(refreshUiRunnable)
     }
 
     override fun onCreate() {
@@ -113,6 +126,7 @@ class ColorOS17IME : InputMethodService(),
     }
 
     override fun onDestroy() {
+        uiHandler.removeCallbacks(refreshUiRunnable)
         prefs.unregisterListener(prefListener)
         voiceController.release()
         DictionaryManager.flushLearnedWords(prefs)
@@ -120,6 +134,8 @@ class ColorOS17IME : InputMethodService(),
         soundEngine.release()
         super.onDestroy()
     }
+
+    override fun onEvaluateFullscreenMode(): Boolean = false
 
     override fun onEvaluateInputViewShown(): Boolean {
         super.onEvaluateInputViewShown()
@@ -137,6 +153,11 @@ class ColorOS17IME : InputMethodService(),
         keyboardView.callback = this
 
         installBottomNavInsetGuards(root)
+        root.addOnLayoutChangeListener { _, _, top, _, bottom, _, oldTop, _, oldBottom ->
+            if ((bottom - top) != (oldBottom - oldTop) && (bottom - top) > 0) {
+                applyWindowFrostedBlurNow()
+            }
+        }
 
         overlayPanel = OverlayPanelController(
             context = this,
@@ -380,6 +401,28 @@ class ColorOS17IME : InputMethodService(),
         TypingStatsTracker.flushToPrefs(prefs)
     }
 
+    private fun applyWindowFrostedBlurNow() {
+        if (!::rootView.isInitialized) return
+        val wallpaper = WallpaperFrostManager.loadWallpaper(this)
+        val palette = GlassThemeEngine.buildPalette(
+            context = this,
+            prefs = prefs,
+            incognitoActive = isIncognitoEffective,
+            hasWallpaper = wallpaper != null
+        )
+        val topCorner = dpToPx(26f).toFloat()
+        val botCorner = if (prefs.layoutMode == 4) topCorner else 0f
+        GlassThemeEngine.configureFrostedImeWindow(
+            window = window?.window,
+            keyboardRoot = rootView,
+            palette = palette,
+            topCornerPx = topCorner,
+            bottomCornerPx = botCorner,
+            blurStrength = prefs.glassBlurRadius,
+            density = resources.displayMetrics.density
+        )
+    }
+
     private fun refreshAllUi() {
         val wallpaper = WallpaperFrostManager.loadWallpaper(this)
         val palette = GlassThemeEngine.buildPalette(
@@ -388,18 +431,35 @@ class ColorOS17IME : InputMethodService(),
             incognitoActive = isIncognitoEffective,
             hasWallpaper = wallpaper != null
         )
-        GlassThemeEngine.configureFrostedImeWindow(window?.window, palette.isDark)
 
         val topCorner = dpToPx(26f).toFloat()
         val isFloating = prefs.layoutMode == 4
         val botCorner = if (isFloating) topCorner else 0f
 
-        // Layer 0: GPU-blurred Liquid Glass refraction + optional user wallpaper
+        GlassThemeEngine.configureFrostedImeWindow(
+            window = window?.window,
+            keyboardRoot = rootView,
+            palette = palette,
+            topCornerPx = topCorner,
+            bottomCornerPx = botCorner,
+            blurStrength = prefs.glassBlurRadius,
+            density = resources.displayMetrics.density
+        )
+        // Re-verify post-layout in case rootView height was 0 on first pass
+        rootView.post { applyWindowFrostedBlurNow() }
+
+        // Layer 0: Translucent Liquid Glass refraction + optional user wallpaper
         glassBackdropView.background = LiquidGlassBackdropDrawable(
             palette = palette,
             wallpaperBitmap = wallpaper
         )
-        GlassThemeEngine.applyGpuGlassBlurToBackdrop(glassBackdropView, topCorner, roundAllCorners = isFloating, blurRadiusPx = prefs.glassBlurRadius)
+        GlassThemeEngine.applyGpuGlassBlurToBackdrop(
+            backdropView = glassBackdropView,
+            cornerRadiusPx = topCorner,
+            roundAllCorners = isFloating,
+            blurRadiusPx = prefs.glassBlurRadius
+        )
+        glassBackdropView.invalidate()
 
         // Layer 1: Crisp unblurred frost micro-grain + luminous top specular bevel rim
         keyboardContent.background = FrostedGlassDrawable(
@@ -408,6 +468,7 @@ class ColorOS17IME : InputMethodService(),
             bottomCornerRadiusPx = botCorner,
             density = resources.displayMetrics.density
         )
+        keyboardContent.invalidate()
 
         toolbar.updateLabels()
         toolbar.applyTheme(palette, isPasswordField, isIncognitoEffective)
