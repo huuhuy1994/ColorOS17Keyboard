@@ -60,7 +60,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:paddingStart="8dp"
-                android:text="v15.4"
+                android:text="v15.5"
                 android:textSize="12sp"
                 android:textStyle="bold" />
         </LinearLayout>
@@ -995,7 +995,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
-                        android:text="v15.4.0 · Đã ký cố định — giữ nguyên 100% cài đặt"
+                        android:text="v15.5.0 · Đã ký cố định — giữ nguyên 100% cài đặt"
                         android:textSize="12sp" />
 
                     <EditText

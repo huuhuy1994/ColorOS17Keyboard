@@ -322,11 +322,20 @@ class SettingsActivity : AppCompatActivity() {
      */
     private fun initAccentSwatchRowOnce() {
         val row = findViewById<LinearLayout>(R.id.accent_swatch_row)
+        val swDynamic = findViewById<Switch>(R.id.sw_dynamic_color)
+        val etHex = findViewById<EditText>(R.id.et_custom_accent_hex)
+        val tvAccentLabel = findViewById<TextView>(R.id.tv_accent_picker_label)
         row.removeAllViews()
         accentChipViews.clear()
         val d = resources.displayMetrics.density
 
-        GlassThemeEngine.accentSwatches.forEachIndexed { idx, swatch ->
+        // Also allow tapping the label "Màu nhấn phím Enter / Shift" to cycle swatches quickly
+        tvAccentLabel.setOnClickListener {
+            val nextIdx = (prefs.accentPresetIndex + 1) % GlassThemeEngine.accentSwatches.size
+            selectAccentSwatch(nextIdx, swDynamic, etHex)
+        }
+
+        GlassThemeEngine.accentSwatches.forEachIndexed { idx, _ ->
             val chip = TextView(this).apply {
                 textSize = 11.5f
                 setPadding((11 * d).toInt(), (7 * d).toInt(), (11 * d).toInt(), (7 * d).toInt())
@@ -337,23 +346,25 @@ class SettingsActivity : AppCompatActivity() {
                 isClickable = true
                 isFocusable = true
                 setOnClickListener {
-                    try {
-                        isSyncingUi = true
-                        prefs.useDynamicColor = false
-                        findViewById<Switch>(R.id.sw_dynamic_color).isChecked = false
-                        isSyncingUi = false
-                        prefs.accentPresetIndex = idx
-                        prefs.customAccentHex = swatch.startHex
-                        findViewById<EditText>(R.id.et_custom_accent_hex).setText(swatch.startHex)
-                        applyLiquidGlassTheme()
-                    } catch (_: Throwable) {
-                        isSyncingUi = false
-                    }
+                    this@SettingsActivity.selectAccentSwatch(idx, swDynamic, etHex)
                 }
             }
             accentChipViews.add(chip)
             row.addView(chip)
         }
+    }
+
+    private fun selectAccentSwatch(idx: Int, swDynamic: Switch, etHex: EditText) {
+        val swatch = GlassThemeEngine.accentSwatches.getOrNull(idx) ?: return
+        isSyncingUi = true
+        prefs.useDynamicColor = false
+        swDynamic.isChecked = false
+        isSyncingUi = false
+
+        prefs.accentPresetIndex = idx
+        prefs.customAccentHex = swatch.startHex
+        etHex.setText(swatch.startHex)
+        applyLiquidGlassTheme()
     }
 
     private fun refreshAccentSwatchStates(dark: Boolean) {
