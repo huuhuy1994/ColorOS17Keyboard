@@ -2,6 +2,7 @@ package com.example.coloros17ime.ui.keyboard
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.graphics.Color
 import android.graphics.PorterDuff
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
@@ -51,6 +52,9 @@ class ToolbarController(
 
     private val quickActionScroll: HorizontalScrollView = rootView.findViewById(R.id.quick_action_scroll)
     private val quickActionStrip: LinearLayout = rootView.findViewById(R.id.quick_action_strip)
+
+    private var lastPalette: GlassPalette? = null
+    private var voiceListening = false
 
     private val quickItems = listOf(
         "◀" to "CURSOR_LEFT",
@@ -117,12 +121,29 @@ class ToolbarController(
         floatingDragBar.visibility = if (prefs.layoutMode == 4) View.VISIBLE else View.GONE
     }
 
+    fun setVoiceListening(listening: Boolean) {
+        voiceListening = listening
+        val p = lastPalette ?: return
+        styleVoiceButton(p)
+    }
+
     fun applyTheme(palette: GlassPalette, isPasswordField: Boolean, incognitoActive: Boolean) {
-        val pillBg = if (palette.isDark) R.drawable.toolbar_pill_dark else R.drawable.toolbar_pill_light
-        listOf(langToggle, emojiBtn, clipBtn, textEditBtn, oneHandBtn, incognitoBtn, voiceBtn, settingsBtn, hideBtn)
-            .forEach { it.setBackgroundResource(pillBg) }
+        lastPalette = palette
+        val strokePx = dp(0.9f).toInt().coerceAtLeast(1)
+        val pillRadius = dp(14f)
+
+        listOf(langToggle, emojiBtn, clipBtn, textEditBtn, oneHandBtn, incognitoBtn, settingsBtn, hideBtn)
+            .forEach { view ->
+                view.background = GradientDrawable().apply {
+                    shape = GradientDrawable.RECTANGLE
+                    cornerRadius = pillRadius
+                    setColor(palette.toolbarPillFill)
+                    setStroke(strokePx, palette.toolbarPillBorder)
+                }
+            }
+
         listOf(langToggle, clipLabel, oneHandLabel).forEach { it.setTextColor(palette.textPrimary) }
-        listOf(emojiBtn, clipIcon, textEditBtn, oneHandIcon, voiceBtn, settingsBtn, hideBtn)
+        listOf(emojiBtn, clipIcon, textEditBtn, oneHandIcon, settingsBtn, hideBtn)
             .forEach { it.setColorFilter(palette.textPrimary, PorterDuff.Mode.SRC_IN) }
 
         incognitoBtn.setColorFilter(
@@ -130,7 +151,27 @@ class ToolbarController(
             PorterDuff.Mode.SRC_IN
         )
 
+        styleVoiceButton(palette)
         rebuildQuickActionRow(palette, isPasswordField)
+    }
+
+    private fun styleVoiceButton(palette: GlassPalette) {
+        val strokePx = dp(0.9f).toInt().coerceAtLeast(1)
+        voiceBtn.background = GradientDrawable().apply {
+            shape = GradientDrawable.RECTANGLE
+            cornerRadius = dp(14f)
+            if (voiceListening) {
+                setColor(Color.parseColor("#E53935"))
+                setStroke(strokePx, Color.argb(200, 255, 255, 255))
+            } else {
+                setColor(palette.toolbarPillFill)
+                setStroke(strokePx, palette.toolbarPillBorder)
+            }
+        }
+        voiceBtn.setColorFilter(
+            if (voiceListening) Color.WHITE else palette.textPrimary,
+            PorterDuff.Mode.SRC_IN
+        )
     }
 
     private fun rebuildQuickActionRow(palette: GlassPalette, isPasswordField: Boolean) {
@@ -154,8 +195,8 @@ class ToolbarController(
                 background = GradientDrawable().apply {
                     shape = GradientDrawable.RECTANGLE
                     cornerRadius = radiusPx
-                    setColor(palette.keySpecialTop)
-                    setStroke(dp(0.8f).toInt().coerceAtLeast(1), palette.keyBorderTop)
+                    setColor(palette.toolbarPillFill)
+                    setStroke(dp(0.8f).toInt().coerceAtLeast(1), palette.toolbarPillBorder)
                 }
                 layoutParams = LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.WRAP_CONTENT,

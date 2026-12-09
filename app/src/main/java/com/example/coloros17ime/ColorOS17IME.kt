@@ -4,13 +4,16 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
+import android.content.res.Configuration
 import android.graphics.drawable.GradientDrawable
 import android.inputmethodservice.InputMethodService
 import android.os.Build
 import android.text.InputType
+import android.util.TypedValue
 import android.view.Gravity
 import android.view.KeyEvent
 import android.view.View
+import android.view.WindowInsets
 import android.view.WindowManager
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
@@ -23,6 +26,7 @@ import com.example.coloros17ime.core.engine.DynamicHitboxModel
 import com.example.coloros17ime.core.engine.VietnameseInputEngine
 import com.example.coloros17ime.core.haptic.HapticFeedbackEngine
 import com.example.coloros17ime.core.sound.GlassSoundEngine
+import com.example.coloros17ime.core.voice.VoiceInputController
 import com.example.coloros17ime.ui.keyboard.KeyboardMode
 import com.example.coloros17ime.ui.keyboard.LiquidGlassKeyboardView
 import com.example.coloros17ime.ui.keyboard.OverlayPanelController
@@ -31,14 +35,18 @@ import com.example.coloros17ime.ui.keyboard.ToolbarController
 import com.example.coloros17ime.ui.settings.SettingsActivity
 import com.example.coloros17ime.ui.theme.GlassThemeEngine
 
-class ColorOS17IME : InputMethodService(), LiquidGlassKeyboardView.Callback {
+class ColorOS17IME : InputMethodService(),
+    LiquidGlassKeyboardView.Callback,
+    VoiceInputController.Listener {
 
     private lateinit var prefs: KeyboardPrefs
     private lateinit var haptics: HapticFeedbackEngine
     private lateinit var soundEngine: GlassSoundEngine
+    private lateinit var voiceController: VoiceInputController
 
     private lateinit var rootView: LinearLayout
     private lateinit var keysWrapper: LinearLayout
+    private lateinit var bottomNavSpacer: View
     private lateinit var keyboardView: LiquidGlassKeyboardView
     private lateinit var toolbar: ToolbarController
     private lateinit var suggestions: SuggestionStripController
@@ -53,6 +61,7 @@ class ColorOS17IME : InputMethodService(), LiquidGlassKeyboardView.Callback {
     private var lastSpaceTapTime = 0L
     private var lastShiftTapTime = 0L
     private var lastCommittedWord = ""
+    private var measuredBottomInsetPx = 0
 
     private val composingWord = StringBuilder()
     private val rawComposingWord = StringBuilder()
@@ -72,12 +81,14 @@ class ColorOS17IME : InputMethodService(), LiquidGlassKeyboardView.Callback {
         prefs = KeyboardPrefs(this)
         haptics = HapticFeedbackEngine(this)
         soundEngine = GlassSoundEngine()
+        voiceController = VoiceInputController(this, this)
         prefs.registerListener(prefListener)
         DictionaryManager.ensureLoadedAsync(this)
     }
 
     override fun onDestroy() {
         prefs.unregisterListener(prefListener)
+        voiceController.release()
         DictionaryManager.flushLearnedWords(prefs)
         soundEngine.release()
         super.onDestroy()
@@ -92,15 +103,11 @@ class ColorOS17IME : InputMethodService(), LiquidGlassKeyboardView.Callback {
         val root = layoutInflater.inflate(R.layout.keyboard_view, null) as LinearLayout
         rootView = root
         keysWrapper = root.findViewById(R.id.keys_wrapper)
+        bottomNavSpacer = root.findViewById(R.id.bottom_nav_spacer)
         keyboardView = root.findViewById(R.id.liquid_glass_keyboard_view)
         keyboardView.callback = this
 
-        ViewCompat.setOnApplyWindowInsetsListener(root) { view, insets ->
-            val navBottom = insets.getInsets(WindowInsetsCompat.Type.navigationBars()).bottom
-            val basePad = (10 * resources.displayMetrics.density).toInt()
-            view.setPadding(view.paddingLeft, view.paddingTop, view.paddingRight, basePad + navBottom)
-            insets
-        }
+        installBottomNavInsetGuards(root)
 
         overlayPanel = OverlayPanelController(
             context = this,
@@ -128,21 +135,25 @@ class ColorOS17IME : InputMethodService(), LiquidGlassKeyboardView.Callback {
             prefs = prefs,
             onCycleInputMode = {
                 onHaptic(HapticFeedbackEngine.Intensity.SPECIAL)
+                voiceController.stopListening()
                 commitComposing()
                 prefs.inputMode = (prefs.inputMode + 1) % 3
                 refreshAllUi()
             },
             onToggleEmoji = {
                 onHaptic(HapticFeedbackEngine.Intensity.SPECIAL)
+                voiceController.stopListening()
                 overlayPanel.toggleEmoji()
             },
             onToggleClipboard = {
                 onHaptic(HapticFeedbackEngine.Intensity.SPECIAL)
+                voiceController.stopListening()
                 if (!isIncognitoEffective) captureClipboard()
                 overlayPanel.toggleClipboard(clipboardHistory)
             },
             onToggleTextEdit = {
                 onHaptic(HapticFeedbackEngine.Intensity.SPECIAL)
+                voiceController.stopListening()
                 commitComposing()
                 overlayPanel.toggleTextEdit()
             },
@@ -159,13 +170,18 @@ class ColorOS17IME : InputMethodService(), LiquidGlassKeyboardView.Callback {
             },
             onVoiceInput = {
                 onHaptic(HapticFeedbackEngine.Intensity.SPECIAL)
-                triggerVoiceInput()
+                overlayPanel.close()
+                commitComposing()
+                val lang = if (prefs.inputMode == 2) "en-US" else "vi-VN"
+                voiceController.toggleListening(lang)
             },
             onOpenSettings = {
                 onHaptic(HapticFeedbackEngine.Intensity.SPECIAL)
+                voiceController.stopListening()
                 startActivity(Intent(this, SettingsActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             },
             onHideKeyboard = {
+                voiceController.stopListening()
                 overlayPanel.close()
                 keyboardView.dismissPopup()
                 requestHideSelf(0)
@@ -193,17 +209,79 @@ class ColorOS17IME : InputMethodService(), LiquidGlassKeyboardView.Callback {
                 onHaptic(HapticFeedbackEngine.Intensity.SPECIAL)
                 commitComposing()
                 currentInputConnection?.commitText(otp, 1)
+            },
+            onStopVoice = {
+                onHaptic(HapticFeedbackEngine.Intensity.SPECIAL)
+                voiceController.stopListening()
             }
         )
 
-        GlassThemeEngine.applyWindowGlassBlur(window?.window, blurRadiusPx = 68)
         refreshAllUi()
         return root
+    }
+
+    /**
+     * Resolves exact bottom IME navigation bar clearance across ColorOS / Android 15-17
+     * so bottom row keys (?123 / ABC / Enter) NEVER overlap system chevron & IME switcher icons.
+     */
+    private fun installBottomNavInsetGuards(root: View) {
+        val updateInset: (WindowInsetsCompat) -> Unit = { insets ->
+            val nav = insets.getInsets(WindowInsetsCompat.Type.navigationBars()).bottom
+            val tappable = insets.getInsets(WindowInsetsCompat.Type.tappableElement()).bottom
+            val gestures = insets.getInsets(WindowInsetsCompat.Type.mandatorySystemGestures()).bottom
+            val best = maxOf(nav, tappable, gestures)
+            if (best > 0) {
+                measuredBottomInsetPx = best
+            }
+            applyBottomSafeSpacer()
+        }
+
+        ViewCompat.setOnApplyWindowInsetsListener(root) { _, insets ->
+            updateInset(insets)
+            insets
+        }
+        window?.window?.decorView?.let { decor ->
+            ViewCompat.setOnApplyWindowInsetsListener(decor) { v, insets ->
+                updateInset(insets)
+                ViewCompat.onApplyWindowInsets(v, insets)
+            }
+        }
+        applyBottomSafeSpacer()
+        ViewCompat.requestApplyInsets(root)
+    }
+
+    private fun applyBottomSafeSpacer() {
+        if (!::bottomNavSpacer.isInitialized) return
+        val metricsNav = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            try {
+                val wm = getSystemService(Context.WINDOW_SERVICE) as WindowManager
+                val wi = wm.currentWindowMetrics.windowInsets
+                maxOf(
+                    wi.getInsetsIgnoringVisibility(WindowInsets.Type.navigationBars()).bottom,
+                    wi.getInsets(WindowInsets.Type.navigationBars()).bottom
+                )
+            } catch (_: Exception) {
+                0
+            }
+        } else 0
+
+        val isLandscape = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+        val minImeNavDp = if (isLandscape) 20f else 42f
+        val minSafePx = dpToPx(minImeNavDp)
+        val maxSafePx = dpToPx(64f)
+
+        val resolvedPx = maxOf(measuredBottomInsetPx, metricsNav, minSafePx).coerceAtMost(maxSafePx)
+        val lp = bottomNavSpacer.layoutParams
+        if (lp.height != resolvedPx) {
+            lp.height = resolvedPx
+            bottomNavSpacer.layoutParams = lp
+        }
     }
 
     override fun onStartInputView(info: EditorInfo?, restarting: Boolean) {
         super.onStartInputView(info, restarting)
         clearComposingState()
+        voiceController.stopListening()
         if (::overlayPanel.isInitialized) overlayPanel.close()
 
         val inputType = info?.inputType ?: 0
@@ -225,8 +303,8 @@ class ColorOS17IME : InputMethodService(), LiquidGlassKeyboardView.Callback {
         }
 
         if (::rootView.isInitialized) {
-            GlassThemeEngine.applyWindowGlassBlur(window?.window, blurRadiusPx = 68)
             refreshAllUi()
+            applyBottomSafeSpacer()
             if (isIncognitoEffective) {
                 suggestions.showIncognitoBanner()
             } else {
@@ -238,6 +316,7 @@ class ColorOS17IME : InputMethodService(), LiquidGlassKeyboardView.Callback {
 
     override fun onFinishInputView(finishingInput: Boolean) {
         super.onFinishInputView(finishingInput)
+        voiceController.stopListening()
         if (::keyboardView.isInitialized) keyboardView.dismissPopup()
         if (::overlayPanel.isInitialized) overlayPanel.close()
         commitComposing()
@@ -246,21 +325,28 @@ class ColorOS17IME : InputMethodService(), LiquidGlassKeyboardView.Callback {
 
     private fun refreshAllUi() {
         val palette = GlassThemeEngine.buildPalette(this, prefs, isIncognitoEffective)
+        // Guarantee sharp unblurred app behind the IME window!
+        GlassThemeEngine.configureTransparentImeWindow(window?.window, palette.isDark)
+
+        val topCorner = dpToPx(22f).toFloat()
+        val botCorner = if (prefs.layoutMode == 4) topCorner else 0f
         rootView.background = GradientDrawable(
             GradientDrawable.Orientation.TOP_BOTTOM,
             intArrayOf(palette.panelTopColor, palette.panelBottomColor)
         ).apply {
-            if (prefs.layoutMode == 4) {
-                val r = 22f * resources.displayMetrics.density
-                cornerRadius = r
-                setStroke(2, palette.keyBorderTop)
-            }
+            cornerRadii = floatArrayOf(
+                topCorner, topCorner, topCorner, topCorner,
+                botCorner, botCorner, botCorner, botCorner
+            )
+            setStroke(dpToPx(1.2f).coerceAtLeast(1), palette.panelBorderColor)
         }
+
         toolbar.updateLabels()
         toolbar.applyTheme(palette, isPasswordField, isIncognitoEffective)
         suggestions.applyTheme(palette, resources.displayMetrics.density)
         overlayPanel.applyTheme(palette, isIncognitoEffective)
         applyLayoutGeometry()
+        applyBottomSafeSpacer()
 
         keyboardView.configure(
             palette = palette,
@@ -304,6 +390,62 @@ class ColorOS17IME : InputMethodService(), LiquidGlassKeyboardView.Callback {
         }
     }
 
+    // ---- VoiceInputController.Listener ----
+
+    override fun onVoiceStateChanged(listening: Boolean, statusText: String) {
+        if (::toolbar.isInitialized) toolbar.setVoiceListening(listening)
+        if (::suggestions.isInitialized) {
+            if (listening && statusText.isNotEmpty()) {
+                suggestions.showVoiceStatus(statusText)
+            } else if (!listening && composingWord.isEmpty()) {
+                if (isIncognitoEffective) suggestions.showIncognitoBanner() else suggestions.hide()
+            }
+        }
+    }
+
+    override fun onVoicePartialText(partial: String) {
+        currentInputConnection?.setComposingText(partial, 1)
+    }
+
+    override fun onVoiceFinalText(finalText: String) {
+        val ic = currentInputConnection ?: return
+        val before = ic.getTextBeforeCursor(2, 0)?.toString().orEmpty()
+        val needsLeadingSpace = before.isNotEmpty() && !before.last().isWhitespace()
+        val textToCommit = (if (needsLeadingSpace) " " else "") + finalText + " "
+        ic.commitText(textToCommit, 1)
+        updateAutoCapitalization()
+    }
+
+    override fun onVoiceError(message: String) {
+        Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
+    }
+
+    override fun onMicPermissionRequired() {
+        Toast.makeText(this, "Vui lòng cấp quyền Micro để nói trực tiếp trên bàn phím", Toast.LENGTH_SHORT).show()
+        val intent = Intent(this, SettingsActivity::class.java).apply {
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            putExtra(SettingsActivity.EXTRA_REQUEST_MIC_PERMISSION, true)
+        }
+        startActivity(intent)
+    }
+
+    override fun onSpeechServiceUnavailable() {
+        try {
+            val imm = getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
+            val voiceIme = imm.enabledInputMethodList.firstOrNull { imi ->
+                (0 until imi.subtypeCount).any { idx -> imi.getSubtypeAt(idx).mode.equals("voice", true) }
+            }
+            if (voiceIme != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                switchInputMethod(voiceIme.id)
+                return
+            }
+        } catch (_: Exception) {
+        }
+        Toast.makeText(this, "Máy chưa có dịch vụ nhận dạng giọng nói Google", Toast.LENGTH_SHORT).show()
+    }
+
+    // ---- LiquidGlassKeyboardView.Callback ----
+
     override fun onHaptic(intensity: HapticFeedbackEngine.Intensity) {
         haptics.perform(prefs.vibrateMs, intensity)
     }
@@ -334,6 +476,7 @@ class ColorOS17IME : InputMethodService(), LiquidGlassKeyboardView.Callback {
     }
 
     override fun onKeyTap(code: String) {
+        if (voiceController.isListening) voiceController.stopListening()
         val ic = currentInputConnection ?: return
         when (code) {
             "SHIFT" -> {
@@ -492,22 +635,6 @@ class ColorOS17IME : InputMethodService(), LiquidGlassKeyboardView.Callback {
         ic.sendKeyEvent(KeyEvent(now, now, KeyEvent.ACTION_UP, keyCode, 0, metaState))
     }
 
-    private fun triggerVoiceInput() {
-        try {
-            val imm = getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
-            val voiceIme = imm.enabledInputMethodList.firstOrNull { imi ->
-                (0 until imi.subtypeCount).any { idx -> imi.getSubtypeAt(idx).mode.equals("voice", true) }
-            }
-            if (voiceIme != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                switchInputMethod(voiceIme.id)
-                return
-            }
-            imm.showInputMethodPicker()
-        } catch (_: Exception) {
-            Toast.makeText(this, "Vui lòng bật Google Voice Typing trong Cài đặt hệ thống", Toast.LENGTH_SHORT).show()
-        }
-    }
-
     private fun expandShortcutIfMatched(): Boolean {
         if (composingWord.isEmpty() || isPasswordField) return false
         val expansion = prefs.getShortcutMap()[composingWord.toString().lowercase()] ?: return false
@@ -645,4 +772,7 @@ class ColorOS17IME : InputMethodService(), LiquidGlassKeyboardView.Callback {
             if (::keyboardView.isInitialized) keyboardView.updateShiftState(isShifted, isCapsLock)
         }
     }
+
+    private fun dpToPx(dp: Float): Int =
+        TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, dp, resources.displayMetrics).toInt()
 }

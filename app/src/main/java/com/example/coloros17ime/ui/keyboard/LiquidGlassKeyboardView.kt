@@ -71,7 +71,9 @@ class LiquidGlassKeyboardView @JvmOverloads constructor(
     private var selectedPopupIdx = 0
 
     private val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val glossPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val glowPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val glossRect = RectF()
     private val borderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
         strokeWidth = dp(1f).coerceAtLeast(1f)
@@ -282,6 +284,23 @@ class LiquidGlassKeyboardView @JvmOverloads constructor(
                 r.left, r.top, r.left, r.bottom, topColor, botColor, Shader.TileMode.CLAMP
             )
             canvas.drawRoundRect(r, radius, radius, fillPaint)
+
+            // Liquid Glass upper specular sheen reflection band (top 44% of keycap)
+            val inset = dp(1.2f)
+            glossRect.set(
+                r.left + inset,
+                r.top + inset,
+                r.right - inset,
+                r.top + r.height() * 0.44f
+            )
+            val glossTop = if (dk.spec.type == KeyType.ENTER || shiftActive) Color.argb(95, 255, 255, 255) else p.keyGlossTop
+            val glossBot = if (dk.spec.type == KeyType.ENTER || shiftActive) Color.argb(8, 255, 255, 255) else p.keyGlossBottom
+            glossPaint.shader = LinearGradient(
+                glossRect.left, glossRect.top, glossRect.left, glossRect.bottom,
+                glossTop, glossBot, Shader.TileMode.CLAMP
+            )
+            val innerR = (radius - inset).coerceAtLeast(4f)
+            canvas.drawRoundRect(glossRect, innerR, innerR, glossPaint)
 
             if (session != null) {
                 val glowR = (r.width().coerceAtLeast(r.height()) * 0.85f).coerceAtLeast(16f)

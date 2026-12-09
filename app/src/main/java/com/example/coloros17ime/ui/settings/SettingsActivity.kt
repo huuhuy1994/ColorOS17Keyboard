@@ -1,6 +1,9 @@
 package com.example.coloros17ime.ui.settings
 
+import android.Manifest
 import android.content.Context
+import android.content.pm.PackageManager
+import androidx.core.content.ContextCompat
 import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
@@ -35,6 +38,21 @@ class SettingsActivity : AppCompatActivity() {
     private lateinit var haptics: HapticFeedbackEngine
     private lateinit var soundEngine: GlassSoundEngine
     private lateinit var tvSmartStatus: TextView
+
+    private val micPermissionLauncher =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+            refreshSmartStatus()
+            val msg = if (granted) {
+                "Đã cấp quyền Micro — chạm nút Mic trên bàn phím để nói trực tiếp!"
+            } else {
+                "Chưa cấp quyền Micro — bạn có thể bật lại bất kỳ lúc nào"
+            }
+            Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
+            if (intent.getBooleanExtra(EXTRA_REQUEST_MIC_PERMISSION, false)) {
+                intent.removeExtra(EXTRA_REQUEST_MIC_PERMISSION)
+                if (granted) finish()
+            }
+        }
 
     private val exportJsonLauncher =
         registerForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
@@ -89,6 +107,10 @@ class SettingsActivity : AppCompatActivity() {
         setupSwitches()
         setupShortcutsAndBackup()
         applyLiquidGlassTheme()
+
+        if (intent.getBooleanExtra(EXTRA_REQUEST_MIC_PERMISSION, false)) {
+            micPermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
+        }
     }
 
     override fun onResume() {
@@ -109,6 +131,9 @@ class SettingsActivity : AppCompatActivity() {
         findViewById<Button>(R.id.btn_choose_ime).setOnClickListener {
             val imm = getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
             imm.showInputMethodPicker()
+        }
+        findViewById<Button>(R.id.btn_grant_mic).setOnClickListener {
+            micPermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
         }
     }
 
@@ -232,10 +257,19 @@ class SettingsActivity : AppCompatActivity() {
             else -> "● Chưa bật · Bấm Bước 1 để gạt bật ColorOS 17 Keyboard"
         }
 
+        val hasMic = ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) ==
+            PackageManager.PERMISSION_GRANTED
+        findViewById<Button>(R.id.btn_grant_mic).text = if (hasMic) {
+            "✓ Micro đã sẵn sàng (chạm nút Mic để nói trực tiếp)"
+        } else {
+            "3. Cấp quyền Micro để nói trực tiếp trên bàn phím"
+        }
+
         val learnedCount = prefs.getLearnedWords().size
         val shortcutCount = prefs.getShortcutMap().size
         val pinnedCount = prefs.getPinnedClips().size
-        tvSmartStatus.text = "✦ Thông minh: $learnedCount từ đã học · $shortcutCount gõ tắt · $pinnedCount ghim · OTP sẵn sàng"
+        val micLabel = if (hasMic) "Mic sẵn sàng" else "Chưa cấp Mic"
+        tvSmartStatus.text = "✦ Thông minh: $learnedCount từ đã học · $shortcutCount gõ tắt · $pinnedCount ghim · $micLabel"
     }
 
     private fun applyLiquidGlassTheme() {
@@ -283,7 +317,7 @@ class SettingsActivity : AppCompatActivity() {
         ).forEach { findViewById<Switch>(it).setTextColor(primaryText) }
 
         listOf(
-            R.id.btn_enable_ime, R.id.btn_save_shortcuts,
+            R.id.btn_enable_ime, R.id.btn_grant_mic, R.id.btn_save_shortcuts,
             R.id.btn_export_json, R.id.btn_import_json, R.id.btn_clear_learned
         ).forEach { id ->
             findViewById<Button>(id).apply {
@@ -298,5 +332,9 @@ class SettingsActivity : AppCompatActivity() {
                 setHintTextColor(secondaryText)
             }
         }
+    }
+
+    companion object {
+        const val EXTRA_REQUEST_MIC_PERMISSION = "extra_request_mic_permission"
     }
 }

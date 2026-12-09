@@ -7,7 +7,7 @@
     android:paddingStart="5dp"
     android:paddingTop="5dp"
     android:paddingEnd="5dp"
-    android:paddingBottom="10dp">
+    android:paddingBottom="4dp">
 
     <!-- Floating Keyboard Drag Bar (only visible in Floating mode) -->
     <LinearLayout
@@ -288,5 +288,11 @@
                 android:visibility="gone" />
         </FrameLayout>
     </LinearLayout>
+
+    <!-- Dedicated bottom safe-area spacer so keys NEVER overlap system IME nav bar (chevron / switcher) -->
+    <View
+        android:id="@+id/bottom_nav_spacer"
+        android:layout_width="match_parent"
+        android:layout_height="44dp" />
 
 </LinearLayout>

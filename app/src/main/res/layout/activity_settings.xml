@@ -50,7 +50,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="3dp"
-                    android:text="v11.0 Android 17 · Kính lỏng 120Hz · Bộ gõ Việt thông minh"
+                    android:text="v11.1 Android 17 · Kính lỏng 120Hz · Bộ gõ Việt thông minh"
                     android:textSize="12.5sp" />
             </LinearLayout>
         </LinearLayout>
@@ -105,6 +105,15 @@
                 android:textAllCaps="false"
                 android:textColor="#FFFFFF"
                 android:textStyle="bold" />
+
+            <Button
+                android:id="@+id/btn_grant_mic"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/key_special_light"
+                android:text="3. Cấp quyền Micro để nói trực tiếp trên bàn phím"
+                android:textAllCaps="false" />
         </LinearLayout>
 
         <!-- Liquid Glass Customization Card -->
