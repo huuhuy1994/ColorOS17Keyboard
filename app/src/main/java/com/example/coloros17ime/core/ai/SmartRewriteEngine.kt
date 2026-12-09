@@ -26,7 +26,7 @@ object SmartRewriteEngine {
 
     private val viLocale = Locale.forLanguageTag("vi-VN")
     private val executor = Executors.newSingleThreadExecutor()
-    private val mainHandler = Handler(Looper.getMainLooper())
+    private val mainHandler: Handler by lazy { Handler(Looper.getMainLooper()) }
 
     private val shorthandExpansions = mapOf(
         "ko" to "không",

@@ -48,7 +48,7 @@ object InlineTranslateEngine {
     private val offlineEnVi = offlineViEn.entries.associate { (k, v) -> v.lowercase() to k.replaceFirstChar { it.uppercase() } }
 
     private val executor = Executors.newSingleThreadExecutor()
-    private val mainHandler = Handler(Looper.getMainLooper())
+    private val mainHandler: Handler by lazy { Handler(Looper.getMainLooper()) }
 
     fun translateAsync(
         text: String,

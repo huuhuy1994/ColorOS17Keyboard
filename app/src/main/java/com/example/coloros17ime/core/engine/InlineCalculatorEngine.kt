@@ -18,7 +18,7 @@ object InlineCalculatorEngine {
         val expression: String
     )
 
-    private val exprTailRegex = Regex("""([0-9][0-9.,+\-*/×÷xX()% ]*[+\-*/×÷xX%][0-9.,+\-*/×÷xX()% ]*)=$""")
+    private val exprTailRegex = Regex("""([(+\-]*[0-9][0-9.,+\-*/×÷xX()% ]*[+\-*/×÷xX%][0-9.,+\-*/×÷xX()% ]*)=$""")
 
     fun evaluateFromContext(textBeforeCursor: String): CalcResult? {
         val trimmed = textBeforeCursor.trimEnd()

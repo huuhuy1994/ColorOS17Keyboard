@@ -34,7 +34,7 @@ object InAppUpdateManager {
     )
 
     private val executor = Executors.newSingleThreadExecutor()
-    private val mainHandler = Handler(Looper.getMainLooper())
+    private val mainHandler: Handler by lazy { Handler(Looper.getMainLooper()) }
 
     fun getCurrentVersionInfo(context: Context): Pair<String, Long> {
         return try {
