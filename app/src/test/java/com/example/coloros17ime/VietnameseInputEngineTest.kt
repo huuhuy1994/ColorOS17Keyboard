@@ -47,10 +47,12 @@ class VietnameseInputEngineTest {
         assertEquals("thuở", type("thuowr"))
         assertEquals("thước", type("thuowcs"))
         assertEquals("hươu", type("huowu"))
-        assertEquals("hòa", type("hoaf", Config(newStyleTone = true)))
-        assertEquals("hoà", type("hoaf", Config(newStyleTone = false)))
-        assertEquals("khỏe", type("khoer", Config(newStyleTone = true)))
-        assertEquals("khoẻ", type("khoer", Config(newStyleTone = false)))
+        assertEquals("hoà", type("hoaf", Config(newStyleTone = true)))
+        assertEquals("hòa", type("hoaf", Config(newStyleTone = false)))
+        assertEquals("khoẻ", type("khoer", Config(newStyleTone = true)))
+        assertEquals("khỏe", type("khoer", Config(newStyleTone = false)))
+        assertEquals("thuý", type("thuys", Config(newStyleTone = true)))
+        assertEquals("thúy", type("thuys", Config(newStyleTone = false)))
     }
 
     @Test

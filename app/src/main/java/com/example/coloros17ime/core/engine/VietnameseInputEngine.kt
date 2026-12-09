@@ -6,7 +6,7 @@ package com.example.coloros17ime.core.engine
  * - Free tone & modifier placement anywhere in a syllable (cungf, tuyetes, nguoifw, duongdw)
  * - Accurate gi- and qu- initial consonant rules (quas -> quá, gias -> giá, gis -> gí, giuongwf -> giường)
  * - Smart uơ -> ươ auto-upgrade when coda is added (thuở vs thước, hươu)
- * - New-style (hòa/khỏe/thúy) & Old-style (hoà/khoẻ/thuý) tone rules
+ * - New-style (hoà/khoẻ/thuý) & Old-style (hòa/khỏe/thúy) tone rules
  * - Double-tap undo (cungff -> cungf, ddd -> dd, aaa -> aa)
  * - Auto-Restore English: detects invalid Vietnamese phonotactics / English words and restores clean ASCII
  */
