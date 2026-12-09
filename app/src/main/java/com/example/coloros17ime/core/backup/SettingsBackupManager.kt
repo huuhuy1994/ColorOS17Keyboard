@@ -8,7 +8,7 @@ object SettingsBackupManager {
 
     fun exportToJson(prefs: KeyboardPrefs): String {
         val root = JSONObject()
-        root.put("version", 14)
+        root.put("version", 15)
         root.put("app", "ColorOS17LiquidGlassKeyboard")
 
         val settings = JSONObject().apply {
@@ -41,7 +41,12 @@ object SettingsBackupManager {
             put("keyFontSp", prefs.keyFontSp)
             put("bottomSpacerDp", prefs.bottomSpacerDp)
             put("longPressDelayMs", prefs.longPressDelayMs)
+            put("panelOpacityPct", prefs.panelOpacityPct)
             put("keyOpacityPct", prefs.keyOpacityPct)
+            put("glassBlurRadius", prefs.glassBlurRadius)
+            put("borderGlowPct", prefs.borderGlowPct)
+            put("accentPresetIndex", prefs.accentPresetIndex)
+            put("customAccentHex", prefs.customAccentHex)
             put("vibrateMs", prefs.vibrateMs)
             put("soundVolumePct", prefs.soundVolumePct)
             put("shortcutsRaw", prefs.shortcutsRaw)
@@ -94,7 +99,12 @@ object SettingsBackupManager {
                 if (s.has("keyFontSp")) prefs.keyFontSp = s.getInt("keyFontSp")
                 if (s.has("bottomSpacerDp")) prefs.bottomSpacerDp = s.getInt("bottomSpacerDp")
                 if (s.has("longPressDelayMs")) prefs.longPressDelayMs = s.getInt("longPressDelayMs")
+                if (s.has("panelOpacityPct")) prefs.panelOpacityPct = s.getInt("panelOpacityPct")
                 if (s.has("keyOpacityPct")) prefs.keyOpacityPct = s.getInt("keyOpacityPct")
+                if (s.has("glassBlurRadius")) prefs.glassBlurRadius = s.getInt("glassBlurRadius")
+                if (s.has("borderGlowPct")) prefs.borderGlowPct = s.getInt("borderGlowPct")
+                if (s.has("accentPresetIndex")) prefs.accentPresetIndex = s.getInt("accentPresetIndex")
+                if (s.has("customAccentHex")) prefs.customAccentHex = s.getString("customAccentHex")
                 if (s.has("vibrateMs")) prefs.vibrateMs = s.getInt("vibrateMs")
                 if (s.has("soundVolumePct")) prefs.soundVolumePct = s.getInt("soundVolumePct")
                 if (s.has("shortcutsRaw")) prefs.shortcutsRaw = s.getString("shortcutsRaw")

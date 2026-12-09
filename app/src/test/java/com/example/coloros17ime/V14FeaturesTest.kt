@@ -47,6 +47,11 @@ class V14FeaturesTest {
 
         val friendly = SmartRewriteEngine.rewriteOffline("cảm ơn bạn", SmartRewriteEngine.Style.FRIENDLY)
         assertTrue(friendly.contains("🙏"))
+
+        // Ensure Vietnamese word boundary does NOT corrupt "nhà" when replacing "nha"
+        val houseFormal = SmartRewriteEngine.rewriteOffline("tôi về nhà nhé", SmartRewriteEngine.Style.FORMAL)
+        assertTrue("Expected 'nhà' preserved in: $houseFormal", houseFormal.contains("nhà"))
+        assertTrue("Expected 'nhé' -> 'ạ' in: $houseFormal", houseFormal.contains("ạ"))
     }
 
     @Test
@@ -64,6 +69,19 @@ class V14FeaturesTest {
 
         val fix2 = com.example.coloros17ime.core.engine.DictionaryManager.suggestCandidates("khonhg")
         assertTrue("Expected 'không' in $fix2", fix2.contains("không"))
+    }
+
+    @Test
+    fun glassColorMathParsesHexAndContrastSafely() {
+        val darkGraphite = com.example.coloros17ime.ui.theme.GlassColorMath.parseHexColorOrNull("#2E3A4E")
+        assertEquals(0xFF2E3A4E.toInt(), darkGraphite)
+        assertTrue(!com.example.coloros17ime.ui.theme.GlassColorMath.isLightColor(darkGraphite!!))
+
+        val lightIce = com.example.coloros17ime.ui.theme.GlassColorMath.parseHexColorOrNull("F0F5FF")
+        assertEquals(0xFFF0F5FF.toInt(), lightIce)
+        assertTrue(com.example.coloros17ime.ui.theme.GlassColorMath.isLightColor(lightIce!!))
+
+        assertEquals(null, com.example.coloros17ime.ui.theme.GlassColorMath.parseHexColorOrNull("not-a-color"))
     }
 
     @Test

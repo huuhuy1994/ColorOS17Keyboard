@@ -195,9 +195,33 @@ class KeyboardPrefs(context: Context) {
         get() = prefs.getInt("long_press_delay_ms", 300).coerceIn(180, 450)
         set(value) = prefs.edit().putInt("long_press_delay_ms", value.coerceIn(180, 450)).apply()
 
+    // Separate Panel (Background) Opacity % & Keycap Opacity % (balanced ColorOS 17 defaults)
+    var panelOpacityPct: Int
+        get() = prefs.getInt("panel_opacity_pct", 68).coerceIn(20, 95)
+        set(value) = prefs.edit().putInt("panel_opacity_pct", value.coerceIn(20, 95)).apply()
+
     var keyOpacityPct: Int
-        get() = prefs.getInt("key_opacity_pct", 72).coerceIn(25, 95)
-        set(value) = prefs.edit().putInt("key_opacity_pct", value.coerceIn(25, 95)).apply()
+        get() = prefs.getInt("key_opacity_pct", 72).coerceIn(20, 95)
+        set(value) = prefs.edit().putInt("key_opacity_pct", value.coerceIn(20, 95)).apply()
+
+    // GPU Gaussian Blur Radius in px (0..60, balanced default = 36)
+    var glassBlurRadius: Int
+        get() = prefs.getInt("glass_blur_radius", 36).coerceIn(0, 60)
+        set(value) = prefs.edit().putInt("glass_blur_radius", value.coerceIn(0, 60)).apply()
+
+    // Specular Glass Rim / Border Brightness % (0..100, balanced default = 62)
+    var borderGlowPct: Int
+        get() = prefs.getInt("border_glow_pct", 62).coerceIn(0, 100)
+        set(value) = prefs.edit().putInt("border_glow_pct", value.coerceIn(0, 100)).apply()
+
+    // Accent color for Enter/Shift: 0 = Dark Graphite (default), 1..8 = curated swatches, -1 = custom hex
+    var accentPresetIndex: Int
+        get() = prefs.getInt("accent_preset_index", 0).coerceIn(-1, 8)
+        set(value) = prefs.edit().putInt("accent_preset_index", value.coerceIn(-1, 8)).apply()
+
+    var customAccentHex: String
+        get() = prefs.getString("custom_accent_hex", "#2B3548") ?: "#2B3548"
+        set(value) = prefs.edit().putString("custom_accent_hex", value.trim()).apply()
 
     var vibrateMs: Int
         get() = prefs.getInt("vibrate_ms", 14).coerceIn(0, 35)

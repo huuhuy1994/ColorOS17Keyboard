@@ -11,9 +11,10 @@ import java.util.Locale
 import java.util.concurrent.Executors
 
 /**
- * Smart Rewrite & Grammar Assistant:
- * - Instant 100% offline engine with 4 styles: Fix Grammar, Polite/Formal, Concise, Friendly.
- * - Optional cloud upgrade if the user provides their own Gemini API key in Settings.
+ * Smart Rewrite & Grammar Assistant v15.0:
+ * - Uses Android ICU + OpenJDK-universal Unicode letter lookarounds (?<!\p{L})...(?!\p{L})
+ *   (completely eliminates the Android PatternSyntaxException crash caused by (?U)).
+ * - Instant 100% offline engine with 4 styles + optional Gemini cloud upgrade.
  */
 object SmartRewriteEngine {
 
@@ -27,6 +28,9 @@ object SmartRewriteEngine {
     private val viLocale = Locale.forLanguageTag("vi-VN")
     private val executor = Executors.newSingleThreadExecutor()
     private val mainHandler: Handler by lazy { Handler(Looper.getMainLooper()) }
+
+    private fun wordRegex(alternation: String): Regex =
+        Regex("(?<!\\p{L})(?:$alternation)(?!\\p{L})", RegexOption.IGNORE_CASE)
 
     private val shorthandExpansions = mapOf(
         "ko" to "không",
@@ -54,9 +58,13 @@ object SmartRewriteEngine {
     )
 
     private val fillerPatterns = listOf(
-        Regex("""(?U)\b(thực sự là|thật sự là|kiểu như là|nói chung là|cơ bản là|thật ra thì|kiểu là)\b""", RegexOption.IGNORE_CASE),
-        Regex("""(?U)\b(ấy mà|nhỉ|nhé ạ)\b""", RegexOption.IGNORE_CASE)
+        wordRegex("thực sự là|thật sự là|kiểu như là|nói chung là|cơ bản là|thật ra thì|kiểu là"),
+        wordRegex("ấy mà|nhỉ|nhé ạ")
     )
+
+    private val formalAloRegex = wordRegex("alo|ê|này")
+    private val formalOkRegex = wordRegex("ok|oke|okie")
+    private val formalNheRegex = wordRegex("nhé|nha")
 
     fun rewriteOffline(input: String, style: Style): String {
         val trimmed = input.trim()
@@ -77,7 +85,11 @@ object SmartRewriteEngine {
         optionalGeminiApiKey: String,
         onResult: (String) -> Unit
     ) {
-        val offline = rewriteOffline(input, style)
+        val offline = try {
+            rewriteOffline(input, style)
+        } catch (_: Exception) {
+            input.trim()
+        }
         val key = optionalGeminiApiKey.trim()
         if (key.isEmpty() || input.isBlank()) {
             onResult(offline)
@@ -90,8 +102,7 @@ object SmartRewriteEngine {
     }
 
     private fun normalizeGrammarAndPunctuation(text: String): String {
-        // 1. Expand common Vietnamese chat abbreviations preserving word boundaries
-        val tokens = text.replace(Regex("""\s+"""), " ").split(" ")
+        val tokens = text.replace(Regex("\\s+"), " ").split(" ")
         val expanded = tokens.map { token ->
             val lead = token.takeWhile { !it.isLetterOrDigit() }
             val trail = token.takeLastWhile { !it.isLetterOrDigit() }
@@ -105,14 +116,12 @@ object SmartRewriteEngine {
             } else token
         }.joinToString(" ")
 
-        // 2. Fix punctuation spacing ("xin chào , bạn !" -> "xin chào, bạn!")
         var fixed = expanded
-            .replace(Regex("""\s+([,.;:!?])"""), "$1")
-            .replace(Regex("""([,.;:!?])([^\s0-9.,!?;:])"""), "$1 $2")
-            .replace(Regex("""\s{2,}"""), " ")
+            .replace(Regex("\\s+([,.;:!?])"), "$1")
+            .replace(Regex("([,.;:!?])([^\\s0-9.,!?;:])"), "$1 $2")
+            .replace(Regex("\\s{2,}"), " ")
             .trim()
 
-        // 3. Capitalize first character and character after sentence enders
         val sb = StringBuilder(fixed.length)
         var capNext = true
         for (ch in fixed) {
@@ -134,11 +143,10 @@ object SmartRewriteEngine {
 
     private fun makeFormal(cleaned: String): String {
         var s = cleaned
-            .replace(Regex("""(?U)\b(alo|ê|này)\b""", RegexOption.IGNORE_CASE), "Xin chào")
-            .replace(Regex("""(?U)\b(ok|oke|okie)\b""", RegexOption.IGNORE_CASE), "Vâng, đã rõ")
-            .replace(Regex("""(?U)\bnhé\b""", RegexOption.IGNORE_CASE), "ạ")
-            .replace(Regex("""(?U)\bnha\b""", RegexOption.IGNORE_CASE), "ạ")
-            .replace(Regex("""\s{2,}"""), " ")
+            .replace(formalAloRegex, "Xin chào")
+            .replace(formalOkRegex, "Vâng, đã rõ")
+            .replace(formalNheRegex, "ạ")
+            .replace(Regex("\\s{2,}"), " ")
             .trim()
         if (!s.lowercase(viLocale).contains("cảm ơn") && !s.lowercase(viLocale).contains("trân trọng") && s.length < 90) {
             s = "$s Xin cảm ơn!"
@@ -155,7 +163,7 @@ object SmartRewriteEngine {
     }
 
     private fun makeFriendly(cleaned: String): String {
-        var s = cleaned.trimEnd('.')
+        val s = cleaned.trimEnd('.')
         val lower = s.lowercase(viLocale)
         val suffix = when {
             lower.contains("cảm ơn") -> " nhé! 🙏"

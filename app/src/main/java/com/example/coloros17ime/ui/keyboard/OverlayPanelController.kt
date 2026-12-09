@@ -105,18 +105,24 @@ class OverlayPanelController(
     }
 
     fun toggleAiRewrite() {
-        if (activePanel == ActivePanel.AI_REWRITE) {
-            close()
-            return
+        try {
+            if (activePanel == ActivePanel.AI_REWRITE) {
+                close()
+                return
+            }
+            val (src, wasSel) = onGrabContextText()
+            rewriteSourceText = src
+            rewriteWasSelected = wasSel
+            rewriteOutputText = ""
+            rewriteBusy = false
+            activePanel = ActivePanel.AI_REWRITE
+            renderActivePanel()
+            if (src.isNotBlank()) runRewriteNow()
+        } catch (_: Exception) {
+            rewriteBusy = false
+            rewriteOutputText = "Không thể khởi chạy AI lúc này, hãy thử lại."
+            if (activePanel == ActivePanel.AI_REWRITE) renderActivePanel()
         }
-        val (src, wasSel) = onGrabContextText()
-        rewriteSourceText = src
-        rewriteWasSelected = wasSel
-        rewriteOutputText = ""
-        rewriteBusy = false
-        activePanel = ActivePanel.AI_REWRITE
-        renderActivePanel()
-        if (src.isNotBlank()) runRewriteNow()
     }
 
     private fun runTranslateNow() {
@@ -132,16 +138,22 @@ class OverlayPanelController(
     }
 
     private fun runRewriteNow() {
-        rewriteBusy = true
-        rewriteOutputText = "Đang tối ưu câu (${selectedRewriteStyle.label})..."
-        renderActivePanel()
-        SmartRewriteEngine.rewriteAsync(
-            input = rewriteSourceText,
-            style = selectedRewriteStyle,
-            optionalGeminiApiKey = prefs.geminiApiKey
-        ) { result ->
+        try {
+            rewriteBusy = true
+            rewriteOutputText = "Đang tối ưu câu (${selectedRewriteStyle.label})..."
+            renderActivePanel()
+            SmartRewriteEngine.rewriteAsync(
+                input = rewriteSourceText,
+                style = selectedRewriteStyle,
+                optionalGeminiApiKey = prefs.geminiApiKey
+            ) { result ->
+                rewriteBusy = false
+                rewriteOutputText = result
+                if (activePanel == ActivePanel.AI_REWRITE) renderActivePanel()
+            }
+        } catch (_: Exception) {
             rewriteBusy = false
-            rewriteOutputText = result
+            rewriteOutputText = rewriteSourceText
             if (activePanel == ActivePanel.AI_REWRITE) renderActivePanel()
         }
     }

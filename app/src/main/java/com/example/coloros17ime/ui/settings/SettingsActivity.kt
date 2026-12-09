@@ -5,8 +5,10 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Color
+import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.provider.Settings
+import android.view.View
 import android.view.inputmethod.InputMethodManager
 import android.widget.Button
 import android.widget.EditText
@@ -31,6 +33,7 @@ import com.example.coloros17ime.core.backup.SettingsBackupManager
 import com.example.coloros17ime.core.haptic.HapticFeedbackEngine
 import com.example.coloros17ime.core.sound.GlassSoundEngine
 import com.example.coloros17ime.core.update.InAppUpdateManager
+import com.example.coloros17ime.ui.theme.GlassColorMath
 import com.example.coloros17ime.ui.theme.GlassThemeEngine
 import com.example.coloros17ime.ui.theme.WallpaperFrostManager
 
@@ -40,6 +43,12 @@ class SettingsActivity : AppCompatActivity() {
     private lateinit var haptics: HapticFeedbackEngine
     private lateinit var soundEngine: GlassSoundEngine
     private lateinit var tvSmartStatus: TextView
+    private lateinit var settingsScroll: ScrollView
+
+    private var activeTabIndex = 0
+
+    private val tabIds = listOf(R.id.tab_home, R.id.tab_appearance, R.id.tab_typing, R.id.tab_tools)
+    private val pageIds = listOf(R.id.page_home, R.id.page_appearance, R.id.page_typing, R.id.page_tools)
 
     private val presetButtonIds = listOf(
         R.id.btn_preset_default,
@@ -111,7 +120,7 @@ class SettingsActivity : AppCompatActivity() {
                 contentResolver.openOutputStream(uri)?.use { out ->
                     out.write(SettingsBackupManager.exportToJson(prefs).toByteArray(Charsets.UTF_8))
                 }
-                Toast.makeText(this, "Đã xuất cấu hình JSON v13.0 thành công", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, "Đã xuất cấu hình JSON thành công", Toast.LENGTH_SHORT).show()
             } catch (_: Exception) {
                 Toast.makeText(this, "Không thể xuất file cấu hình", Toast.LENGTH_SHORT).show()
             }
@@ -142,31 +151,37 @@ class SettingsActivity : AppCompatActivity() {
         haptics = HapticFeedbackEngine(this)
         soundEngine = GlassSoundEngine()
         tvSmartStatus = findViewById(R.id.tv_smart_status)
+        settingsScroll = findViewById(R.id.settings_scroll)
 
         val topBar = findViewById<LinearLayout>(R.id.settings_top_bar)
-        val scroll = findViewById<ScrollView>(R.id.settings_scroll)
         val d = resources.displayMetrics.density
         val padH = (16 * d).toInt()
-        val padTopBarH = (20 * d).toInt()
-        val padTopBarV = (10 * d).toInt()
+        val padTopV = (10 * d).toInt()
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.settings_root)) { _, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.ime())
-            topBar.setPadding(padTopBarH, bars.top + padTopBarV, padTopBarH, padTopBarV)
-            scroll.setPadding(padH, (8 * d).toInt(), padH, padH + bars.bottom)
+            topBar.setPadding(padH, bars.top + padTopV, padH, (8 * d).toInt())
+            settingsScroll.setPadding(padH, (8 * d).toInt(), padH, padH + bars.bottom)
             insets
         }
 
+        setupTabs()
         setupButtons()
         setupThemeAndPresets()
         setupSliders()
         setupSwitches()
         setupShortcutsAndBackup()
         setupUpdaterAndInsights()
+        selectTab(savedInstanceState?.getInt("active_tab", 0) ?: 0)
         applyLiquidGlassTheme()
 
         if (intent.getBooleanExtra(EXTRA_REQUEST_MIC_PERMISSION, false)) {
             micPermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
         }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putInt("active_tab", activeTabIndex)
     }
 
     override fun onResume() {
@@ -178,6 +193,47 @@ class SettingsActivity : AppCompatActivity() {
     override fun onDestroy() {
         soundEngine.release()
         super.onDestroy()
+    }
+
+    private fun setupTabs() {
+        tabIds.forEachIndexed { idx, tabId ->
+            findViewById<TextView>(tabId).setOnClickListener {
+                selectTab(idx)
+            }
+        }
+    }
+
+    private fun selectTab(index: Int) {
+        activeTabIndex = index.coerceIn(0, pageIds.lastIndex)
+        pageIds.forEachIndexed { idx, pageId ->
+            findViewById<View>(pageId).visibility = if (idx == activeTabIndex) View.VISIBLE else View.GONE
+        }
+        settingsScroll.scrollTo(0, 0)
+        updateTabStyles(GlassThemeEngine.isDarkEffective(this, prefs))
+    }
+
+    private fun updateTabStyles(dark: Boolean) {
+        val d = resources.displayMetrics.density
+        val activeColor = GlassThemeEngine.resolvePrimaryAccentColor(this, prefs)
+        val activeText = if (GlassColorMath.isLightColor(activeColor)) Color.parseColor("#111928") else Color.WHITE
+        val inactiveText = if (dark) Color.parseColor("#9FB0D2") else Color.parseColor("#4B5B78")
+
+        tabIds.forEachIndexed { idx, tabId ->
+            val tv = findViewById<TextView>(tabId)
+            val selected = idx == activeTabIndex
+            if (selected) {
+                tv.background = GradientDrawable().apply {
+                    shape = GradientDrawable.RECTANGLE
+                    cornerRadius = 14f * d
+                    setColor(activeColor)
+                    setStroke((1f * d).toInt().coerceAtLeast(1), Color.argb(120, 255, 255, 255))
+                }
+                tv.setTextColor(activeText)
+            } else {
+                tv.background = null
+                tv.setTextColor(inactiveText)
+            }
+        }
     }
 
     private fun setupButtons() {
@@ -215,7 +271,6 @@ class SettingsActivity : AppCompatActivity() {
                 R.id.rb_theme_dark -> 2
                 else -> 0
             }
-            // Reset preset to default when manually switching Auto/Light/Dark
             if (prefs.glassPreset != 0) prefs.glassPreset = 0
             applyLiquidGlassTheme()
         }
@@ -232,13 +287,91 @@ class SettingsActivity : AppCompatActivity() {
                 applyLiquidGlassTheme()
             }
         }
+
+        val etHex = findViewById<EditText>(R.id.et_custom_accent_hex)
+        etHex.setText(prefs.customAccentHex)
+        findViewById<Button>(R.id.btn_apply_custom_accent).setOnClickListener {
+            val raw = etHex.text.toString().trim()
+            val formatted = if (raw.startsWith("#")) raw else "#$raw"
+            if (GlassColorMath.parseHexColorOrNull(formatted) != null) {
+                prefs.useDynamicColor = false
+                findViewById<Switch>(R.id.sw_dynamic_color).isChecked = false
+                prefs.customAccentHex = formatted.uppercase()
+                prefs.accentPresetIndex = -1
+                etHex.setText(prefs.customAccentHex)
+                applyLiquidGlassTheme()
+                Toast.makeText(this, "Đã áp dụng màu nhấn $formatted", Toast.LENGTH_SHORT).show()
+            } else {
+                Toast.makeText(this, "Mã màu không hợp lệ (ví dụ: #2B3548)", Toast.LENGTH_SHORT).show()
+            }
+        }
+        rebuildAccentSwatchRow()
+    }
+
+    private fun rebuildAccentSwatchRow() {
+        val row = findViewById<LinearLayout>(R.id.accent_swatch_row)
+        row.removeAllViews()
+        val d = resources.displayMetrics.density
+        val dark = GlassThemeEngine.isDarkEffective(this, prefs)
+
+        GlassThemeEngine.accentSwatches.forEachIndexed { idx, swatch ->
+            val selected = !prefs.useDynamicColor && prefs.accentPresetIndex == idx
+            val baseColor = Color.parseColor(swatch.startHex)
+            val txtColor = if (GlassColorMath.isLightColor(baseColor)) Color.parseColor("#111928") else Color.WHITE
+
+            val chip = TextView(this).apply {
+                text = if (selected) "✓ ${swatch.name}" else swatch.name
+                textSize = 11.5f
+                setTextColor(txtColor)
+                setPadding((11 * d).toInt(), (6 * d).toInt(), (11 * d).toInt(), (6 * d).toInt())
+                background = GradientDrawable(
+                    GradientDrawable.Orientation.TL_BR,
+                    intArrayOf(baseColor, Color.parseColor(swatch.endHex))
+                ).apply {
+                    cornerRadius = 14f * d
+                    val strokeW = if (selected) (2.2f * d).toInt().coerceAtLeast(2) else (1f * d).toInt().coerceAtLeast(1)
+                    val strokeC = if (selected) {
+                        if (dark) Color.WHITE else Color.parseColor("#111928")
+                    } else {
+                        Color.argb(120, 255, 255, 255)
+                    }
+                    setStroke(strokeW, strokeC)
+                }
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply { marginEnd = (6 * d).toInt() }
+                setOnClickListener {
+                    prefs.useDynamicColor = false
+                    findViewById<Switch>(R.id.sw_dynamic_color).isChecked = false
+                    prefs.accentPresetIndex = idx
+                    prefs.customAccentHex = swatch.startHex
+                    findViewById<EditText>(R.id.et_custom_accent_hex).setText(swatch.startHex)
+                    applyLiquidGlassTheme()
+                }
+            }
+            row.addView(chip)
+        }
     }
 
     private fun setupSliders() {
-        bindSeekBar(R.id.sb_key_opacity, R.id.tv_opacity_label, prefs.keyOpacityPct - 25) { p, _ ->
-            val v = 25 + p
+        bindSeekBar(R.id.sb_panel_opacity, R.id.tv_panel_opacity_label, prefs.panelOpacityPct - 20) { p, _ ->
+            val v = 20 + p
+            prefs.panelOpacityPct = v
+            "Độ mờ nền bàn phím: $v%"
+        }
+        bindSeekBar(R.id.sb_key_opacity, R.id.tv_opacity_label, prefs.keyOpacityPct - 20) { p, _ ->
+            val v = 20 + p
             prefs.keyOpacityPct = v
-            "Độ mờ kính (Frost Density): $v%"
+            "Độ mờ mặt phím: $v%"
+        }
+        bindSeekBar(R.id.sb_glass_blur, R.id.tv_blur_label, prefs.glassBlurRadius) { p, _ ->
+            prefs.glassBlurRadius = p
+            "Độ nhòe kính (Glass Blur): $p px"
+        }
+        bindSeekBar(R.id.sb_border_glow, R.id.tv_border_glow_label, prefs.borderGlowPct) { p, _ ->
+            prefs.borderGlowPct = p
+            "Độ sáng viền kính: $p%"
         }
         bindSeekBar(R.id.sb_key_height, R.id.tv_height_label, prefs.keyHeightDp - 40) { p, _ ->
             val v = 40 + p
@@ -253,12 +386,12 @@ class SettingsActivity : AppCompatActivity() {
         bindSeekBar(R.id.sb_key_font, R.id.tv_font_label, prefs.keyFontSp - 16) { p, _ ->
             val v = 16 + p
             prefs.keyFontSp = v
-            "Cỡ chữ mặt phím: $v sp"
+            "Cỡ chữ phím: $v sp"
         }
         bindSeekBar(R.id.sb_bottom_spacer, R.id.tv_bottom_spacer_label, prefs.bottomSpacerDp - 12) { p, _ ->
             val v = 12 + p
             prefs.bottomSpacerDp = v
-            "Đệm đáy tránh thanh điều hướng: $v dp"
+            "Đệm đáy: $v dp"
         }
         bindSeekBar(R.id.sb_longpress_delay, R.id.tv_longpress_label, (prefs.longPressDelayMs - 180) / 10) { p, _ ->
             val v = 180 + p * 10
@@ -268,12 +401,12 @@ class SettingsActivity : AppCompatActivity() {
         bindSeekBar(R.id.sb_vibrate, R.id.tv_vibrate_label, prefs.vibrateMs) { p, fromUser ->
             prefs.vibrateMs = p
             if (fromUser && p > 0) haptics.perform(p, HapticFeedbackEngine.Intensity.LETTER)
-            "Độ rung phản hồi (Haptic): $p ms"
+            "Độ rung (Haptic): $p ms"
         }
         bindSeekBar(R.id.sb_sound_volume, R.id.tv_sound_label, prefs.soundVolumePct) { p, fromUser ->
             prefs.soundVolumePct = p
             if (fromUser && p > 0) soundEngine.play(p, GlassSoundEngine.ToneType.LETTER)
-            "Âm thanh kính chạm (Glass Sound): $p%"
+            "Âm thanh kính: $p%"
         }
     }
 
@@ -297,7 +430,7 @@ class SettingsActivity : AppCompatActivity() {
     }
 
     private fun setupSwitches() {
-        bindSwitch(R.id.sw_dynamic_color, prefs.useDynamicColor) { prefs.useDynamicColor = it }
+        bindSwitch(R.id.sw_dynamic_color, prefs.useDynamicColor) { prefs.useDynamicColor = it; applyLiquidGlassTheme() }
         bindSwitch(R.id.sw_glide_typing, prefs.glideTypingEnabled) { prefs.glideTypingEnabled = it }
         bindSwitch(R.id.sw_dual_language, prefs.dualLanguageSuggestions) { prefs.dualLanguageSuggestions = it }
         bindSwitch(R.id.sw_inline_calc, prefs.inlineCalculatorEnabled) { prefs.inlineCalculatorEnabled = it }
@@ -337,7 +470,7 @@ class SettingsActivity : AppCompatActivity() {
             Toast.makeText(this, "Đã lưu gõ tắt & Mẫu câu nhanh", Toast.LENGTH_SHORT).show()
         }
         findViewById<Button>(R.id.btn_export_json).setOnClickListener {
-            exportJsonLauncher.launch("ColorOS17Keyboard-v13-backup.json")
+            exportJsonLauncher.launch("ColorOS17Keyboard-v15-backup.json")
         }
         findViewById<Button>(R.id.btn_import_json).setOnClickListener {
             importJsonLauncher.launch(arrayOf("application/json", "text/plain"))
@@ -372,14 +505,14 @@ class SettingsActivity : AppCompatActivity() {
                         tvVer.text = "✓ Bạn đang dùng bản mới nhất (v$curName · build $curCode)."
                         Toast.makeText(this, "Đã là phiên bản mới nhất!", Toast.LENGTH_SHORT).show()
                     } else {
-                        tvVer.text = "Tìm thấy bản mới ${info.tagName}! Đang tải ${info.apkName}..."
+                        tvVer.text = "Tìm thấy ${info.tagName}! Đang tải ${info.apkName}..."
                         InAppUpdateManager.downloadAndInstallApk(
                             context = this,
                             downloadUrl = info.apkDownloadUrl,
                             onProgress = { pct -> tvVer.text = "Đang tải ${info.tagName}: $pct%" },
                             onFinished = { dl ->
                                 dl.onSuccess {
-                                    tvVer.text = "✓ Đã tải xong ${info.tagName}. Chọn 'Cập nhật' để cài đè không mất dữ liệu!"
+                                    tvVer.text = "✓ Đã tải ${info.tagName}. Chọn 'Cập nhật' để cài đè không mất dữ liệu!"
                                 }.onFailure { err ->
                                     tvVer.text = "Lỗi tải bản cập nhật: ${err.message}"
                                 }
@@ -401,7 +534,7 @@ class SettingsActivity : AppCompatActivity() {
             val msg = if (prefs.geminiApiKey.isNotEmpty()) {
                 "Đã lưu Gemini API Key cho AI Viết lại!"
             } else {
-                "Đã xóa Key — AI Viết lại dùng chế độ ngoại tuyến tức thì"
+                "Đã xóa Key — AI Viết lại chạy chế độ ngoại tuyến tức thì"
             }
             Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
         }
@@ -422,37 +555,33 @@ class SettingsActivity : AppCompatActivity() {
         val badge = findViewById<TextView>(R.id.tv_ime_state_badge)
         badge.text = when {
             isEnabled && isSelected -> "● Đã kích hoạt & đang là bàn phím mặc định"
-            isEnabled -> "● Đã bật trong hệ thống · Bấm Bước 2 để chọn mặc định"
-            else -> "● Chưa bật · Bấm Bước 1 để gạt bật ColorOS 17 Keyboard"
+            isEnabled -> "● Đã bật · Bấm '2. Chọn mặc định' để dùng ngay"
+            else -> "● Chưa bật · Bấm '1. Bật IME' để kích hoạt"
         }
 
         val hasMic = ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) ==
             PackageManager.PERMISSION_GRANTED
         findViewById<Button>(R.id.btn_grant_mic).text = if (hasMic) {
-            "✓ Micro đã sẵn sàng (chạm nút Mic để nói trực tiếp)"
+            "✓ Micro sẵn sàng (chạm nút Mic trên bàn phím để nói)"
         } else {
-            "3. Cấp quyền Micro để nói trực tiếp trên bàn phím"
+            "3. Cấp quyền Micro để nói trực tiếp"
         }
 
         val hasWp = WallpaperFrostManager.hasWallpaper(this)
-        findViewById<Button>(R.id.btn_pick_wallpaper).text = if (hasWp) {
-            "✓ Đổi ảnh nền kính mờ"
-        } else {
-            "Chọn ảnh nền kính mờ"
-        }
+        findViewById<Button>(R.id.btn_pick_wallpaper).text = if (hasWp) "✓ Đổi ảnh nền kính mờ" else "Chọn ảnh nền kính mờ"
 
         val learnedCount = prefs.getLearnedWords().size
         val shortcutCount = prefs.getShortcutMap().size
-        val phraseCount = prefs.getQuickPhrases().size
-        val micLabel = if (hasMic) "Mic sẵn sàng" else "Chưa cấp Mic"
-        tvSmartStatus.text = "✦ Thông minh: $learnedCount từ đã học · $shortcutCount gõ tắt · $phraseCount mẫu câu · $micLabel"
+        val micLabel = if (hasMic) "Mic bật" else "Chưa cấp Mic"
+        tvSmartStatus.text = "✦ $learnedCount từ học · $shortcutCount gõ tắt · $micLabel"
 
         val (verName, verCode) = InAppUpdateManager.getCurrentVersionInfo(this)
+        findViewById<TextView>(R.id.tv_top_bar_version).text = "v$verName"
         findViewById<TextView>(R.id.tv_updater_version).text =
-            "Phiên bản hiện tại: v$verName (build $verCode) · Đã ký cố định — cài đè giữ nguyên mọi dữ liệu"
+            "Phiên bản hiện tại: v$verName (build $verCode) · Ký cố định — cài đè giữ nguyên dữ liệu"
 
         findViewById<TextView>(R.id.tv_insights_summary).text =
-            "⚡ Tốc độ TB: ${prefs.averageWpm} WPM · Cao nhất: ${prefs.peakWpm} WPM\n" +
+            "⚡ TB: ${prefs.averageWpm} WPM · Cao nhất: ${prefs.peakWpm} WPM\n" +
             "📝 Tổng từ: ${prefs.totalWordsTyped} · Phím bấm: ${prefs.totalKeystrokes} · Gõ lướt: ${prefs.totalGlideWords}"
     }
 
@@ -466,12 +595,13 @@ class SettingsActivity : AppCompatActivity() {
         val bgColor = if (dark) Color.parseColor("#0B101D") else Color.parseColor("#E6EEF9")
         findViewById<LinearLayout>(R.id.settings_root).setBackgroundColor(bgColor)
         findViewById<LinearLayout>(R.id.settings_top_bar)
-            .setBackgroundColor(if (dark) Color.parseColor("#131B2E") else Color.parseColor("#F0F5FC"))
+            .setBackgroundColor(if (dark) Color.parseColor("#111829") else Color.parseColor("#EEF4FC"))
 
         val cardBg = if (dark) R.drawable.glass_card_dark else R.drawable.glass_card_light
         listOf(
-            R.id.card_hero, R.id.card_setup, R.id.card_theme,
-            R.id.card_smart_typing, R.id.card_dictionary, R.id.card_updater, R.id.card_insights, R.id.card_sandbox
+            R.id.tab_bar_container, R.id.card_setup, R.id.card_sandbox, R.id.card_insights,
+            R.id.card_theme, R.id.card_sliders, R.id.card_smart_typing, R.id.card_gestures,
+            R.id.card_updater, R.id.card_dictionary
         ).forEach { findViewById<LinearLayout>(it).setBackgroundResource(cardBg) }
 
         findViewById<ImageView>(R.id.img_hero_icon).setImageResource(R.mipmap.ic_launcher)
@@ -481,21 +611,21 @@ class SettingsActivity : AppCompatActivity() {
         val chipBg = if (dark) R.drawable.key_special_dark else R.drawable.key_special_light
         val inputBg = if (dark) R.drawable.toolbar_pill_dark else R.drawable.key_special_light
 
-        tvSmartStatus.setTextColor(primaryText)
+        tvSmartStatus.setTextColor(secondaryText)
+        findViewById<TextView>(R.id.tv_top_bar_version).setTextColor(secondaryText)
+        findViewById<TextView>(R.id.tv_updater_version).setTextColor(secondaryText)
         findViewById<TextView>(R.id.tv_ime_state_badge)
             .setTextColor(if (dark) Color.parseColor("#7CC4FF") else Color.parseColor("#0A56D0"))
 
         listOf(
-            R.id.tv_top_bar_title, R.id.tv_hero_title, R.id.tv_theme_title, R.id.tv_preset_label, R.id.tv_font_style_label,
-            R.id.tv_smart_typing_title, R.id.tv_opacity_label, R.id.tv_height_label,
-            R.id.tv_corner_label, R.id.tv_font_label, R.id.tv_bottom_spacer_label,
-            R.id.tv_longpress_label, R.id.tv_vibrate_label, R.id.tv_sound_label,
-            R.id.tv_shortcuts_title, R.id.tv_quick_phrases_label, R.id.tv_updater_title, R.id.tv_gemini_key_label, R.id.tv_insights_title, R.id.tv_insights_summary, R.id.tv_sandbox_label
+            R.id.tv_top_bar_title, R.id.tv_sandbox_label, R.id.tv_insights_title, R.id.tv_insights_summary,
+            R.id.tv_theme_title, R.id.tv_preset_label, R.id.tv_font_style_label, R.id.tv_sliders_title,
+            R.id.tv_accent_picker_label, R.id.tv_panel_opacity_label, R.id.tv_opacity_label, R.id.tv_blur_label, R.id.tv_border_glow_label, R.id.tv_height_label, R.id.tv_corner_label, R.id.tv_font_label,
+            R.id.tv_bottom_spacer_label, R.id.tv_vibrate_label, R.id.tv_sound_label,
+            R.id.tv_smart_typing_title, R.id.tv_gestures_title, R.id.tv_longpress_label,
+            R.id.tv_updater_title, R.id.tv_shortcuts_title, R.id.tv_quick_phrases_label, R.id.tv_gemini_key_label
         ).forEach { findViewById<TextView>(it).setTextColor(primaryText) }
 
-        findViewById<TextView>(R.id.tv_hero_subtitle).setTextColor(secondaryText)
-        findViewById<TextView>(R.id.tv_top_bar_version).setTextColor(secondaryText)
-        findViewById<TextView>(R.id.tv_updater_version).setTextColor(secondaryText)
         listOf(R.id.rb_theme_auto, R.id.rb_theme_light, R.id.rb_theme_dark)
             .forEach { findViewById<RadioButton>(it).setTextColor(primaryText) }
 
@@ -509,9 +639,10 @@ class SettingsActivity : AppCompatActivity() {
         ).forEach { findViewById<Switch>(it).setTextColor(primaryText) }
 
         listOf(
-            R.id.btn_enable_ime, R.id.btn_grant_mic, R.id.btn_pick_wallpaper,
-            R.id.btn_clear_wallpaper, R.id.btn_save_shortcuts,
-            R.id.btn_export_json, R.id.btn_import_json, R.id.btn_clear_learned, R.id.btn_install_local_apk, R.id.btn_save_gemini_key, R.id.btn_reset_insights
+            R.id.btn_enable_ime, R.id.btn_grant_mic, R.id.btn_reset_insights,
+            R.id.btn_apply_custom_accent, R.id.btn_pick_wallpaper, R.id.btn_clear_wallpaper, R.id.btn_install_local_apk,
+            R.id.btn_save_shortcuts, R.id.btn_save_gemini_key, R.id.btn_export_json,
+            R.id.btn_import_json, R.id.btn_clear_learned
         ).forEach { id ->
             findViewById<Button>(id).apply {
                 setBackgroundResource(chipBg)
@@ -534,13 +665,50 @@ class SettingsActivity : AppCompatActivity() {
             }
         }
 
-        listOf(R.id.et_shortcuts, R.id.et_quick_phrases, R.id.et_github_repo, R.id.et_gemini_key, R.id.et_test_area, R.id.et_test_number).forEach { id ->
+        listOf(
+            R.id.et_test_area, R.id.et_test_number, R.id.et_live_preview_appearance, R.id.et_custom_accent_hex,
+            R.id.et_github_repo, R.id.et_shortcuts, R.id.et_quick_phrases, R.id.et_gemini_key
+        ).forEach { id ->
             findViewById<EditText>(id).apply {
                 setBackgroundResource(inputBg)
                 setTextColor(primaryText)
                 setHintTextColor(secondaryText)
             }
         }
+
+        val accentName = when {
+            prefs.useDynamicColor -> "Dynamic Color"
+            prefs.accentPresetIndex == -1 -> prefs.customAccentHex
+            else -> GlassThemeEngine.accentSwatches.getOrNull(prefs.accentPresetIndex)?.name ?: "Tối Graphite"
+        }
+        findViewById<TextView>(R.id.tv_accent_picker_label).text = "Màu nhấn phím Enter / Shift: $accentName"
+
+        val activeAccent = GlassThemeEngine.resolvePrimaryAccentColor(this, prefs)
+        val onAccent = if (GlassColorMath.isLightColor(activeAccent)) Color.parseColor("#111928") else Color.WHITE
+        val d = resources.displayMetrics.density
+        val makeActiveChipBg = {
+            GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                cornerRadius = 13f * d
+                setColor(activeAccent)
+                setStroke((1f * d).toInt().coerceAtLeast(1), Color.argb(130, 255, 255, 255))
+            }
+        }
+        presetButtonIds.forEachIndexed { idx, btnId ->
+            val selected = idx == prefs.glassPreset
+            findViewById<Button>(btnId).apply {
+                if (selected) { background = makeActiveChipBg(); setTextColor(onAccent) }
+            }
+        }
+        fontButtonIds.forEachIndexed { idx, btnId ->
+            val selected = idx == prefs.keyFontStyle
+            findViewById<Button>(btnId).apply {
+                if (selected) { background = makeActiveChipBg(); setTextColor(onAccent) }
+            }
+        }
+
+        rebuildAccentSwatchRow()
+        updateTabStyles(dark)
     }
 
     companion object {

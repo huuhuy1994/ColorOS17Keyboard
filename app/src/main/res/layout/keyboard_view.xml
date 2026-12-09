@@ -1,320 +1,327 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/keyboard_root"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:orientation="vertical"
-    android:paddingStart="5dp"
-    android:paddingTop="5dp"
-    android:paddingEnd="5dp"
-    android:paddingBottom="4dp">
+    android:layout_height="wrap_content">
 
-    <!-- Floating Keyboard Drag Bar (only visible in Floating mode) -->
-    <LinearLayout
-        android:id="@+id/floating_drag_bar"
+    <!-- Layer 0: Dedicated GPU-Blurred Liquid Glass Backdrop (matches content height automatically) -->
+    <View
+        android:id="@+id/glass_backdrop_view"
         android:layout_width="match_parent"
-        android:layout_height="24dp"
-        android:gravity="center"
-        android:orientation="horizontal"
-        android:visibility="gone">
+        android:layout_height="match_parent" />
 
-        <View
-            android:id="@+id/floating_drag_pill"
-            android:layout_width="46dp"
-            android:layout_height="4dp"
-            android:background="#808899B0" />
-    </LinearLayout>
-
-    <!-- Top Liquid Glass Toolbar -->
+    <!-- Layer 1: Crisp Unblurred Frosted Grain + Bevel Overlay + Keyboard Controls -->
     <LinearLayout
-        android:id="@+id/toolbar_row"
+        android:id="@+id/keyboard_content"
         android:layout_width="match_parent"
-        android:layout_height="36dp"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingStart="3dp"
-        android:paddingEnd="3dp">
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingStart="5dp"
+        android:paddingTop="6dp"
+        android:paddingEnd="5dp"
+        android:paddingBottom="4dp">
 
+        <!-- Floating Drag Pill (only visible in Floating mode) -->
+        <LinearLayout
+            android:id="@+id/floating_drag_bar"
+            android:layout_width="match_parent"
+            android:layout_height="22dp"
+            android:gravity="center"
+            android:orientation="horizontal"
+            android:visibility="gone">
+
+            <View
+                android:id="@+id/floating_drag_pill"
+                android:layout_width="46dp"
+                android:layout_height="4dp"
+                android:background="#808899B0" />
+        </LinearLayout>
+
+        <!-- Clean, Compact ColorOS 17 Glass Toolbar -->
+        <LinearLayout
+            android:id="@+id/toolbar_row"
+            android:layout_width="match_parent"
+            android:layout_height="34dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="3dp"
+            android:paddingEnd="3dp">
+
+            <HorizontalScrollView
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:scrollbars="none">
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="match_parent"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/tv_lang_toggle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="29dp"
+                        android:background="@drawable/toolbar_pill_light"
+                        android:gravity="center"
+                        android:paddingStart="10dp"
+                        android:paddingEnd="10dp"
+                        android:text="VI · Telex"
+                        android:textSize="11.5sp"
+                        android:textStyle="bold" />
+
+                    <ImageButton
+                        android:id="@+id/btn_emoji_bar"
+                        android:layout_width="32dp"
+                        android:layout_height="29dp"
+                        android:layout_marginStart="5dp"
+                        android:background="@drawable/toolbar_pill_light"
+                        android:contentDescription="Emoji"
+                        android:padding="6dp"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/vec_ic_emoji" />
+
+                    <LinearLayout
+                        android:id="@+id/btn_clipboard_bar"
+                        android:layout_width="32dp"
+                        android:layout_height="29dp"
+                        android:layout_marginStart="5dp"
+                        android:background="@drawable/toolbar_pill_light"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center"
+                        android:orientation="horizontal">
+
+                        <ImageView
+                            android:id="@+id/img_clipboard_icon"
+                            android:layout_width="16dp"
+                            android:layout_height="16dp"
+                            android:contentDescription="Bộ nhớ tạm"
+                            android:src="@drawable/vec_ic_clipboard" />
+
+                        <TextView
+                            android:id="@+id/tv_clipboard_label"
+                            android:layout_width="0dp"
+                            android:layout_height="0dp"
+                            android:visibility="gone" />
+                    </LinearLayout>
+
+                    <ImageButton
+                        android:id="@+id/btn_translate_bar"
+                        android:layout_width="32dp"
+                        android:layout_height="29dp"
+                        android:layout_marginStart="5dp"
+                        android:background="@drawable/toolbar_pill_light"
+                        android:contentDescription="Dịch nhanh"
+                        android:padding="6dp"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/vec_ic_translate" />
+
+                    <ImageButton
+                        android:id="@+id/btn_ai_rewrite"
+                        android:layout_width="32dp"
+                        android:layout_height="29dp"
+                        android:layout_marginStart="5dp"
+                        android:background="@drawable/toolbar_pill_light"
+                        android:contentDescription="AI Chỉnh văn phong"
+                        android:padding="5.5dp"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/vec_ic_ai_sparkle" />
+
+                    <ImageButton
+                        android:id="@+id/btn_voice_input"
+                        android:layout_width="32dp"
+                        android:layout_height="29dp"
+                        android:layout_marginStart="5dp"
+                        android:background="@drawable/toolbar_pill_light"
+                        android:contentDescription="Giọng nói"
+                        android:padding="6dp"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/vec_ic_mic" />
+
+                    <ImageButton
+                        android:id="@+id/btn_text_edit"
+                        android:layout_width="32dp"
+                        android:layout_height="29dp"
+                        android:layout_marginStart="5dp"
+                        android:background="@drawable/toolbar_pill_light"
+                        android:contentDescription="Điều hướng văn bản"
+                        android:padding="6dp"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/vec_ic_text_edit" />
+
+                    <LinearLayout
+                        android:id="@+id/btn_one_hand"
+                        android:layout_width="wrap_content"
+                        android:layout_height="29dp"
+                        android:layout_marginStart="5dp"
+                        android:background="@drawable/toolbar_pill_light"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingStart="7dp"
+                        android:paddingEnd="8dp">
+
+                        <ImageView
+                            android:id="@+id/img_one_hand_icon"
+                            android:layout_width="14dp"
+                            android:layout_height="14dp"
+                            android:contentDescription="Bố cục"
+                            android:src="@drawable/vec_ic_one_hand" />
+
+                        <TextView
+                            android:id="@+id/tv_one_hand_label"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="4dp"
+                            android:text="1 tay"
+                            android:textSize="11sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+
+                    <ImageButton
+                        android:id="@+id/btn_incognito"
+                        android:layout_width="32dp"
+                        android:layout_height="29dp"
+                        android:layout_marginStart="5dp"
+                        android:background="@drawable/toolbar_pill_light"
+                        android:contentDescription="Ẩn danh"
+                        android:padding="6dp"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/vec_ic_incognito" />
+
+                    <ImageButton
+                        android:id="@+id/btn_open_settings"
+                        android:layout_width="32dp"
+                        android:layout_height="29dp"
+                        android:layout_marginStart="5dp"
+                        android:background="@drawable/toolbar_pill_light"
+                        android:contentDescription="Cài đặt"
+                        android:padding="6dp"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/vec_ic_settings" />
+                </LinearLayout>
+            </HorizontalScrollView>
+
+            <ImageButton
+                android:id="@+id/btn_hide_keyboard"
+                android:layout_width="32dp"
+                android:layout_height="29dp"
+                android:layout_marginStart="5dp"
+                android:background="@drawable/toolbar_pill_light"
+                android:contentDescription="Ẩn bàn phím"
+                android:padding="6dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/vec_ic_chevron_down" />
+        </LinearLayout>
+
+        <!-- Quick Function & Symbol Row -->
         <HorizontalScrollView
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
+            android:id="@+id/quick_action_scroll"
+            android:layout_width="match_parent"
+            android:layout_height="32dp"
+            android:layout_marginTop="4dp"
             android:scrollbars="none">
 
             <LinearLayout
+                android:id="@+id/quick_action_strip"
                 android:layout_width="wrap_content"
                 android:layout_height="match_parent"
                 android:gravity="center_vertical"
-                android:orientation="horizontal">
-
-                <TextView
-                    android:id="@+id/tv_lang_toggle"
-                    android:layout_width="wrap_content"
-                    android:layout_height="30dp"
-                    android:background="@drawable/toolbar_pill_light"
-                    android:gravity="center"
-                    android:paddingStart="10dp"
-                    android:paddingEnd="10dp"
-                    android:text="VI · Telex"
-                    android:textSize="11.5sp"
-                    android:textStyle="bold" />
-
-                <ImageButton
-                    android:id="@+id/btn_emoji_bar"
-                    android:layout_width="32dp"
-                    android:layout_height="30dp"
-                    android:layout_marginStart="4dp"
-                    android:background="@drawable/toolbar_pill_light"
-                    android:contentDescription="Emoji"
-                    android:padding="6dp"
-                    android:scaleType="fitCenter"
-                    android:src="@drawable/vec_ic_emoji" />
-
-                <LinearLayout
-                    android:id="@+id/btn_clipboard_bar"
-                    android:layout_width="wrap_content"
-                    android:layout_height="30dp"
-                    android:layout_marginStart="4dp"
-                    android:background="@drawable/toolbar_pill_light"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal"
-                    android:paddingStart="7dp"
-                    android:paddingEnd="8dp">
-
-                    <ImageView
-                        android:id="@+id/img_clipboard_icon"
-                        android:layout_width="14dp"
-                        android:layout_height="14dp"
-                        android:contentDescription="Dán"
-                        android:src="@drawable/vec_ic_clipboard" />
-
-                    <TextView
-                        android:id="@+id/tv_clipboard_label"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="4dp"
-                        android:text="Dán"
-                        android:textSize="11.5sp"
-                        android:textStyle="bold" />
-                </LinearLayout>
-
-                <ImageButton
-                    android:id="@+id/btn_text_edit"
-                    android:layout_width="32dp"
-                    android:layout_height="30dp"
-                    android:layout_marginStart="4dp"
-                    android:background="@drawable/toolbar_pill_light"
-                    android:contentDescription="Chỉnh sửa văn bản"
-                    android:padding="6dp"
-                    android:scaleType="fitCenter"
-                    android:src="@drawable/vec_ic_text_edit" />
-
-                <ImageButton
-                    android:id="@+id/btn_translate_bar"
-                    android:layout_width="32dp"
-                    android:layout_height="30dp"
-                    android:layout_marginStart="4dp"
-                    android:background="@drawable/toolbar_pill_light"
-                    android:contentDescription="Dịch nhanh"
-                    android:padding="6dp"
-                    android:scaleType="fitCenter"
-                    android:src="@drawable/vec_ic_translate" />
-
-                <ImageButton
-                    android:id="@+id/btn_ai_rewrite"
-                    android:layout_width="32dp"
-                    android:layout_height="30dp"
-                    android:layout_marginStart="4dp"
-                    android:background="@drawable/toolbar_pill_light"
-                    android:contentDescription="AI Chỉnh văn phong"
-                    android:padding="6dp"
-                    android:scaleType="fitCenter"
-                    android:src="@drawable/vec_ic_ai_sparkle" />
-
-                <LinearLayout
-                    android:id="@+id/btn_one_hand"
-                    android:layout_width="wrap_content"
-                    android:layout_height="30dp"
-                    android:layout_marginStart="4dp"
-                    android:background="@drawable/toolbar_pill_light"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal"
-                    android:paddingStart="7dp"
-                    android:paddingEnd="8dp">
-
-                    <ImageView
-                        android:id="@+id/img_one_hand_icon"
-                        android:layout_width="14dp"
-                        android:layout_height="14dp"
-                        android:contentDescription="Bố cục"
-                        android:src="@drawable/vec_ic_one_hand" />
-
-                    <TextView
-                        android:id="@+id/tv_one_hand_label"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="4dp"
-                        android:text="1 tay"
-                        android:textSize="11sp"
-                        android:textStyle="bold" />
-                </LinearLayout>
-
-                <ImageButton
-                    android:id="@+id/btn_incognito"
-                    android:layout_width="32dp"
-                    android:layout_height="30dp"
-                    android:layout_marginStart="4dp"
-                    android:background="@drawable/toolbar_pill_light"
-                    android:contentDescription="Ẩn danh"
-                    android:padding="6dp"
-                    android:scaleType="fitCenter"
-                    android:src="@drawable/vec_ic_incognito" />
-
-                <ImageButton
-                    android:id="@+id/btn_voice_input"
-                    android:layout_width="32dp"
-                    android:layout_height="30dp"
-                    android:layout_marginStart="4dp"
-                    android:background="@drawable/toolbar_pill_light"
-                    android:contentDescription="Giọng nói"
-                    android:padding="6dp"
-                    android:scaleType="fitCenter"
-                    android:src="@drawable/vec_ic_mic" />
-
-                <ImageButton
-                    android:id="@+id/btn_open_settings"
-                    android:layout_width="32dp"
-                    android:layout_height="30dp"
-                    android:layout_marginStart="4dp"
-                    android:background="@drawable/toolbar_pill_light"
-                    android:contentDescription="Cài đặt"
-                    android:padding="6dp"
-                    android:scaleType="fitCenter"
-                    android:src="@drawable/vec_ic_settings" />
-            </LinearLayout>
+                android:orientation="horizontal"
+                android:paddingStart="4dp"
+                android:paddingEnd="4dp" />
         </HorizontalScrollView>
 
-        <ImageButton
-            android:id="@+id/btn_hide_keyboard"
-            android:layout_width="32dp"
-            android:layout_height="30dp"
-            android:layout_marginStart="4dp"
-            android:background="@drawable/toolbar_pill_light"
-            android:contentDescription="Ẩn bàn phím"
-            android:padding="6dp"
-            android:scaleType="fitCenter"
-            android:src="@drawable/vec_ic_chevron_down" />
-    </LinearLayout>
-
-    <!-- Quick Function & Symbol Row -->
-    <HorizontalScrollView
-        android:id="@+id/quick_action_scroll"
-        android:layout_width="match_parent"
-        android:layout_height="34dp"
-        android:layout_marginTop="4dp"
-        android:scrollbars="none">
-
+        <!-- Smart 3-Column Suggestion / OTP / Calc / Undo Strip -->
         <LinearLayout
-            android:id="@+id/quick_action_strip"
-            android:layout_width="wrap_content"
-            android:layout_height="match_parent"
+            android:id="@+id/suggestion_strip"
+            android:layout_width="match_parent"
+            android:layout_height="34dp"
+            android:layout_marginStart="4dp"
+            android:layout_marginTop="4dp"
+            android:layout_marginEnd="4dp"
+            android:background="@drawable/glass_chip_smart"
             android:gravity="center_vertical"
             android:orientation="horizontal"
-            android:paddingStart="4dp"
-            android:paddingEnd="4dp" />
-    </HorizontalScrollView>
+            android:paddingStart="6dp"
+            android:paddingEnd="6dp"
+            android:visibility="gone">
 
-    <!-- Smart 3-Column Suggestion & OTP Strip -->
-    <LinearLayout
-        android:id="@+id/suggestion_strip"
-        android:layout_width="match_parent"
-        android:layout_height="34dp"
-        android:layout_marginStart="4dp"
-        android:layout_marginTop="4dp"
-        android:layout_marginEnd="4dp"
-        android:background="@drawable/glass_chip_smart"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingStart="6dp"
-        android:paddingEnd="6dp"
-        android:visibility="gone">
-
-        <TextView
-            android:id="@+id/sug_left"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:gravity="center"
-            android:singleLine="true"
-            android:textSize="13.5sp" />
-
-        <View
-            android:layout_width="1dp"
-            android:layout_height="16dp"
-            android:background="#40888888" />
-
-        <TextView
-            android:id="@+id/sug_center"
-            android:layout_width="0dp"
-            android:layout_height="28dp"
-            android:layout_marginStart="4dp"
-            android:layout_marginEnd="4dp"
-            android:layout_weight="1.35"
-            android:gravity="center"
-            android:singleLine="true"
-            android:textSize="14.5sp"
-            android:textStyle="bold" />
-
-        <View
-            android:layout_width="1dp"
-            android:layout_height="16dp"
-            android:background="#40888888" />
-
-        <TextView
-            android:id="@+id/sug_right"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:gravity="center"
-            android:singleLine="true"
-            android:textSize="13.5sp" />
-    </LinearLayout>
-
-    <!-- Main Keyboard & In-Place Overlay Container (Zero Height Jump) -->
-    <LinearLayout
-        android:id="@+id/keys_wrapper"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical">
-
-        <FrameLayout
-            android:id="@+id/keyboard_stage"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content">
-
-            <com.example.coloros17ime.ui.keyboard.LiquidGlassKeyboardView
-                android:id="@+id/liquid_glass_keyboard_view"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content" />
-
-            <!-- In-place Emoji Grid / Clipboard Manager / Text Edit Nav Panel -->
-            <LinearLayout
-                android:id="@+id/overlay_panel_container"
-                android:layout_width="match_parent"
+            <TextView
+                android:id="@+id/sug_left"
+                android:layout_width="0dp"
                 android:layout_height="match_parent"
-                android:orientation="vertical"
-                android:visibility="gone" />
-        </FrameLayout>
+                android:layout_weight="1"
+                android:gravity="center"
+                android:singleLine="true"
+                android:textSize="13.5sp" />
+
+            <View
+                android:layout_width="1dp"
+                android:layout_height="16dp"
+                android:background="#40888888" />
+
+            <TextView
+                android:id="@+id/sug_center"
+                android:layout_width="0dp"
+                android:layout_height="28dp"
+                android:layout_marginStart="4dp"
+                android:layout_marginEnd="4dp"
+                android:layout_weight="1.35"
+                android:gravity="center"
+                android:singleLine="true"
+                android:textSize="14.5sp"
+                android:textStyle="bold" />
+
+            <View
+                android:layout_width="1dp"
+                android:layout_height="16dp"
+                android:background="#40888888" />
+
+            <TextView
+                android:id="@+id/sug_right"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:singleLine="true"
+                android:textSize="13.5sp" />
+        </LinearLayout>
+
+        <!-- Main Keyboard & Zero-Jump Overlay Stage -->
+        <LinearLayout
+            android:id="@+id/keys_wrapper"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <FrameLayout
+                android:id="@+id/keyboard_stage"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <com.example.coloros17ime.ui.keyboard.LiquidGlassKeyboardView
+                    android:id="@+id/liquid_glass_keyboard_view"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content" />
+
+                <LinearLayout
+                    android:id="@+id/overlay_panel_container"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:orientation="vertical"
+                    android:visibility="gone" />
+            </FrameLayout>
+        </LinearLayout>
+
+        <!-- Bottom Safe-Area Spacer -->
+        <View
+            android:id="@+id/bottom_nav_spacer"
+            android:layout_width="match_parent"
+            android:layout_height="42dp" />
+
     </LinearLayout>
-
-    <!-- Dedicated bottom safe-area spacer so keys NEVER overlap system IME nav bar (chevron / switcher) -->
-    <View
-        android:id="@+id/bottom_nav_spacer"
-        android:layout_width="match_parent"
-        android:layout_height="44dp" />
-
-</LinearLayout>
+</FrameLayout>

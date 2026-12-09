@@ -14,8 +14,8 @@ android {
         minSdk = 26
         targetSdk = 37
         // Monotonic versionCode: strictly increases on every CI build for seamless in-place updates
-        versionCode = 14500 + ciBuildNumber
-        versionName = if (ciBuildNumber > 0) "14.5.$ciBuildNumber" else "14.5.0"
+        versionCode = 15200 + ciBuildNumber
+        versionName = if (ciBuildNumber > 0) "15.2.$ciBuildNumber" else "15.2.0"
         vectorDrawables.useSupportLibrary = true
     }
 

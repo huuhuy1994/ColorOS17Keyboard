@@ -14,7 +14,9 @@ import android.view.KeyEvent
 import android.view.View
 import android.view.WindowManager
 import android.view.inputmethod.EditorInfo
+import android.view.inputmethod.InputConnection
 import android.view.inputmethod.InputMethodManager
+import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.Toast
 import androidx.core.view.ViewCompat
@@ -37,6 +39,7 @@ import com.example.coloros17ime.ui.keyboard.SuggestionStripController
 import com.example.coloros17ime.ui.keyboard.ToolbarController
 import com.example.coloros17ime.ui.settings.SettingsActivity
 import com.example.coloros17ime.ui.theme.FrostedGlassDrawable
+import com.example.coloros17ime.ui.theme.LiquidGlassBackdropDrawable
 import com.example.coloros17ime.ui.theme.GlassThemeEngine
 import com.example.coloros17ime.ui.theme.WallpaperFrostManager
 
@@ -55,7 +58,9 @@ class ColorOS17IME : InputMethodService(),
     private lateinit var soundEngine: GlassSoundEngine
     private lateinit var voiceController: VoiceInputController
 
-    private lateinit var rootView: LinearLayout
+    private lateinit var rootView: FrameLayout
+    private lateinit var glassBackdropView: View
+    private lateinit var keyboardContent: LinearLayout
     private lateinit var keysWrapper: LinearLayout
     private lateinit var bottomNavSpacer: View
     private lateinit var keyboardView: LiquidGlassKeyboardView
@@ -76,6 +81,8 @@ class ColorOS17IME : InputMethodService(),
     private var pendingUndo: UndoState? = null
     private var lastGlideCommittedWord: String? = null
     private var lastGlideTotalLen: Int = 0
+    private var currentSelStart: Int = -1
+    private var currentSelEnd: Int = -1
 
     private val composingWord = StringBuilder()
     private val rawComposingWord = StringBuilder()
@@ -120,8 +127,10 @@ class ColorOS17IME : InputMethodService(),
     }
 
     override fun onCreateInputView(): View {
-        val root = layoutInflater.inflate(R.layout.keyboard_view, null) as LinearLayout
+        val root = layoutInflater.inflate(R.layout.keyboard_view, null) as FrameLayout
         rootView = root
+        glassBackdropView = root.findViewById(R.id.glass_backdrop_view)
+        keyboardContent = root.findViewById(R.id.keyboard_content)
         keysWrapper = root.findViewById(R.id.keys_wrapper)
         bottomNavSpacer = root.findViewById(R.id.bottom_nav_spacer)
         keyboardView = root.findViewById(R.id.liquid_glass_keyboard_view)
@@ -291,8 +300,35 @@ class ColorOS17IME : InputMethodService(),
         }
     }
 
+    override fun onUpdateSelection(
+        oldSelStart: Int,
+        oldSelEnd: Int,
+        newSelStart: Int,
+        newSelEnd: Int,
+        candidatesStart: Int,
+        candidatesEnd: Int
+    ) {
+        super.onUpdateSelection(oldSelStart, oldSelEnd, newSelStart, newSelEnd, candidatesStart, candidatesEnd)
+        currentSelStart = newSelStart
+        currentSelEnd = newSelEnd
+
+        // When user selects a range (e.g., Select All) or moves cursor outside composing span,
+        // clear stale composing/undo buffers so Backspace immediately deletes the selection.
+        if (newSelStart != newSelEnd) {
+            clearComposingState()
+            clearUndoAndGlide()
+        } else if (composingWord.isNotEmpty() &&
+            candidatesStart >= 0 &&
+            (newSelStart < candidatesStart || newSelEnd > candidatesEnd)
+        ) {
+            clearComposingState()
+        }
+    }
+
     override fun onStartInputView(info: EditorInfo?, restarting: Boolean) {
         super.onStartInputView(info, restarting)
+        currentSelStart = info?.initialSelStart ?: -1
+        currentSelEnd = info?.initialSelEnd ?: -1
         clearComposingState()
         clearUndoAndGlide()
         voiceController.stopListening()
@@ -352,16 +388,25 @@ class ColorOS17IME : InputMethodService(),
             incognitoActive = isIncognitoEffective,
             hasWallpaper = wallpaper != null
         )
-        GlassThemeEngine.configureFrostedImeWindow(window?.window, rootView, palette.isDark)
+        GlassThemeEngine.configureFrostedImeWindow(window?.window, palette.isDark)
 
-        val topCorner = dpToPx(24f).toFloat()
-        val botCorner = if (prefs.layoutMode == 4) topCorner else 0f
-        rootView.background = FrostedGlassDrawable(
+        val topCorner = dpToPx(26f).toFloat()
+        val isFloating = prefs.layoutMode == 4
+        val botCorner = if (isFloating) topCorner else 0f
+
+        // Layer 0: GPU-blurred Liquid Glass refraction + optional user wallpaper
+        glassBackdropView.background = LiquidGlassBackdropDrawable(
+            palette = palette,
+            wallpaperBitmap = wallpaper
+        )
+        GlassThemeEngine.applyGpuGlassBlurToBackdrop(glassBackdropView, topCorner, roundAllCorners = isFloating, blurRadiusPx = prefs.glassBlurRadius)
+
+        // Layer 1: Crisp unblurred frost micro-grain + luminous top specular bevel rim
+        keyboardContent.background = FrostedGlassDrawable(
             palette = palette,
             topCornerRadiusPx = topCorner,
             bottomCornerRadiusPx = botCorner,
-            density = resources.displayMetrics.density,
-            wallpaperBitmap = wallpaper
+            density = resources.displayMetrics.density
         )
 
         toolbar.updateLabels()
@@ -838,10 +883,10 @@ class ColorOS17IME : InputMethodService(),
             "HOME" -> sendKeyWithMeta(KeyEvent.KEYCODE_MOVE_HOME, meta)
             "END" -> sendKeyWithMeta(KeyEvent.KEYCODE_MOVE_END, meta)
             "DEL_WORD" -> deleteWholeWord()
-            "SELECT_ALL" -> ic.performContextMenuAction(android.R.id.selectAll)
-            "COPY" -> ic.performContextMenuAction(android.R.id.copy)
-            "CUT" -> ic.performContextMenuAction(android.R.id.cut)
-            "PASTE" -> ic.performContextMenuAction(android.R.id.paste)
+            "SELECT_ALL" -> { commitComposing(); ic.performContextMenuAction(android.R.id.selectAll) }
+            "COPY" -> { commitComposing(); ic.performContextMenuAction(android.R.id.copy) }
+            "CUT" -> { commitComposing(); ic.performContextMenuAction(android.R.id.cut) }
+            "PASTE" -> { commitComposing(); ic.performContextMenuAction(android.R.id.paste) }
         }
     }
 
@@ -861,8 +906,47 @@ class ColorOS17IME : InputMethodService(),
         return true
     }
 
+    /**
+     * Deletes any active text selection (including Select All) cleanly across EditText,
+     * Compose, WebView/Chrome, and chat apps, with 1-tap Undo recovery.
+     */
+    private fun deleteSelectedTextIfAny(ic: InputConnection): Boolean {
+        val selected = ic.getSelectedText(0)?.toString()
+        val hasTrackedSelection =
+            currentSelStart >= 0 && currentSelEnd >= 0 && currentSelStart != currentSelEnd
+
+        if (selected.isNullOrEmpty() && !hasTrackedSelection) return false
+
+        clearComposingState()
+        clearUndoAndGlide()
+
+        if (!selected.isNullOrEmpty()) {
+            ic.commitText("", 1)
+            // Fallback for custom editors/WebViews that ignore empty commitText on selection
+            if (!ic.getSelectedText(0).isNullOrEmpty()) {
+                sendDownUpKeyEvents(KeyEvent.KEYCODE_DEL)
+            }
+            if (!isPasswordField && selected.length <= 1000) {
+                pendingUndo = UndoState.DeletedText(selected)
+                val preview = selected.trim().replace("\n", " ").ifEmpty { "đoạn đã chọn" }
+                suggestions.showUndoBanner(preview)
+            }
+        } else {
+            sendDownUpKeyEvents(KeyEvent.KEYCODE_DEL)
+        }
+
+        currentSelStart = -1
+        currentSelEnd = -1
+        updateAutoCapitalization()
+        return true
+    }
+
     private fun deleteOneUnit() {
         val ic = currentInputConnection ?: return
+
+        // Always delete highlighted text / Select All first!
+        if (deleteSelectedTextIfAny(ic)) return
+
         // 1-Tap Undo on immediate Backspace after Auto-Restore or Glide Commit!
         when (val undo = pendingUndo) {
             is UndoState.AutoRestored -> {
@@ -903,13 +987,18 @@ class ColorOS17IME : InputMethodService(),
             }
         } else {
             clearUndoAndGlide()
-            ic.deleteSurroundingText(1, 0)
+            // Native KEYCODE_DEL cleanly handles emojis (surrogate pairs) & any unexposed selection
+            sendDownUpKeyEvents(KeyEvent.KEYCODE_DEL)
             updateAutoCapitalization()
         }
     }
 
     private fun deleteWholeWord() {
         val ic = currentInputConnection ?: return
+
+        // If user selected text (e.g. Select All) and swiped Backspace, delete the entire selection!
+        if (deleteSelectedTextIfAny(ic)) return
+
         if (composingWord.isNotEmpty()) {
             val erased = composingWord.toString()
             ic.setComposingText("", 1)
