@@ -2,23 +2,15 @@
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:state_pressed="true">
         <shape android:shape="rectangle">
-            <gradient
-                android:angle="135"
-                android:startColor="#0754C9"
-                android:endColor="#0088CC"
-                android:type="linear" />
-            <corners android:radius="12dp" />
+            <gradient android:angle="135" android:startColor="#0E5BD4" android:endColor="#0284C7" android:type="linear" />
+            <corners android:radius="14dp" />
         </shape>
     </item>
     <item>
         <shape android:shape="rectangle">
-            <gradient
-                android:angle="135"
-                android:startColor="#0A6CFF"
-                android:endColor="#00A8E8"
-                android:type="linear" />
-            <stroke android:width="0.8dp" android:color="#70FFFFFF" />
-            <corners android:radius="12dp" />
+            <gradient android:angle="135" android:startColor="#1874F8" android:endColor="#0EA5E9" android:type="linear" />
+            <stroke android:width="0.8dp" android:color="#80FFFFFF" />
+            <corners android:radius="14dp" />
         </shape>
     </item>
 </selector>

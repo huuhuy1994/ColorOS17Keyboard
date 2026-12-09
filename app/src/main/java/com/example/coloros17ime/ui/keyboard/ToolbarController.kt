@@ -1,0 +1,172 @@
+package com.example.coloros17ime.ui.keyboard
+
+import android.annotation.SuppressLint
+import android.content.Context
+import android.graphics.PorterDuff
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
+import android.util.TypedValue
+import android.view.Gravity
+import android.view.MotionEvent
+import android.view.View
+import android.widget.HorizontalScrollView
+import android.widget.ImageButton
+import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.TextView
+import com.example.coloros17ime.KeyboardPrefs
+import com.example.coloros17ime.R
+import com.example.coloros17ime.ui.theme.GlassPalette
+
+class ToolbarController(
+    private val context: Context,
+    rootView: View,
+    private val prefs: KeyboardPrefs,
+    private val onCycleInputMode: () -> Unit,
+    private val onToggleEmoji: () -> Unit,
+    private val onToggleClipboard: () -> Unit,
+    private val onToggleTextEdit: () -> Unit,
+    private val onCycleLayoutMode: () -> Unit,
+    private val onToggleIncognito: () -> Unit,
+    private val onVoiceInput: () -> Unit,
+    private val onOpenSettings: () -> Unit,
+    private val onHideKeyboard: () -> Unit,
+    private val onQuickCommand: (String) -> Unit,
+    private val onFloatingDragDelta: (Int) -> Unit
+) {
+    private val floatingDragBar: View = rootView.findViewById(R.id.floating_drag_bar)
+    private val langToggle: TextView = rootView.findViewById(R.id.tv_lang_toggle)
+    private val emojiBtn: ImageButton = rootView.findViewById(R.id.btn_emoji_bar)
+    private val clipBtn: View = rootView.findViewById(R.id.btn_clipboard_bar)
+    private val clipIcon: ImageView = rootView.findViewById(R.id.img_clipboard_icon)
+    private val clipLabel: TextView = rootView.findViewById(R.id.tv_clipboard_label)
+    private val textEditBtn: ImageButton = rootView.findViewById(R.id.btn_text_edit)
+    private val oneHandBtn: View = rootView.findViewById(R.id.btn_one_hand)
+    private val oneHandIcon: ImageView = rootView.findViewById(R.id.img_one_hand_icon)
+    private val oneHandLabel: TextView = rootView.findViewById(R.id.tv_one_hand_label)
+    private val incognitoBtn: ImageButton = rootView.findViewById(R.id.btn_incognito)
+    private val voiceBtn: ImageButton = rootView.findViewById(R.id.btn_voice_input)
+    private val settingsBtn: ImageButton = rootView.findViewById(R.id.btn_open_settings)
+    private val hideBtn: ImageButton = rootView.findViewById(R.id.btn_hide_keyboard)
+
+    private val quickActionScroll: HorizontalScrollView = rootView.findViewById(R.id.quick_action_scroll)
+    private val quickActionStrip: LinearLayout = rootView.findViewById(R.id.quick_action_strip)
+
+    private val quickItems = listOf(
+        "◀" to "CURSOR_LEFT",
+        "▶" to "CURSOR_RIGHT",
+        "@" to "SYM:@",
+        "#" to "SYM:#",
+        "/" to "SYM:/",
+        "-" to "SYM:-",
+        "_" to "SYM:_",
+        ":" to "SYM::",
+        "?" to "SYM:?",
+        "!" to "SYM:!",
+        "%" to "SYM:%",
+        "&" to "SYM:&",
+        "All" to "CMD_SELECT_ALL",
+        "Copy" to "CMD_COPY"
+    )
+
+    init {
+        langToggle.setOnClickListener { onCycleInputMode() }
+        emojiBtn.setOnClickListener { onToggleEmoji() }
+        clipBtn.setOnClickListener { onToggleClipboard() }
+        textEditBtn.setOnClickListener { onToggleTextEdit() }
+        oneHandBtn.setOnClickListener { onCycleLayoutMode() }
+        incognitoBtn.setOnClickListener { onToggleIncognito() }
+        voiceBtn.setOnClickListener { onVoiceInput() }
+        settingsBtn.setOnClickListener { onOpenSettings() }
+        hideBtn.setOnClickListener { onHideKeyboard() }
+        setupFloatingDrag()
+    }
+
+    @SuppressLint("ClickableViewAccessibility")
+    private fun setupFloatingDrag() {
+        var lastRawX = 0f
+        floatingDragBar.setOnTouchListener { _, ev ->
+            when (ev.action) {
+                MotionEvent.ACTION_DOWN -> { lastRawX = ev.rawX; true }
+                MotionEvent.ACTION_MOVE -> {
+                    val dx = (ev.rawX - lastRawX).toInt()
+                    if (dx != 0) {
+                        onFloatingDragDelta(dx)
+                        lastRawX = ev.rawX
+                    }
+                    true
+                }
+                else -> false
+            }
+        }
+    }
+
+    fun updateLabels() {
+        langToggle.text = when (prefs.inputMode) {
+            0 -> "VI · Telex"
+            1 -> "VI · VNI"
+            else -> "EN · QWERTY"
+        }
+        oneHandLabel.text = when (prefs.layoutMode) {
+            1 -> "◀ 1 tay"
+            2 -> "1 tay ▶"
+            3 -> "Tách đôi"
+            4 -> "Nổi"
+            else -> "1 tay"
+        }
+        floatingDragBar.visibility = if (prefs.layoutMode == 4) View.VISIBLE else View.GONE
+    }
+
+    fun applyTheme(palette: GlassPalette, isPasswordField: Boolean, incognitoActive: Boolean) {
+        val pillBg = if (palette.isDark) R.drawable.toolbar_pill_dark else R.drawable.toolbar_pill_light
+        listOf(langToggle, emojiBtn, clipBtn, textEditBtn, oneHandBtn, incognitoBtn, voiceBtn, settingsBtn, hideBtn)
+            .forEach { it.setBackgroundResource(pillBg) }
+        listOf(langToggle, clipLabel, oneHandLabel).forEach { it.setTextColor(palette.textPrimary) }
+        listOf(emojiBtn, clipIcon, textEditBtn, oneHandIcon, voiceBtn, settingsBtn, hideBtn)
+            .forEach { it.setColorFilter(palette.textPrimary, PorterDuff.Mode.SRC_IN) }
+
+        incognitoBtn.setColorFilter(
+            if (incognitoActive) palette.keyAccentStart else palette.textPrimary,
+            PorterDuff.Mode.SRC_IN
+        )
+
+        rebuildQuickActionRow(palette, isPasswordField)
+    }
+
+    private fun rebuildQuickActionRow(palette: GlassPalette, isPasswordField: Boolean) {
+        quickActionStrip.removeAllViews()
+        if (!prefs.showQuickActionRow || isPasswordField) {
+            quickActionScroll.visibility = View.GONE
+            return
+        }
+        quickActionScroll.visibility = View.VISIBLE
+        val radiusPx = dp((prefs.keyCornerDp - 3).coerceAtLeast(8).toFloat())
+
+        quickItems.forEach { (label, action) ->
+            val chip = TextView(context).apply {
+                text = label
+                gravity = Gravity.CENTER
+                setTextColor(palette.textPrimary)
+                textSize = if (label.length <= 2) 13.5f else 11.5f
+                setTypeface(typeface, Typeface.BOLD)
+                val padH = dp(if (label.length <= 2) 11f else 9f).toInt()
+                setPadding(padH, 0, padH, 0)
+                background = GradientDrawable().apply {
+                    shape = GradientDrawable.RECTANGLE
+                    cornerRadius = radiusPx
+                    setColor(palette.keySpecialTop)
+                    setStroke(dp(0.8f).toInt().coerceAtLeast(1), palette.keyBorderTop)
+                }
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                    dp(28f).toInt()
+                ).apply { marginEnd = dp(5f).toInt() }
+                setOnClickListener { onQuickCommand(action) }
+            }
+            quickActionStrip.addView(chip)
+        }
+    }
+
+    private fun dp(value: Float): Float =
+        TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, value, context.resources.displayMetrics)
+}

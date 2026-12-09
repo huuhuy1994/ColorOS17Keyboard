@@ -1,0 +1,469 @@
+package com.example.coloros17ime.core.engine
+
+/**
+ * Pure-Kotlin Vietnamese typing engine supporting:
+ * - Telex, Telex Extended (w -> ư, [ -> ơ, ] -> ư), and VNI
+ * - Free tone & modifier placement anywhere in a syllable (cungf, tuyetes, nguoifw, duongdw)
+ * - Accurate gi- and qu- initial consonant rules (quas -> quá, gias -> giá, gis -> gí, giuongwf -> giường)
+ * - Smart uơ -> ươ auto-upgrade when coda is added (thuở vs thước, hươu)
+ * - New-style (hòa/khỏe/thúy) & Old-style (hoà/khoẻ/thuý) tone rules
+ * - Double-tap undo (cungff -> cungf, ddd -> dd, aaa -> aa)
+ * - Auto-Restore English: detects invalid Vietnamese phonotactics / English words and restores clean ASCII
+ */
+object VietnameseInputEngine {
+    enum class Mode { TELEX, VNI }
+
+    data class Config(
+        val mode: Mode = Mode.TELEX,
+        val newStyleTone: Boolean = true,
+        val telexExtended: Boolean = false,
+        val autoRestoreEnglish: Boolean = true
+    )
+
+    private val vowelTable = mapOf(
+        'a' to charArrayOf('a', 'á', 'à', 'ả', 'ã', 'ạ'),
+        'ă' to charArrayOf('ă', 'ắ', 'ằ', 'ẳ', 'ẵ', 'ặ'),
+        'â' to charArrayOf('â', 'ấ', 'ầ', 'ẩ', 'ẫ', 'ậ'),
+        'e' to charArrayOf('e', 'é', 'è', 'ẻ', 'ẽ', 'ẹ'),
+        'ê' to charArrayOf('ê', 'ế', 'ề', 'ể', 'ễ', 'ệ'),
+        'i' to charArrayOf('i', 'í', 'ì', 'ỉ', 'ĩ', 'ị'),
+        'o' to charArrayOf('o', 'ó', 'ò', 'ỏ', 'õ', 'ọ'),
+        'ô' to charArrayOf('ô', 'ố', 'ồ', 'ổ', 'ỗ', 'ộ'),
+        'ơ' to charArrayOf('ơ', 'ớ', 'ờ', 'ở', 'ỡ', 'ợ'),
+        'u' to charArrayOf('u', 'ú', 'ù', 'ủ', 'ũ', 'ụ'),
+        'ư' to charArrayOf('ư', 'ứ', 'ừ', 'ử', 'ữ', 'ự'),
+        'y' to charArrayOf('y', 'ý', 'ỳ', 'ỷ', 'ỹ', 'ỵ')
+    )
+
+    private val telexTones = mapOf('s' to 1, 'f' to 2, 'r' to 3, 'x' to 4, 'j' to 5)
+    private val vniTones = mapOf('1' to 1, '2' to 2, '3' to 3, '4' to 4, '5' to 5)
+    private val uoUpgradeCodas = setOf('c', 'm', 'n', 'p', 't', 'i', 'u')
+
+    private val validVietnameseOnsets = setOf(
+        "", "b", "c", "ch", "d", "đ", "g", "gh", "gi", "h", "k", "kh",
+        "l", "m", "n", "ng", "ngh", "nh", "p", "ph", "qu", "r", "s",
+        "t", "th", "tr", "v", "x"
+    )
+
+    private val validVietnameseCodas = setOf(
+        "", "c", "ch", "m", "n", "ng", "nh", "p", "t"
+    )
+
+    private val commonEnglishWords = setOf(
+        "screen", "windows", "window", "server", "coffee", "software", "hardware", "password",
+        "update", "upgrade", "android", "kotlin", "google", "github", "coloros", "liquid",
+        "glass", "keyboard", "build", "debug", "release", "email", "gmail", "phone", "office",
+        "browser", "driver", "design", "system", "version", "import", "export", "buffer",
+        "render", "shader", "canvas", "layout", "thread", "stream", "string", "status",
+        "config", "folder", "upload", "download", "network", "youtube", "facebook", "shopee",
+        "tiktok", "chrome", "apple", "iphone", "samsung", "xiaomi", "project", "feature",
+        "search", "setting", "settings", "account", "message", "profile", "service", "support",
+        "review", "scroll", "switch", "script", "source", "target", "cursor", "format",
+        "backup", "restore", "delete", "select", "insert", "return", "public", "private",
+        "object", "number", "letter", "symbol", "button", "dialog", "widget", "border",
+        "shadow", "radius", "corner", "height", "opacity", "haptic", "slider", "toggle",
+        "filter", "picker", "viewer", "editor", "reader", "writer", "worker", "helper",
+        "runner", "tester", "master", "branch", "commit", "merged", "forest", "flower",
+        "friend", "family", "school", "market", "street", "bridge", "doctor", "lawyer",
+        "player", "singer", "winner", "dinner", "summer", "winter", "spring", "autumn",
+        "monday", "friday", "sunday", "august", "please", "thanks", "better", "before",
+        "after", "always", "never", "under", "water", "power", "paper", "music", "movie",
+        "video", "photo", "image", "audio", "voice", "sound", "world", "hello", "sorry",
+        "happy", "great", "super", "smart", "clear", "clean", "fresh", "sweet", "green",
+        "white", "black", "light", "night", "right", "first", "third", "short", "start",
+        "press", "enter", "space", "shift", "paste", "share", "store", "order", "check",
+        "click", "touch", "swipe", "track", "style", "theme", "color", "model", "pixel",
+        "frame", "speed", "error", "issue", "crash", "patch", "draft", "notes", "board",
+        "panel", "strip"
+    )
+
+    fun processWord(currentWord: String, inputChar: Char, config: Config = Config()): String {
+        val lower = inputChar.lowercaseChar()
+
+        if (config.mode == Mode.TELEX && config.telexExtended) {
+            if (inputChar == '[') return currentWord + "ơ"
+            if (inputChar == ']') return currentWord + "ư"
+            if (inputChar == '{') return currentWord + "Ơ"
+            if (inputChar == '}') return currentWord + "Ư"
+        }
+
+        if (currentWord.isEmpty()) {
+            if (config.mode == Mode.TELEX && config.telexExtended && lower == 'w') {
+                return if (inputChar.isUpperCase()) "Ư" else "ư"
+            }
+            return inputChar.toString()
+        }
+
+        if (currentWord.length >= 12 || currentWord.any { !it.isLetter() }) {
+            return currentWord + inputChar
+        }
+
+        val chars = currentWord.toMutableList()
+
+        // 1. Stroke 'đ' (Telex: d -> đ at initial or adjacent d; VNI: 9)
+        val isStrokeKey = (config.mode == Mode.TELEX && lower == 'd') ||
+            (config.mode == Mode.VNI && lower == '9')
+        if (isStrokeKey) {
+            val dIdx = findInitialDIndex(chars)
+            if (dIdx != -1) {
+                val c = chars[dIdx]
+                return if (c.lowercaseChar() == 'd') {
+                    chars[dIdx] = if (c.isUpperCase()) 'Đ' else 'đ'
+                    chars.joinToString("")
+                } else {
+                    chars[dIdx] = if (c.isUpperCase()) 'D' else 'd'
+                    chars.joinToString("") + inputChar
+                }
+            }
+        }
+
+        // 2. Circumflex modifiers anywhere in the syllable (aa->â, ee->ê, oo->ô; VNI 6)
+        val circumflexResult = tryCircumflex(chars, inputChar, lower, config)
+        if (circumflexResult != null) return circumflexResult
+
+        // 3. Horn & Breve modifiers (w in Telex; 7/8 in VNI)
+        val hornBreveResult = tryHornOrBreve(chars, inputChar, lower, config)
+        if (hornBreveResult != null) return hornBreveResult
+
+        // 4. Tone marks (s, f, r, x, j in Telex; 1..5 in VNI)
+        val toneIndex = if (config.mode == Mode.TELEX) telexTones[lower] else vniTones[lower]
+        if (toneIndex != null) {
+            val toneResult = tryApplyTone(chars, inputChar, toneIndex, config.newStyleTone)
+            if (toneResult != null) return toneResult
+        }
+
+        // 5. Clear tone (z in Telex, 0 in VNI)
+        val isClearTone = (config.mode == Mode.TELEX && lower == 'z') ||
+            (config.mode == Mode.VNI && lower == '0')
+        if (isClearTone) {
+            var cleared = false
+            for (i in chars.indices) {
+                val base = getBaseVowel(chars[i].lowercaseChar())
+                if (base != null && getToneIndex(chars[i].lowercaseChar()) != 0) {
+                    chars[i] = applyTone(base, 0, chars[i].isUpperCase())
+                    cleared = true
+                }
+            }
+            if (cleared) return chars.joinToString("")
+        }
+
+        // 6. Normal char append + smart uơ->ươ upgrade & tone rebalance
+        chars.add(inputChar)
+        upgradeUoIfCodaAdded(chars, lower)
+        rebalanceExistingTone(chars, config.newStyleTone)
+        return chars.joinToString("")
+    }
+
+    /**
+     * Evaluates whether a composed word is actually an English / non-Vietnamese token
+     * that got accidentally modified by Telex (e.g., "screen" -> "scrên", "windows" -> "winđớ").
+     */
+    fun autoRestoreIfInvalidVietnamese(
+        composedWord: String,
+        rawSequence: String,
+        config: Config
+    ): String? {
+        if (!config.autoRestoreEnglish || config.mode != Mode.TELEX) return null
+        if (composedWord == rawSequence) return null
+        if (rawSequence.length < 2) return null
+
+        val rawLower = rawSequence.lowercase()
+        if (rawLower in commonEnglishWords) return rawSequence
+
+        if (!isValidVietnameseSyllable(composedWord)) {
+            return rawSequence
+        }
+        return null
+    }
+
+    fun isValidVietnameseSyllable(word: String): Boolean {
+        if (word.isEmpty() || word.length > 8) return false
+        val lower = word.lowercase()
+
+        if (lower.any { it == 'f' || it == 'j' || it == 'w' || it == 'z' }) return false
+
+        val firstVowel = lower.indexOfFirst { getBaseVowel(it) != null }
+        if (firstVowel == -1) return false
+
+        var nucleusStart = firstVowel
+        if (firstVowel == 1) {
+            val c0 = lower[0]
+            val b1 = getBaseVowel(lower[1])
+            val hasNextVowel = lower.length > 2 && getBaseVowel(lower[2]) != null
+            if (((c0 == 'q' && b1 == 'u') || (c0 == 'g' && b1 == 'i')) && hasNextVowel) {
+                nucleusStart = 2
+            }
+        }
+
+        var nucleusEnd = nucleusStart
+        while (nucleusEnd < lower.length && getBaseVowel(lower[nucleusEnd]) != null) {
+            nucleusEnd++
+        }
+
+        for (i in nucleusEnd until lower.length) {
+            if (getBaseVowel(lower[i]) != null) return false
+        }
+
+        val onset = lower.substring(0, nucleusStart)
+        val nucleusLen = nucleusEnd - nucleusStart
+        val coda = lower.substring(nucleusEnd)
+
+        if (onset !in validVietnameseOnsets) return false
+        if (nucleusLen !in 1..3) return false
+        if (coda !in validVietnameseCodas) return false
+
+        val firstNuclBase = getBaseVowel(lower[nucleusStart])
+        if (onset == "c" && firstNuclBase in setOf('e', 'ê', 'i')) return false
+        if ((onset == "gh" || onset == "ngh") && firstNuclBase !in setOf('e', 'ê', 'i')) return false
+
+        return true
+    }
+
+    private fun findInitialDIndex(chars: List<Char>): Int {
+        if (chars.isEmpty()) return -1
+        val first = chars[0].lowercaseChar()
+        if (first == 'd' || first == 'đ') return 0
+        val last = chars.last().lowercaseChar()
+        return if (last == 'd' || last == 'đ') chars.lastIndex else -1
+    }
+
+    private fun tryCircumflex(
+        chars: MutableList<Char>,
+        rawChar: Char,
+        lower: Char,
+        config: Config
+    ): String? {
+        val targetBases: Set<Char> = when {
+            config.mode == Mode.TELEX && lower == 'a' -> setOf('a', 'â')
+            config.mode == Mode.TELEX && lower == 'e' -> setOf('e', 'ê')
+            config.mode == Mode.TELEX && lower == 'o' -> setOf('o', 'ô')
+            config.mode == Mode.VNI && lower == '6' -> setOf('a', 'â', 'e', 'ê', 'o', 'ô')
+            else -> return null
+        }
+
+        val vIndices = findEffectiveVowelIndices(chars)
+        for (idx in vIndices.reversed()) {
+            val base = getBaseVowel(chars[idx].lowercaseChar()) ?: continue
+            if (base in targetBases) {
+                val tone = getToneIndex(chars[idx].lowercaseChar())
+                val upper = chars[idx].isUpperCase()
+                val toggled = when (base) {
+                    'a' -> 'â'
+                    'e' -> 'ê'
+                    'o' -> 'ô'
+                    'â' -> 'a'
+                    'ê' -> 'e'
+                    'ô' -> 'o'
+                    else -> continue
+                }
+                val isRevert = base in setOf('â', 'ê', 'ô')
+                chars[idx] = applyTone(toggled, tone, upper)
+                rebalanceExistingTone(chars, config.newStyleTone)
+                return if (isRevert) chars.joinToString("") + rawChar else chars.joinToString("")
+            }
+        }
+        return null
+    }
+
+    private fun tryHornOrBreve(
+        chars: MutableList<Char>,
+        rawChar: Char,
+        lower: Char,
+        config: Config
+    ): String? {
+        val isTelexW = config.mode == Mode.TELEX && lower == 'w'
+        val isVniHorn = config.mode == Mode.VNI && lower == '7'
+        val isVniBreve = config.mode == Mode.VNI && lower == '8'
+        if (!isTelexW && !isVniHorn && !isVniBreve) return null
+
+        val vIndices = findEffectiveVowelIndices(chars)
+        if (vIndices.isEmpty()) return null
+
+        if (isTelexW || isVniHorn) {
+            for (k in 0 until vIndices.size - 1) {
+                val i1 = vIndices[k]
+                val i2 = vIndices[k + 1]
+                if (i2 != i1 + 1) continue
+                val b1 = getBaseVowel(chars[i1].lowercaseChar())
+                val b2 = getBaseVowel(chars[i2].lowercaseChar())
+                if (b1 in setOf('u', 'ư') && b2 in setOf('o', 'ơ')) {
+                    val existingTone = extractAndClearAllTones(chars)
+                    if (b1 == 'ư' && b2 == 'ơ') {
+                        chars[i1] = applyTone('u', 0, chars[i1].isUpperCase())
+                        chars[i2] = applyTone('o', 0, chars[i2].isUpperCase())
+                        placeTone(chars, existingTone, config.newStyleTone)
+                        return chars.joinToString("") + rawChar
+                    }
+                    val hasTrailingChar = i2 < chars.lastIndex
+                    val keepUPlain = !hasTrailingChar && isPlainUoPrefix(chars, i1)
+                    chars[i1] = applyTone(if (keepUPlain) 'u' else 'ư', 0, chars[i1].isUpperCase())
+                    chars[i2] = applyTone('ơ', 0, chars[i2].isUpperCase())
+                    placeTone(chars, existingTone, config.newStyleTone)
+                    return chars.joinToString("")
+                }
+            }
+        }
+
+        for (idx in vIndices.reversed()) {
+            val base = getBaseVowel(chars[idx].lowercaseChar()) ?: continue
+            val tone = getToneIndex(chars[idx].lowercaseChar())
+            val upper = chars[idx].isUpperCase()
+            val mapped: Pair<Char, Boolean>? = when {
+                (isTelexW || isVniHorn) && base == 'u' -> 'ư' to false
+                (isTelexW || isVniHorn) && base == 'ư' -> 'u' to true
+                (isTelexW || isVniHorn) && base == 'o' -> 'ơ' to false
+                (isTelexW || isVniHorn) && base == 'ơ' -> 'o' to true
+                (isTelexW || isVniBreve) && base == 'a' -> 'ă' to false
+                (isTelexW || isVniBreve) && base == 'ă' -> 'a' to true
+                else -> null
+            }
+            if (mapped != null) {
+                chars[idx] = applyTone(mapped.first, tone, upper)
+                rebalanceExistingTone(chars, config.newStyleTone)
+                return if (mapped.second) chars.joinToString("") + rawChar else chars.joinToString("")
+            }
+        }
+        return null
+    }
+
+    private fun tryApplyTone(
+        chars: MutableList<Char>,
+        rawChar: Char,
+        toneIndex: Int,
+        newStyleTone: Boolean
+    ): String? {
+        val targetIdx = findToneTargetIndex(chars, newStyleTone)
+        if (targetIdx == -1) return null
+
+        val existingTone = findExistingTone(chars)
+        val clearAll = extractAndClearAllTones(chars)
+        if (existingTone == toneIndex && clearAll == toneIndex) {
+            return chars.joinToString("") + rawChar
+        }
+
+        val targetBase = getBaseVowel(chars[targetIdx].lowercaseChar()) ?: return null
+        chars[targetIdx] = applyTone(targetBase, toneIndex, chars[targetIdx].isUpperCase())
+        return chars.joinToString("")
+    }
+
+    private fun isPlainUoPrefix(chars: List<Char>, uIdx: Int): Boolean {
+        val prefix = chars.subList(0, uIdx).joinToString("") { it.lowercaseChar().toString() }
+        return prefix in setOf("h", "q", "th")
+    }
+
+    private fun upgradeUoIfCodaAdded(chars: MutableList<Char>, addedLower: Char) {
+        if (addedLower !in uoUpgradeCodas) return
+        for (i in 0 until chars.size - 2) {
+            val b1 = getBaseVowel(chars[i].lowercaseChar())
+            val b2 = getBaseVowel(chars[i + 1].lowercaseChar())
+            if (b1 == 'u' && b2 == 'ơ') {
+                chars[i] = applyTone('ư', getToneIndex(chars[i].lowercaseChar()), chars[i].isUpperCase())
+            }
+        }
+    }
+
+    private fun rebalanceExistingTone(chars: MutableList<Char>, newStyleTone: Boolean) {
+        val tone = findExistingTone(chars)
+        if (tone == 0) return
+        extractAndClearAllTones(chars)
+        placeTone(chars, tone, newStyleTone)
+    }
+
+    private fun placeTone(chars: MutableList<Char>, tone: Int, newStyleTone: Boolean) {
+        if (tone == 0) return
+        val targetIdx = findToneTargetIndex(chars, newStyleTone)
+        if (targetIdx == -1) return
+        val base = getBaseVowel(chars[targetIdx].lowercaseChar()) ?: return
+        chars[targetIdx] = applyTone(base, tone, chars[targetIdx].isUpperCase())
+    }
+
+    private fun findExistingTone(chars: List<Char>): Int {
+        for (c in chars) {
+            val t = getToneIndex(c.lowercaseChar())
+            if (t != 0) return t
+        }
+        return 0
+    }
+
+    private fun extractAndClearAllTones(chars: MutableList<Char>): Int {
+        var found = 0
+        for (i in chars.indices) {
+            val lower = chars[i].lowercaseChar()
+            val t = getToneIndex(lower)
+            if (t != 0) {
+                found = t
+                val base = getBaseVowel(lower)
+                if (base != null) {
+                    chars[i] = applyTone(base, 0, chars[i].isUpperCase())
+                }
+            }
+        }
+        return found
+    }
+
+    private fun findEffectiveVowelIndices(chars: List<Char>): List<Int> {
+        val all = mutableListOf<Int>()
+        for (i in chars.indices) {
+            if (getBaseVowel(chars[i].lowercaseChar()) != null) all.add(i)
+        }
+        if (all.size <= 1) return all
+
+        val firstIdx = all[0]
+        if (firstIdx == 1) {
+            val prev = chars[0].lowercaseChar()
+            val firstVowel = getBaseVowel(chars[1].lowercaseChar())
+            if ((prev == 'q' && firstVowel == 'u') || (prev == 'g' && firstVowel == 'i')) {
+                all.removeAt(0)
+            }
+        }
+        return all
+    }
+
+    private fun findToneTargetIndex(chars: List<Char>, newStyleTone: Boolean): Int {
+        val vIdx = findEffectiveVowelIndices(chars)
+        if (vIdx.isEmpty()) return -1
+        if (vIdx.size == 1) return vIdx[0]
+
+        for (idx in vIdx.reversed()) {
+            val b = getBaseVowel(chars[idx].lowercaseChar())
+            if (b in setOf('â', 'ă', 'ê', 'ô', 'ơ', 'ư')) return idx
+        }
+
+        if (vIdx.size >= 3) return vIdx[1]
+
+        val i1 = vIdx[0]
+        val i2 = vIdx[1]
+        val b1 = getBaseVowel(chars[i1].lowercaseChar())
+        val b2 = getBaseVowel(chars[i2].lowercaseChar())
+        val hasTrailingConsonant = i2 < chars.lastIndex
+
+        if (hasTrailingConsonant) return i2
+
+        val isOaOeUy = (b1 == 'o' && (b2 == 'a' || b2 == 'e')) || (b1 == 'u' && b2 == 'y')
+        return if (isOaOeUy) {
+            if (newStyleTone) i2 else i1
+        } else {
+            i1
+        }
+    }
+
+    private fun applyTone(base: Char, toneIndex: Int, isUpper: Boolean): Char {
+        val c = vowelTable[base]?.get(toneIndex.coerceIn(0, 5)) ?: base
+        return if (isUpper) c.uppercaseChar() else c
+    }
+
+    fun getBaseVowel(c: Char): Char? {
+        for ((base, variants) in vowelTable) {
+            if (c in variants) return base
+        }
+        return null
+    }
+
+    private fun getToneIndex(c: Char): Int {
+        for ((_, variants) in vowelTable) {
+            val idx = variants.indexOf(c)
+            if (idx != -1) return idx
+        }
+        return 0
+    }
+}

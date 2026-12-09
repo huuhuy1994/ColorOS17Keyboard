@@ -1,19 +1,34 @@
 package com.example.coloros17ime
 
 import android.content.Context
+import android.content.SharedPreferences
 
 class KeyboardPrefs(context: Context) {
-    private val prefs = context.getSharedPreferences("coloros17_ime_prefs", Context.MODE_PRIVATE)
+    private val safeContext: Context = context.createDeviceProtectedStorageContext()
+    private val prefs: SharedPreferences =
+        safeContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+
+    fun registerListener(listener: SharedPreferences.OnSharedPreferenceChangeListener) {
+        prefs.registerOnSharedPreferenceChangeListener(listener)
+    }
+
+    fun unregisterListener(listener: SharedPreferences.OnSharedPreferenceChangeListener) {
+        prefs.unregisterOnSharedPreferenceChangeListener(listener)
+    }
 
     // 0: VI Telex, 1: VI VNI, 2: EN QWERTY
     var inputMode: Int
         get() = prefs.getInt("input_mode", 0)
-        set(value) = prefs.edit().putInt("input_mode", value).apply()
+        set(value) = prefs.edit().putInt("input_mode", value.coerceIn(0, 2)).apply()
 
     // 0: Auto System, 1: Light Glass, 2: Dark Glass
     var themeMode: Int
         get() = prefs.getInt("theme_mode", 0)
-        set(value) = prefs.edit().putInt("theme_mode", value).apply()
+        set(value) = prefs.edit().putInt("theme_mode", value.coerceIn(0, 2)).apply()
+
+    var useDynamicColor: Boolean
+        get() = prefs.getBoolean("use_dynamic_color", false)
+        set(value) = prefs.edit().putBoolean("use_dynamic_color", value).apply()
 
     var showNumberRow: Boolean
         get() = prefs.getBoolean("show_number_row", true)
@@ -35,65 +50,136 @@ class KeyboardPrefs(context: Context) {
         get() = prefs.getBoolean("show_key_preview", true)
         set(value) = prefs.edit().putBoolean("show_key_preview", value).apply()
 
-    // 0: Full, 1: Left-handed, 2: Right-handed
-    var oneHandMode: Int
-        get() = prefs.getInt("one_hand_mode", 0)
-        set(value) = prefs.edit().putInt("one_hand_mode", value).apply()
+    var newStyleTone: Boolean
+        get() = prefs.getBoolean("new_style_tone", true)
+        set(value) = prefs.edit().putBoolean("new_style_tone", value).apply()
+
+    var telexExtended: Boolean
+        get() = prefs.getBoolean("telex_extended", false)
+        set(value) = prefs.edit().putBoolean("telex_extended", value).apply()
+
+    var autoRestoreEnglish: Boolean
+        get() = prefs.getBoolean("auto_restore_english", true)
+        set(value) = prefs.edit().putBoolean("auto_restore_english", value).apply()
+
+    var dynamicHitbox: Boolean
+        get() = prefs.getBoolean("dynamic_hitbox", true)
+        set(value) = prefs.edit().putBoolean("dynamic_hitbox", value).apply()
+
+    var incognitoMode: Boolean
+        get() = prefs.getBoolean("incognito_mode", false)
+        set(value) = prefs.edit().putBoolean("incognito_mode", value).apply()
+
+    // 0: Full, 1: One-Hand Left, 2: One-Hand Right, 3: Split, 4: Floating
+    var layoutMode: Int
+        get() = prefs.getInt("layout_mode", 0)
+        set(value) = prefs.edit().putInt("layout_mode", value.coerceIn(0, 4)).apply()
+
+    var floatingOffsetX: Int
+        get() = prefs.getInt("floating_offset_x", 0)
+        set(value) = prefs.edit().putInt("floating_offset_x", value).apply()
 
     var keyHeightDp: Int
-        get() = prefs.getInt("key_height_dp", 46)
-        set(value) = prefs.edit().putInt("key_height_dp", value).apply()
+        get() = prefs.getInt("key_height_dp", 46).coerceIn(40, 56)
+        set(value) = prefs.edit().putInt("key_height_dp", value.coerceIn(40, 56)).apply()
 
     var keyCornerDp: Int
-        get() = prefs.getInt("key_corner_dp", 13)
-        set(value) = prefs.edit().putInt("key_corner_dp", value).apply()
+        get() = prefs.getInt("key_corner_dp", 13).coerceIn(6, 18)
+        set(value) = prefs.edit().putInt("key_corner_dp", value.coerceIn(6, 18)).apply()
 
     var keyOpacityPct: Int
-        get() = prefs.getInt("key_opacity_pct", 52)
-        set(value) = prefs.edit().putInt("key_opacity_pct", value).apply()
+        get() = prefs.getInt("key_opacity_pct", 52).coerceIn(25, 95)
+        set(value) = prefs.edit().putInt("key_opacity_pct", value.coerceIn(25, 95)).apply()
 
     var vibrateMs: Int
-        get() = prefs.getInt("vibrate_ms", 14)
-        set(value) = prefs.edit().putInt("vibrate_ms", value).apply()
+        get() = prefs.getInt("vibrate_ms", 14).coerceIn(0, 35)
+        set(value) = prefs.edit().putInt("vibrate_ms", value.coerceIn(0, 35)).apply()
+
+    var soundVolumePct: Int
+        get() = prefs.getInt("sound_volume_pct", 35).coerceIn(0, 100)
+        set(value) = prefs.edit().putInt("sound_volume_pct", value.coerceIn(0, 100)).apply()
 
     var shortcutsRaw: String
         get() = prefs.getString("shortcuts_raw", "@@=email@example.com\nsdt=0987654321") ?: ""
         set(value) = prefs.edit().putString("shortcuts_raw", value).apply()
 
     fun getShortcutMap(): Map<String, String> {
-        val map = mutableMapOf<String, String>()
+        val map = LinkedHashMap<String, String>()
         shortcutsRaw.lines().forEach { line ->
             val idx = line.indexOf('=')
             if (idx > 0) {
                 val key = line.substring(0, idx).trim().lowercase()
                 val value = line.substring(idx + 1).trim()
-                if (key.isNotEmpty() && value.isNotEmpty()) {
-                    map[key] = value
-                }
+                if (key.isNotEmpty() && value.isNotEmpty()) map[key] = value
             }
         }
         return map
     }
 
-    fun recordLearnedWord(word: String) {
-        val cleaned = word.trim()
-        if (cleaned.length < 2 || cleaned.length > 24) return
-        if (cleaned.all { it.isDigit() || !it.isLetterOrDigit() }) return
-
-        val current = getLearnedWords().toMutableList()
-        current.remove(cleaned)
-        current.add(0, cleaned)
-        val trimmed = current.take(200)
-        prefs.edit().putString("learned_words", trimmed.joinToString("\n")).apply()
+    fun getLearnedWordWeights(): Map<String, Int> {
+        val raw = prefs.getString("learned_words_v2", "").orEmpty()
+        if (raw.isEmpty()) return emptyMap()
+        val result = LinkedHashMap<String, Int>()
+        raw.lines().forEach { line ->
+            val parts = line.split('\t')
+            val word = parts.getOrNull(0)?.trim().orEmpty()
+            val count = parts.getOrNull(1)?.toIntOrNull() ?: 1
+            if (word.isNotEmpty()) result[word] = count
+        }
+        return result
     }
 
-    fun getLearnedWords(): List<String> {
-        val raw = prefs.getString("learned_words", "").orEmpty()
-        if (raw.isEmpty()) return emptyList()
-        return raw.lines().map { it.trim() }.filter { it.isNotEmpty() }
+    fun saveLearnedWordWeights(weights: Map<String, Int>) {
+        val serialized = weights.entries
+            .sortedByDescending { it.value }
+            .take(400)
+            .joinToString("\n") { "${it.key}\t${it.value}" }
+        prefs.edit().putString("learned_words_v2", serialized).apply()
     }
+
+    fun getLearnedWords(): List<String> = getLearnedWordWeights().keys.toList()
 
     fun clearLearnedWords() {
-        prefs.edit().remove("learned_words").apply()
+        prefs.edit().remove("learned_words_v2").apply()
+    }
+
+    fun getPinnedClips(): List<String> {
+        val raw = prefs.getString("pinned_clips", "").orEmpty()
+        if (raw.isEmpty()) return emptyList()
+        return raw.split("\u001F").filter { it.isNotEmpty() }
+    }
+
+    fun savePinnedClips(clips: List<String>) {
+        prefs.edit().putString("pinned_clips", clips.distinct().take(15).joinToString("\u001F")).apply()
+    }
+
+    fun togglePinClip(clip: String): Boolean {
+        val current = getPinnedClips().toMutableList()
+        val pinned = if (current.contains(clip)) {
+            current.remove(clip)
+            false
+        } else {
+            current.add(0, clip)
+            true
+        }
+        savePinnedClips(current)
+        return pinned
+    }
+
+    fun getRecentEmojis(): List<String> {
+        val raw = prefs.getString("recent_emojis", "").orEmpty()
+        if (raw.isEmpty()) return listOf("😂", "❤️", "👍", "🔥", "🙏", "😍", "😎", "🎉", "🤔", "✅", "😭", "✨")
+        return raw.split("\u001F").filter { it.isNotEmpty() }
+    }
+
+    fun recordRecentEmoji(emoji: String) {
+        val list = getRecentEmojis().toMutableList()
+        list.remove(emoji)
+        list.add(0, emoji)
+        prefs.edit().putString("recent_emojis", list.take(28).joinToString("\u001F")).apply()
+    }
+
+    companion object {
+        const val PREFS_NAME = "coloros17_ime_prefs_v11"
     }
 }
