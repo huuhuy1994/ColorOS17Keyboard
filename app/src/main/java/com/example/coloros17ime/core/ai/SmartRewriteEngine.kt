@@ -54,8 +54,8 @@ object SmartRewriteEngine {
     )
 
     private val fillerPatterns = listOf(
-        Regex("""\b(thực sự là|thật sự là|kiểu như là|nói chung là|cơ bản là|thật ra thì|kiểu là)\b""", RegexOption.IGNORE_CASE),
-        Regex("""\b(ấy mà|nhỉ|nhé ạ)\b""", RegexOption.IGNORE_CASE)
+        Regex("""(?U)\b(thực sự là|thật sự là|kiểu như là|nói chung là|cơ bản là|thật ra thì|kiểu là)\b""", RegexOption.IGNORE_CASE),
+        Regex("""(?U)\b(ấy mà|nhỉ|nhé ạ)\b""", RegexOption.IGNORE_CASE)
     )
 
     fun rewriteOffline(input: String, style: Style): String {
@@ -134,10 +134,10 @@ object SmartRewriteEngine {
 
     private fun makeFormal(cleaned: String): String {
         var s = cleaned
-            .replace(Regex("""\b(alo|ê|này)\b""", RegexOption.IGNORE_CASE), "Xin chào")
-            .replace(Regex("""\b(ok|oke|okie)\b""", RegexOption.IGNORE_CASE), "Vâng, đã rõ")
-            .replace(Regex("""\bnhé\b""", RegexOption.IGNORE_CASE), "ạ")
-            .replace(Regex("""\bnha\b""", RegexOption.IGNORE_CASE), "ạ")
+            .replace(Regex("""(?U)\b(alo|ê|này)\b""", RegexOption.IGNORE_CASE), "Xin chào")
+            .replace(Regex("""(?U)\b(ok|oke|okie)\b""", RegexOption.IGNORE_CASE), "Vâng, đã rõ")
+            .replace(Regex("""(?U)\bnhé\b""", RegexOption.IGNORE_CASE), "ạ")
+            .replace(Regex("""(?U)\bnha\b""", RegexOption.IGNORE_CASE), "ạ")
             .replace(Regex("""\s{2,}"""), " ")
             .trim()
         if (!s.lowercase(viLocale).contains("cảm ơn") && !s.lowercase(viLocale).contains("trân trọng") && s.length < 90) {
