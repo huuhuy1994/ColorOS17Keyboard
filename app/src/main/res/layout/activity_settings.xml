@@ -60,7 +60,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:paddingStart="8dp"
-                android:text="v15.5"
+                android:text="v15.6"
                 android:textSize="12sp"
                 android:textStyle="bold" />
         </LinearLayout>
@@ -608,6 +608,74 @@
                         android:textSize="14.5sp"
                         android:textStyle="bold" />
 
+                    <!-- Live 120Hz Frosted Glass Preview Strip (shows exact blur, opacity, rim & accent live) -->
+                    <FrameLayout
+                        android:id="@+id/glass_live_preview_box"
+                        android:layout_width="match_parent"
+                        android:layout_height="76dp"
+                        android:layout_marginTop="8dp"
+                        android:layout_marginBottom="4dp">
+
+                        <!-- Colorful background sample text behind the glass sheet -->
+                        <LinearLayout
+                            android:id="@+id/glass_preview_bg_content"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:gravity="center"
+                            android:orientation="horizontal"
+                            android:padding="8dp">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Aa 123  ●  ColorOS 17  ●  Kính Mờ"
+                                android:textColor="#FFFFFF"
+                                android:textSize="15sp"
+                                android:textStyle="bold" />
+                        </LinearLayout>
+
+                        <!-- Frosted glass sheet over the sample background -->
+                        <LinearLayout
+                            android:id="@+id/glass_preview_sheet"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:gravity="center"
+                            android:orientation="horizontal"
+                            android:padding="10dp">
+
+                            <TextView
+                                android:id="@+id/glass_preview_key_normal"
+                                android:layout_width="0dp"
+                                android:layout_height="40dp"
+                                android:layout_marginEnd="6dp"
+                                android:layout_weight="1"
+                                android:gravity="center"
+                                android:text="A"
+                                android:textSize="16sp"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:id="@+id/glass_preview_key_space"
+                                android:layout_width="0dp"
+                                android:layout_height="40dp"
+                                android:layout_marginEnd="6dp"
+                                android:layout_weight="2.2"
+                                android:gravity="center"
+                                android:text="Tiếng Việt · Telex"
+                                android:textSize="12sp" />
+
+                            <TextView
+                                android:id="@+id/glass_preview_key_enter"
+                                android:layout_width="0dp"
+                                android:layout_height="40dp"
+                                android:layout_weight="1.15"
+                                android:gravity="center"
+                                android:text="Xong"
+                                android:textSize="13sp"
+                                android:textStyle="bold" />
+                        </LinearLayout>
+                    </FrameLayout>
+
                     <TextView
                         android:id="@+id/tv_panel_opacity_label"
                         android:layout_width="wrap_content"
@@ -995,7 +1063,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
-                        android:text="v15.5.0 · Đã ký cố định — giữ nguyên 100% cài đặt"
+                        android:text="v15.6.0 · Đã ký cố định — giữ nguyên 100% cài đặt"
                         android:textSize="12sp" />
 
                     <EditText

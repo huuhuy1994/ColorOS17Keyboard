@@ -3,6 +3,7 @@ package com.example.coloros17ime.ui.theme
 import android.content.Context
 import android.content.res.Configuration
 import android.graphics.Color
+import android.graphics.PixelFormat
 import android.graphics.Outline
 import android.graphics.RenderEffect
 import android.graphics.Shader
@@ -396,22 +397,13 @@ object GlassThemeEngine {
     }
 
     /**
-     * Enables REAL Android 12-17 Hardware Cross-Window Frosted Glass Blur STRICTLY inside
-     * the bottom-docked keyboard IME window bounds — NEVER sets FLAG_BLUR_BEHIND so the app
-     * above the keyboard remains 100% razor-sharp!
+     * One-time IME Window initialization for hardware-accelerated translucent frosted blur.
      */
-    fun configureFrostedImeWindow(
-        window: Window?,
-        keyboardRoot: View?,
-        palette: GlassPalette,
-        topCornerPx: Float,
-        bottomCornerPx: Float,
-        blurStrength: Int,
-        density: Float
-    ) {
+    fun initImeWindowForBlur(window: Window?) {
         if (window == null) return
         try {
-            // NEVER use FLAG_BLUR_BEHIND (that blurs the entire screen above the keyboard!)
+            window.setFormat(PixelFormat.TRANSLUCENT)
+            window.addFlags(WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED)
             window.clearFlags(
                 WindowManager.LayoutParams.FLAG_BLUR_BEHIND or
                     WindowManager.LayoutParams.FLAG_DIM_BEHIND
@@ -422,41 +414,73 @@ object GlassThemeEngine {
                 WindowManager.LayoutParams.MATCH_PARENT,
                 WindowManager.LayoutParams.WRAP_CONTENT
             )
+        } catch (_: Throwable) {
+        }
+    }
 
-            val wm = window.windowManager
+    /**
+     * Enables REAL Android 12-17 Hardware Cross-Window Frosted Glass Blur (`setBackgroundBlurRadius`)
+     * strictly inside the bottom-docked keyboard IME window bounds — NEVER sets FLAG_BLUR_BEHIND!
+     * Uses UNIFORM cornerRadius on windowBackground so AOSP BackgroundBlurDrawable Outline always succeeds.
+     */
+    fun configureFrostedImeWindow(
+        context: Context,
+        window: Window?,
+        keyboardRoot: View?,
+        palette: GlassPalette,
+        topCornerPx: Float,
+        blurStrength: Int
+    ): Boolean {
+        if (window == null) return false
+        var hwBlurApplied = false
+        try {
+            window.setFormat(PixelFormat.TRANSLUCENT)
+            window.clearFlags(
+                WindowManager.LayoutParams.FLAG_BLUR_BEHIND or
+                    WindowManager.LayoutParams.FLAG_DIM_BEHIND
+            )
+            window.setDimAmount(0f)
+
+            val wm = context.getSystemService(Context.WINDOW_SERVICE) as? WindowManager
             val hardwareBlurSupported = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
                 wm?.isCrossWindowBlurEnabled == true
 
+            val screenH = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && wm != null) {
+                wm.currentWindowMetrics.bounds.height()
+            } else {
+                context.resources.displayMetrics.heightPixels
+            }
             val decorH = window.decorView.height
             val rootH = keyboardRoot?.height ?: 0
-            val tolerancePx = (72f * density).toInt()
-            // Strict safety check: ONLY turn on setBackgroundBlurRadius when the IME Window itself
-            // wraps the keyboard (not full-screen), guaranteeing the app above is NEVER blurred!
-            val isWindowStrictlyBounded = rootH > 0 && decorH > 0 && decorH <= rootH + tolerancePx
 
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && hardwareBlurSupported && isWindowStrictlyBounded && blurStrength > 0) {
-                // Map user slider 1..80 -> 2..120px real SurfaceFlinger Gaussian frosted blur
-                val surfaceBlurPx = (blurStrength.coerceIn(1, 80) * 1.5f).roundToInt().coerceIn(2, 120)
-                // Window background MUST carry rounded corners + slight alpha so SurfaceFlinger clips blur cleanly to 26dp top corners
+            // Safe bounded check: SoftInputWindow is NOT full-screen (occupies < 78% of screen height).
+            // Never enables blur if decorH is full-screen, guaranteeing the app above is NEVER blurred!
+            val isWindowBounded = rootH > 0 && decorH > 0 && decorH < (screenH * 0.78f).toInt()
+
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && hardwareBlurSupported && isWindowBounded && blurStrength > 0) {
+                // Map user slider 1..80 -> 3..150px real SurfaceFlinger Gaussian frosted blur
+                val surfaceBlurPx = (blurStrength.coerceIn(1, 80) * 1.85f).roundToInt().coerceIn(3, 150)
+
+                // CRITICAL: Use UNIFORM cornerRadius (not mixed 8-float array) so GradientDrawable.getOutline()
+                // supplies a valid round-rect Outline to AOSP's BackgroundBlurDrawable!
                 val subtleTint = Color.argb(
-                    if (palette.isDark) 18 else 24,
+                    if (palette.isDark) 24 else 30,
                     Color.red(palette.panelTopColor),
                     Color.green(palette.panelTopColor),
                     Color.blue(palette.panelTopColor)
                 )
-                val roundedBlurBg = GradientDrawable().apply {
+                val uniformRoundedBg = GradientDrawable().apply {
                     shape = GradientDrawable.RECTANGLE
                     setColor(subtleTint)
-                    cornerRadii = floatArrayOf(
-                        topCornerPx, topCornerPx, topCornerPx, topCornerPx,
-                        bottomCornerPx, bottomCornerPx, bottomCornerPx, bottomCornerPx
-                    )
+                    cornerRadius = topCornerPx
                 }
-                window.setBackgroundDrawable(roundedBlurBg)
+                window.setBackgroundDrawable(uniformRoundedBg)
                 window.setBackgroundBlurRadius(surfaceBlurPx)
                 window.attributes = window.attributes.apply {
                     blurBehindRadius = 0
                 }
+                window.decorView.invalidate()
+                hwBlurApplied = true
             } else {
                 window.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
@@ -474,5 +498,6 @@ object GlassThemeEngine {
             }
         } catch (_: Throwable) {
         }
+        return hwBlurApplied
     }
 }

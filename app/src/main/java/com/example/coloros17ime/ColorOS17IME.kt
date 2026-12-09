@@ -152,7 +152,14 @@ class ColorOS17IME : InputMethodService(),
         keyboardView = root.findViewById(R.id.liquid_glass_keyboard_view)
         keyboardView.callback = this
 
+        GlassThemeEngine.initImeWindowForBlur(window?.window)
         installBottomNavInsetGuards(root)
+        root.addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
+            override fun onViewAttachedToWindow(v: View) {
+                v.post { applyWindowFrostedBlurNow() }
+            }
+            override fun onViewDetachedFromWindow(v: View) {}
+        })
         root.addOnLayoutChangeListener { _, _, top, _, bottom, _, oldTop, _, oldBottom ->
             if ((bottom - top) != (oldBottom - oldTop) && (bottom - top) > 0) {
                 applyWindowFrostedBlurNow()
@@ -411,15 +418,13 @@ class ColorOS17IME : InputMethodService(),
             hasWallpaper = wallpaper != null
         )
         val topCorner = dpToPx(26f).toFloat()
-        val botCorner = if (prefs.layoutMode == 4) topCorner else 0f
         GlassThemeEngine.configureFrostedImeWindow(
+            context = this,
             window = window?.window,
             keyboardRoot = rootView,
             palette = palette,
             topCornerPx = topCorner,
-            bottomCornerPx = botCorner,
-            blurStrength = prefs.glassBlurRadius,
-            density = resources.displayMetrics.density
+            blurStrength = prefs.glassBlurRadius
         )
     }
 
@@ -435,38 +440,39 @@ class ColorOS17IME : InputMethodService(),
         val topCorner = dpToPx(26f).toFloat()
         val isFloating = prefs.layoutMode == 4
         val botCorner = if (isFloating) topCorner else 0f
+        val blurStrength = prefs.glassBlurRadius
 
         GlassThemeEngine.configureFrostedImeWindow(
+            context = this,
             window = window?.window,
             keyboardRoot = rootView,
             palette = palette,
             topCornerPx = topCorner,
-            bottomCornerPx = botCorner,
-            blurStrength = prefs.glassBlurRadius,
-            density = resources.displayMetrics.density
+            blurStrength = blurStrength
         )
-        // Re-verify post-layout in case rootView height was 0 on first pass
         rootView.post { applyWindowFrostedBlurNow() }
 
-        // Layer 0: Translucent Liquid Glass refraction + optional user wallpaper
+        // Layer 0: Translucent Liquid Glass refraction + frosted scatter + optional user wallpaper
         glassBackdropView.background = LiquidGlassBackdropDrawable(
             palette = palette,
-            wallpaperBitmap = wallpaper
+            wallpaperBitmap = wallpaper,
+            blurStrength = blurStrength
         )
         GlassThemeEngine.applyGpuGlassBlurToBackdrop(
             backdropView = glassBackdropView,
             cornerRadiusPx = topCorner,
             roundAllCorners = isFloating,
-            blurRadiusPx = prefs.glassBlurRadius
+            blurRadiusPx = blurStrength
         )
         glassBackdropView.invalidate()
 
-        // Layer 1: Crisp unblurred frost micro-grain + luminous top specular bevel rim
+        // Layer 1: Crisp unblurred frost micro-grain + sheen + luminous top specular bevel rim
         keyboardContent.background = FrostedGlassDrawable(
             palette = palette,
             topCornerRadiusPx = topCorner,
             bottomCornerRadiusPx = botCorner,
-            density = resources.displayMetrics.density
+            density = resources.displayMetrics.density,
+            blurStrength = blurStrength
         )
         keyboardContent.invalidate()
 

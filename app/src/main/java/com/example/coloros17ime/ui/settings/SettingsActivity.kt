@@ -5,7 +5,11 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Color
+import android.graphics.RenderEffect
+import android.graphics.Shader
 import android.graphics.drawable.GradientDrawable
+import android.os.Build
+import android.widget.FrameLayout
 import android.os.Bundle
 import android.provider.Settings
 import android.view.View
@@ -398,23 +402,27 @@ class SettingsActivity : AppCompatActivity() {
     }
 
     private fun setupSliders() {
-        bindSeekBar(R.id.sb_panel_opacity, R.id.tv_panel_opacity_label, prefs.panelOpacityPct - 10) { p, _ ->
+        bindSeekBar(R.id.sb_panel_opacity, R.id.tv_panel_opacity_label, prefs.panelOpacityPct - 10) { p, fromUser ->
             val v = 10 + p
             prefs.panelOpacityPct = v
+            if (fromUser) updateGlassLivePreview()
             "Độ mờ nền bàn phím: $v%"
         }
-        bindSeekBar(R.id.sb_key_opacity, R.id.tv_opacity_label, prefs.keyOpacityPct - 15) { p, _ ->
+        bindSeekBar(R.id.sb_key_opacity, R.id.tv_opacity_label, prefs.keyOpacityPct - 15) { p, fromUser ->
             val v = 15 + p
             prefs.keyOpacityPct = v
+            if (fromUser) updateGlassLivePreview()
             "Độ mờ mặt phím: $v%"
         }
-        bindSeekBar(R.id.sb_glass_blur, R.id.tv_blur_label, prefs.glassBlurRadius) { p, _ ->
+        bindSeekBar(R.id.sb_glass_blur, R.id.tv_blur_label, prefs.glassBlurRadius) { p, fromUser ->
             prefs.glassBlurRadius = p
+            if (fromUser) updateGlassLivePreview()
             val blurMode = if (GlassThemeEngine.isHardwareWindowBlurSupported(this)) "GPU Blur" else "Kính mờ"
             "Độ nhòe kính ($blurMode): $p"
         }
-        bindSeekBar(R.id.sb_border_glow, R.id.tv_border_glow_label, prefs.borderGlowPct) { p, _ ->
+        bindSeekBar(R.id.sb_border_glow, R.id.tv_border_glow_label, prefs.borderGlowPct) { p, fromUser ->
             prefs.borderGlowPct = p
+            if (fromUser) updateGlassLivePreview()
             "Độ sáng viền kính: $p%"
         }
         bindSeekBar(R.id.sb_key_height, R.id.tv_height_label, prefs.keyHeightDp - 40) { p, _ ->
@@ -760,6 +768,72 @@ class SettingsActivity : AppCompatActivity() {
 
         refreshAccentSwatchStates(dark)
         updateTabStyles(dark)
+        updateGlassLivePreview()
+    }
+
+    private fun updateGlassLivePreview() {
+        try {
+            val d = resources.displayMetrics.density
+            val palette = GlassThemeEngine.buildPalette(this, prefs, incognitoActive = false, hasWallpaper = false)
+            val previewBox = findViewById<FrameLayout>(R.id.glass_live_preview_box)
+            val bgContent = findViewById<LinearLayout>(R.id.glass_preview_bg_content)
+            val sheet = findViewById<LinearLayout>(R.id.glass_preview_sheet)
+            val keyA = findViewById<TextView>(R.id.glass_preview_key_normal)
+            val keySpace = findViewById<TextView>(R.id.glass_preview_key_space)
+            val keyEnter = findViewById<TextView>(R.id.glass_preview_key_enter)
+
+            previewBox.clipToOutline = true
+            bgContent.background = GradientDrawable(
+                GradientDrawable.Orientation.TL_BR,
+                intArrayOf(
+                    Color.parseColor("#1D4ED8"),
+                    Color.parseColor("#7C3AED"),
+                    Color.parseColor("#0EA5E9")
+                )
+            ).apply { cornerRadius = 16f * d }
+
+            // Real GPU Gaussian blur directly on the sample backdrop behind the preview glass!
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                val blurPx = (prefs.glassBlurRadius.coerceIn(0, 80) * 0.55f)
+                bgContent.setRenderEffect(
+                    if (blurPx >= 1f) RenderEffect.createBlurEffect(blurPx, blurPx, Shader.TileMode.CLAMP)
+                    else null
+                )
+            }
+
+            sheet.background = GradientDrawable(
+                GradientDrawable.Orientation.TOP_BOTTOM,
+                intArrayOf(palette.panelTopColor, palette.panelBottomColor)
+            ).apply {
+                cornerRadius = 16f * d
+                setStroke((1.5f * d).toInt().coerceAtLeast(1), palette.panelBorderColor)
+            }
+
+            val keyR = prefs.keyCornerDp * d * 0.85f
+            val makeNormalKeyBg = {
+                GradientDrawable(
+                    GradientDrawable.Orientation.TOP_BOTTOM,
+                    intArrayOf(palette.keyNormalTop, palette.keyNormalBottom)
+                ).apply {
+                    cornerRadius = keyR
+                    setStroke((1f * d).toInt().coerceAtLeast(1), palette.keyBorderTop)
+                }
+            }
+            keyA.background = makeNormalKeyBg()
+            keyA.setTextColor(palette.textPrimary)
+            keySpace.background = makeNormalKeyBg()
+            keySpace.setTextColor(palette.textSecondary)
+
+            keyEnter.background = GradientDrawable(
+                GradientDrawable.Orientation.TOP_BOTTOM,
+                intArrayOf(palette.keyAccentStart, palette.keyAccentEnd)
+            ).apply {
+                cornerRadius = keyR
+                setStroke((1f * d).toInt().coerceAtLeast(1), palette.keyBorderTop)
+            }
+            keyEnter.setTextColor(palette.textOnAccent)
+        } catch (_: Throwable) {
+        }
     }
 
     companion object {

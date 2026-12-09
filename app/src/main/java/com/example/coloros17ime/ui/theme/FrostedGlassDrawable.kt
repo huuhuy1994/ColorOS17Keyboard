@@ -15,21 +15,24 @@ import android.graphics.RectF
 import android.graphics.Shader
 import android.graphics.drawable.Drawable
 import java.util.Random
+import kotlin.math.roundToInt
 
 /**
- * Layer-0 Liquid Glass Backdrop Drawable (GPU-blurred via RenderEffect on Android 12-17):
+ * Layer-0 Liquid Glass Backdrop Drawable:
  * Draws the translucent base veil, dual ambient liquid light refraction orbs,
- * and optional user frosted photo.
+ * and optional user frosted photo. GPU-blurred via RenderEffect when blurStrength > 0.
  */
 class LiquidGlassBackdropDrawable(
     private val palette: GlassPalette,
-    private val wallpaperBitmap: Bitmap? = null
+    private val wallpaperBitmap: Bitmap? = null,
+    private val blurStrength: Int = 45
 ) : Drawable() {
 
     private val wallpaperPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
     private val basePaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val orbPrimaryPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val orbSecondaryPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val frostScatterPaint = Paint(Paint.ANTI_ALIAS_FLAG)
 
     private val rectF = RectF()
     private val srcRect = Rect()
@@ -42,6 +45,7 @@ class LiquidGlassBackdropDrawable(
 
         val w = bounds.width().toFloat().coerceAtLeast(1f)
         val h = bounds.height().toFloat().coerceAtLeast(1f)
+        val blurNorm = (blurStrength.coerceIn(0, 80) / 80f)
 
         wallpaperBitmap?.let { bmp ->
             val scale = maxOf(w / bmp.width.toFloat(), h / bmp.height.toFloat())
@@ -58,14 +62,38 @@ class LiquidGlassBackdropDrawable(
             palette.panelBottomColor,
             Shader.TileMode.CLAMP
         )
+        // Ambient frosted light refraction orbs expand and soften smoothly as blur increases
+        val orbScale = 0.42f + blurNorm * 0.34f
         orbPrimaryPaint.shader = RadialGradient(
-            w * 0.20f, h * 0.14f, w * 0.58f,
+            w * 0.22f, h * 0.16f, w * orbScale,
             palette.bloomColorPrimary, Color.TRANSPARENT,
             Shader.TileMode.CLAMP
         )
         orbSecondaryPaint.shader = RadialGradient(
-            w * 0.82f, h * 0.65f, w * 0.56f,
+            w * 0.80f, h * 0.68f, w * orbScale,
             palette.bloomColorSecondary, Color.TRANSPARENT,
+            Shader.TileMode.CLAMP
+        )
+
+        // Subtle milky acrylic frost scatter proportional to blurStrength (0 at blur=0, silky frost at blur=80)
+        val scatterAlpha = if (palette.isDark) {
+            (blurNorm * 52f).roundToInt().coerceIn(0, 56)
+        } else {
+            (blurNorm * 78f).roundToInt().coerceIn(0, 84)
+        }
+        val scatterTop = if (palette.isDark) {
+            Color.argb(scatterAlpha, 198, 218, 248)
+        } else {
+            Color.argb(scatterAlpha, 255, 255, 255)
+        }
+        val scatterBot = if (palette.isDark) {
+            Color.argb((scatterAlpha * 0.45f).roundToInt(), 150, 178, 224)
+        } else {
+            Color.argb((scatterAlpha * 0.55f).roundToInt(), 238, 246, 255)
+        }
+        frostScatterPaint.shader = LinearGradient(
+            0f, 0f, 0f, h,
+            scatterTop, scatterBot,
             Shader.TileMode.CLAMP
         )
     }
@@ -78,8 +106,11 @@ class LiquidGlassBackdropDrawable(
             }
         }
         canvas.drawRect(rectF, basePaint)
-        canvas.drawRect(rectF, orbPrimaryPaint)
-        canvas.drawRect(rectF, orbSecondaryPaint)
+        if (blurStrength > 0) {
+            canvas.drawRect(rectF, orbPrimaryPaint)
+            canvas.drawRect(rectF, orbSecondaryPaint)
+            canvas.drawRect(rectF, frostScatterPaint)
+        }
     }
 
     override fun setAlpha(alpha: Int) { basePaint.alpha = alpha }
@@ -89,20 +120,28 @@ class LiquidGlassBackdropDrawable(
 }
 
 /**
- * Layer-1 Crisp Frosted Acrylic Surface Overlay (rendered unblurred on top of GPU-blurred backdrop):
- * Adds fine sandblasted crystal micro-grain, upper crystalline sheen band, and luminous 1.5dp top glass bevel.
+ * Layer-1 Crisp Frosted Acrylic Surface Overlay:
+ * Scales sandblasted crystal micro-grain and upper crystalline sheen directly with blurStrength,
+ * plus renders the luminous top glass bevel rim.
  */
 class FrostedGlassDrawable(
     private val palette: GlassPalette,
     private val topCornerRadiusPx: Float,
     private val bottomCornerRadiusPx: Float,
-    private val density: Float
+    private val density: Float,
+    private val blurStrength: Int = 45
 ) : Drawable() {
 
+    private val blurNorm = (blurStrength.coerceIn(0, 80) / 80f)
     private val shimmerPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val grainPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         shader = sharedNoiseShader
-        alpha = if (palette.isDark) 24 else 18
+        // 0 grain when blur=0 (clear glass) -> rich frosted acrylic grain up to blur=80
+        alpha = if (palette.isDark) {
+            (blurNorm * 38f).roundToInt().coerceIn(0, 40)
+        } else {
+            (blurNorm * 30f).roundToInt().coerceIn(0, 32)
+        }
     }
     private val borderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
@@ -125,14 +164,19 @@ class FrostedGlassDrawable(
         clipPath.addRoundRect(rectF, radii, Path.Direction.CW)
 
         val h = bounds.height().toFloat().coerceAtLeast(1f)
+        val sheenAlpha = if (palette.isDark) {
+            (14 + blurNorm * 54f).roundToInt().coerceIn(10, 72)
+        } else {
+            (40 + blurNorm * 118f).roundToInt().coerceIn(30, 165)
+        }
         shimmerPaint.shader = LinearGradient(
-            0f, 0f, 0f, 38f * density,
-            if (palette.isDark) Color.argb(56, 224, 240, 255) else Color.argb(148, 255, 255, 255),
+            0f, 0f, 0f, (26f + blurNorm * 22f) * density,
+            if (palette.isDark) Color.argb(sheenAlpha, 224, 240, 255) else Color.argb(sheenAlpha, 255, 255, 255),
             Color.TRANSPARENT,
             Shader.TileMode.CLAMP
         )
         borderPaint.shader = LinearGradient(
-            0f, 0f, 0f, h * 0.42f,
+            0f, 0f, 0f, h * 0.44f,
             palette.panelBorderColor,
             Color.TRANSPARENT,
             Shader.TileMode.CLAMP
@@ -143,8 +187,10 @@ class FrostedGlassDrawable(
         if (rectF.isEmpty) return
         val save = canvas.save()
         canvas.clipPath(clipPath)
-        canvas.drawRect(rectF.left, rectF.top, rectF.right, rectF.top + 38f * density, shimmerPaint)
-        canvas.drawRect(rectF, grainPaint)
+        canvas.drawRect(rectF.left, rectF.top, rectF.right, rectF.top + (26f + blurNorm * 22f) * density, shimmerPaint)
+        if (blurStrength > 0) {
+            canvas.drawRect(rectF, grainPaint)
+        }
         canvas.restoreToCount(save)
         canvas.drawPath(clipPath, borderPaint)
     }
