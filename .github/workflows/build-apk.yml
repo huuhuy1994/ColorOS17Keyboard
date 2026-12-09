@@ -1,4 +1,4 @@
-name: Build ColorOS 17 Keyboard v15.5 (In-Place Updatable APK)
+name: Build ColorOS 17 Keyboard v15.6 (In-Place Updatable APK)
 
 on:
   push:
@@ -79,13 +79,13 @@ jobs:
       - name: Upload Debug APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: ColorOS17-Keyboard-v15.5.${{ github.run_number }}-Debug
+          name: ColorOS17-Keyboard-v15.6.${{ github.run_number }}-Debug
           path: app/build/outputs/apk/debug/app-debug.apk
 
       - name: Upload Release APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: ColorOS17-Keyboard-v15.5.${{ github.run_number }}-Release
+          name: ColorOS17-Keyboard-v15.6.${{ github.run_number }}-Release
           path: app/build/outputs/apk/release/app-release.apk
 
       - name: Publish GitHub Release for In-App Auto-Updater (main branch)
@@ -94,9 +94,9 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          TAG="v15.5.${{ github.run_number }}"
+          TAG="v15.6.${{ github.run_number }}"
           cp app/build/outputs/apk/release/app-release.apk "ColorOS17Keyboard-${TAG}.apk"
           gh release create "$TAG" "ColorOS17Keyboard-${TAG}.apk" \
             --title "ColorOS 17 Keyboard ${TAG}" \
-            --notes "Cập nhật tự động trực tiếp trong ứng dụng (không cần gỡ bản cũ). versionCode=$((15500 + ${{ github.run_number }}))" \
+            --notes "Cập nhật tự động trực tiếp trong ứng dụng (không cần gỡ bản cũ). versionCode=$((15600 + ${{ github.run_number }}))" \
             --latest
