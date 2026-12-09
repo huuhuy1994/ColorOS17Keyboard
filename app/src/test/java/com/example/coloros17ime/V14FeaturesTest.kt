@@ -58,6 +58,15 @@ class V14FeaturesTest {
     }
 
     @Test
+    fun fuzzyExtraCharDeletionRecoversTypo() {
+        val fix1 = com.example.coloros17ime.core.engine.DictionaryManager.suggestCandidates("duchc")
+        assertTrue("Expected 'đục' or 'đức' in $fix1", fix1.contains("đục") || fix1.contains("đức"))
+
+        val fix2 = com.example.coloros17ime.core.engine.DictionaryManager.suggestCandidates("khonhg")
+        assertTrue("Expected 'không' in $fix2", fix2.contains("không"))
+    }
+
+    @Test
     fun updaterParsesReleaseTagsCorrectly() {
         assertEquals(14015, InAppUpdateManager.parseVersionCodeFromTag("v14.0.15"))
         assertEquals(15102, InAppUpdateManager.parseVersionCodeFromTag("v15.1.2"))

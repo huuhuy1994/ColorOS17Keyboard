@@ -91,6 +91,8 @@ class LiquidGlassKeyboardView @JvmOverloads constructor(
     private val springStates = HashMap<String, SpringState>()
     private val handler = Handler(Looper.getMainLooper())
     private var lastKeyDownTimeMs = 0L
+    private var lastTappedKeyCode = ""
+    private var lastTappedKeyTimeMs = 0L
 
     // Glide trail visual state (120Hz liquid light ribbon)
     private data class TrailPoint(val x: Float, val y: Float, val timeMs: Long)
@@ -561,6 +563,16 @@ class LiquidGlassKeyboardView @JvmOverloads constructor(
                 val x = event.getX(actionIndex)
                 val y = event.getY(actionIndex)
                 val hit = findKeySmart(x, y) ?: return true
+
+                // Guard against accidental palm/thumb-edge micro-bounce on the exact same letter within 42ms
+                if (hit.spec.type == KeyType.NORMAL &&
+                    hit.spec.code == lastTappedKeyCode &&
+                    (now - lastTappedKeyTimeMs) < 42L
+                ) {
+                    return true
+                }
+                lastTappedKeyCode = hit.spec.code
+                lastTappedKeyTimeMs = now
 
                 if (activePointers.isNotEmpty() && hit.spec.type == KeyType.NORMAL) {
                     val toFlush = activePointers.entries.filter {

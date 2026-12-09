@@ -1014,7 +1014,10 @@ class ColorOS17IME : InputMethodService(),
 
         val ordered = unique.toList()
         val center = ordered.getOrNull(0) ?: current
-        val left = ordered.getOrNull(1) ?: if (!raw.equals(center, true)) "\"$raw\"" else ""
+        val showRawLeft = !raw.equals(center, true) &&
+            raw.length <= 10 &&
+            (VietnameseInputEngine.isValidVietnameseStructureSoFar(raw) || autoRestored != null)
+        val left = ordered.getOrNull(1) ?: if (showRawLeft) "\"$raw\"" else ""
         val right = ordered.getOrNull(2) ?: ""
         suggestions.showSuggestions(left, center, right)
     }

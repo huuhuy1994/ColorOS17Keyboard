@@ -58,6 +58,8 @@ object DictionaryManager {
         "nguoi" to listOf("người", "nguôi", "nguội"),
         "khong" to listOf("không", "khống", "khổng"),
         "duoc" to listOf("được", "dược"),
+        "duc" to listOf("đức", "đục", "dục"),
+        "duch" to listOf("đục", "đức"),
         "nhung" to listOf("những", "nhưng", "nhung"),
         "nhieu" to listOf("nhiều", "nhiễu"),
         "biet" to listOf("biết", "biệt"),
@@ -581,6 +583,26 @@ object DictionaryManager {
             }
             chars[i] = a
             chars[i + 1] = b
+        }
+        // 1-extra-character deletion (e.g., "duchc" -> "duch" -> "đục", "khonhg" -> "khong" -> "không")
+        if (plain.length >= 4) {
+            for (i in plain.indices) {
+                val deleted = plain.removeRange(i, i + 1)
+                priorityCorrections[deleted]?.firstOrNull()?.let {
+                    out.add(it)
+                    if (out.size >= limit) return
+                }
+                synchronized(this) {
+                    exactPlainMap[deleted]?.firstOrNull()?.let {
+                        out.add(it)
+                        if (out.size >= limit) return
+                    }
+                    if (includeEnglish && deleted in englishWordSet) {
+                        out.add(deleted)
+                        if (out.size >= limit) return
+                    }
+                }
+            }
         }
     }
 
