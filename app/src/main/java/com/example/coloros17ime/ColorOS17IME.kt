@@ -1088,8 +1088,7 @@ class ColorOS17IME : InputMethodService(),
         val selected = ic.getSelectedText(0)?.toString()?.trim()
         if (!selected.isNullOrEmpty()) return selected to true
         val before = ic.getTextBeforeCursor(220, 0)?.toString().orEmpty()
-        val lastLine = before.substringAfterLast('
-').trim()
+        val lastLine = before.substringAfterLast('\n').trim()
         return lastLine to false
     }
 
@@ -1100,8 +1099,7 @@ class ColorOS17IME : InputMethodService(),
             return
         }
         val before = ic.getTextBeforeCursor(220, 0)?.toString().orEmpty()
-        val lastLine = before.substringAfterLast('
-')
+        val lastLine = before.substringAfterLast('\n')
         val delLen = lastLine.length.coerceAtLeast(origLen).coerceAtMost(before.length)
         if (delLen > 0) ic.deleteSurroundingText(delLen, 0)
         ic.commitText(newText, 1)
