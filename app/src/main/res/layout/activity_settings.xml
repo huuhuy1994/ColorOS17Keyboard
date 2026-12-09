@@ -60,7 +60,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:paddingStart="8dp"
-                android:text="v15.6"
+                android:text="v15.7"
                 android:textSize="12sp"
                 android:textStyle="bold" />
         </LinearLayout>
@@ -608,33 +608,50 @@
                         android:textSize="14.5sp"
                         android:textStyle="bold" />
 
-                    <!-- Live 120Hz Frosted Glass Preview Strip (shows exact blur, opacity, rim & accent live) -->
+                    <!-- 1:1 Honest Live Preview (uses exact same LiquidGlassBackdropDrawable + FrostedGlassDrawable as the real IME) -->
                     <FrameLayout
                         android:id="@+id/glass_live_preview_box"
                         android:layout_width="match_parent"
-                        android:layout_height="76dp"
+                        android:layout_height="80dp"
                         android:layout_marginTop="8dp"
                         android:layout_marginBottom="4dp">
 
-                        <!-- Colorful background sample text behind the glass sheet -->
+                        <!-- Realistic sample underlying app content (like Facebook/Zalo) -->
                         <LinearLayout
                             android:id="@+id/glass_preview_bg_content"
                             android:layout_width="match_parent"
                             android:layout_height="match_parent"
-                            android:gravity="center"
-                            android:orientation="horizontal"
-                            android:padding="8dp">
+                            android:gravity="center_vertical"
+                            android:orientation="vertical"
+                            android:paddingStart="12dp"
+                            android:paddingEnd="12dp">
 
                             <TextView
-                                android:layout_width="wrap_content"
+                                android:id="@+id/glass_preview_sample_line1"
+                                android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:text="Aa 123  ●  ColorOS 17  ●  Kính Mờ"
-                                android:textColor="#FFFFFF"
-                                android:textSize="15sp"
+                                android:singleLine="true"
+                                android:text="Tin nhắn mẫu · 1,500,000đ · Bình luận mới"
+                                android:textSize="12.5sp"
                                 android:textStyle="bold" />
+
+                            <TextView
+                                android:id="@+id/glass_preview_sample_line2"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="4dp"
+                                android:singleLine="true"
+                                android:text="Nội dung ứng dụng phía sau bàn phím (Facebook / Zalo)"
+                                android:textSize="12sp" />
                         </LinearLayout>
 
-                        <!-- Frosted glass sheet over the sample background -->
+                        <!-- Layer 0: Exact same LiquidGlassBackdropDrawable as real IME -->
+                        <View
+                            android:id="@+id/glass_preview_backdrop"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent" />
+
+                        <!-- Layer 1: Exact same FrostedGlassDrawable + sample glass keys -->
                         <LinearLayout
                             android:id="@+id/glass_preview_sheet"
                             android:layout_width="match_parent"
@@ -675,6 +692,14 @@
                                 android:textStyle="bold" />
                         </LinearLayout>
                     </FrameLayout>
+
+                    <TextView
+                        android:id="@+id/tv_blur_status_badge"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="4dp"
+                        android:text="● Chế độ kính mờ: Đang kiểm tra..."
+                        android:textSize="11.5sp" />
 
                     <TextView
                         android:id="@+id/tv_panel_opacity_label"
@@ -1063,7 +1088,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
-                        android:text="v15.6.0 · Đã ký cố định — giữ nguyên 100% cài đặt"
+                        android:text="v15.7.0 · Đã ký cố định — giữ nguyên 100% cài đặt"
                         android:textSize="12sp" />
 
                     <EditText

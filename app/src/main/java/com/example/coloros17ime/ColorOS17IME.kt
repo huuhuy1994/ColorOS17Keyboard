@@ -15,6 +15,7 @@ import android.view.Gravity
 import android.view.KeyEvent
 import android.view.View
 import android.view.WindowManager
+import java.util.function.Consumer
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputConnection
 import android.view.inputmethod.InputMethodManager
@@ -110,7 +111,16 @@ class ColorOS17IME : InputMethodService(),
         }
     }
 
-    private val prefListener = SharedPreferences.OnSharedPreferenceChangeListener { _, _ ->
+    private val crossWindowBlurListener: Consumer<Boolean>? =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            Consumer { _ ->
+                uiHandler.removeCallbacks(refreshUiRunnable)
+                uiHandler.post(refreshUiRunnable)
+            }
+        } else null
+
+    private val prefListener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+        if (key == "last_ime_hw_blur_active") return@OnSharedPreferenceChangeListener
         uiHandler.removeCallbacks(refreshUiRunnable)
         uiHandler.post(refreshUiRunnable)
     }
@@ -122,12 +132,26 @@ class ColorOS17IME : InputMethodService(),
         soundEngine = GlassSoundEngine()
         voiceController = VoiceInputController(this, this)
         prefs.registerListener(prefListener)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && crossWindowBlurListener != null) {
+            try {
+                val wm = getSystemService(Context.WINDOW_SERVICE) as? WindowManager
+                wm?.addCrossWindowBlurEnabledListener(crossWindowBlurListener)
+            } catch (_: Throwable) {
+            }
+        }
         DictionaryManager.ensureLoadedAsync(this)
     }
 
     override fun onDestroy() {
         uiHandler.removeCallbacks(refreshUiRunnable)
         prefs.unregisterListener(prefListener)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && crossWindowBlurListener != null) {
+            try {
+                val wm = getSystemService(Context.WINDOW_SERVICE) as? WindowManager
+                wm?.removeCrossWindowBlurEnabledListener(crossWindowBlurListener)
+            } catch (_: Throwable) {
+            }
+        }
         voiceController.release()
         DictionaryManager.flushLearnedWords(prefs)
         TypingStatsTracker.flushToPrefs(prefs)
@@ -411,44 +435,62 @@ class ColorOS17IME : InputMethodService(),
     private fun applyWindowFrostedBlurNow() {
         if (!::rootView.isInitialized) return
         val wallpaper = WallpaperFrostManager.loadWallpaper(this)
-        val palette = GlassThemeEngine.buildPalette(
+        val prevHw = prefs.lastImeHwBlurActive
+        val provisionalPalette = GlassThemeEngine.buildPalette(
             context = this,
             prefs = prefs,
             incognitoActive = isIncognitoEffective,
-            hasWallpaper = wallpaper != null
+            hasWallpaper = wallpaper != null,
+            hardwareBlurActive = prevHw
         )
         val topCorner = dpToPx(26f).toFloat()
-        GlassThemeEngine.configureFrostedImeWindow(
+        val hwActive = GlassThemeEngine.configureFrostedImeWindow(
             context = this,
             window = window?.window,
             keyboardRoot = rootView,
-            palette = palette,
+            palette = provisionalPalette,
             topCornerPx = topCorner,
             blurStrength = prefs.glassBlurRadius
         )
+        if (prefs.lastImeHwBlurActive != hwActive) {
+            prefs.lastImeHwBlurActive = hwActive
+            // Re-render once with the exact verified hardwareBlurActive palette
+            uiHandler.removeCallbacks(refreshUiRunnable)
+            uiHandler.post(refreshUiRunnable)
+        }
     }
 
     private fun refreshAllUi() {
         val wallpaper = WallpaperFrostManager.loadWallpaper(this)
-        val palette = GlassThemeEngine.buildPalette(
-            context = this,
-            prefs = prefs,
-            incognitoActive = isIncognitoEffective,
-            hasWallpaper = wallpaper != null
-        )
-
         val topCorner = dpToPx(26f).toFloat()
         val isFloating = prefs.layoutMode == 4
         val botCorner = if (isFloating) topCorner else 0f
         val blurStrength = prefs.glassBlurRadius
 
-        GlassThemeEngine.configureFrostedImeWindow(
+        val provisionalPalette = GlassThemeEngine.buildPalette(
+            context = this,
+            prefs = prefs,
+            incognitoActive = isIncognitoEffective,
+            hasWallpaper = wallpaper != null,
+            hardwareBlurActive = prefs.lastImeHwBlurActive
+        )
+        val hwActive = GlassThemeEngine.configureFrostedImeWindow(
             context = this,
             window = window?.window,
             keyboardRoot = rootView,
-            palette = palette,
+            palette = provisionalPalette,
             topCornerPx = topCorner,
             blurStrength = blurStrength
+        )
+        if (prefs.lastImeHwBlurActive != hwActive) {
+            prefs.lastImeHwBlurActive = hwActive
+        }
+        val palette = GlassThemeEngine.buildPalette(
+            context = this,
+            prefs = prefs,
+            incognitoActive = isIncognitoEffective,
+            hasWallpaper = wallpaper != null,
+            hardwareBlurActive = hwActive
         )
         rootView.post { applyWindowFrostedBlurNow() }
 

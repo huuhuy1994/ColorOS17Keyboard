@@ -38,7 +38,9 @@ import com.example.coloros17ime.core.haptic.HapticFeedbackEngine
 import com.example.coloros17ime.core.sound.GlassSoundEngine
 import com.example.coloros17ime.core.update.InAppUpdateManager
 import com.example.coloros17ime.ui.theme.GlassColorMath
+import com.example.coloros17ime.ui.theme.FrostedGlassDrawable
 import com.example.coloros17ime.ui.theme.GlassThemeEngine
+import com.example.coloros17ime.ui.theme.LiquidGlassBackdropDrawable
 import com.example.coloros17ime.ui.theme.WallpaperFrostManager
 
 class SettingsActivity : AppCompatActivity() {
@@ -673,6 +675,7 @@ class SettingsActivity : AppCompatActivity() {
         tvSmartStatus.setTextColor(secondaryText)
         findViewById<TextView>(R.id.tv_top_bar_version).setTextColor(secondaryText)
         findViewById<TextView>(R.id.tv_updater_version).setTextColor(secondaryText)
+        findViewById<TextView>(R.id.tv_blur_status_badge).setTextColor(secondaryText)
         findViewById<TextView>(R.id.tv_ime_state_badge)
             .setTextColor(if (dark) Color.parseColor("#7CC4FF") else Color.parseColor("#0A56D0"))
 
@@ -774,39 +777,85 @@ class SettingsActivity : AppCompatActivity() {
     private fun updateGlassLivePreview() {
         try {
             val d = resources.displayMetrics.density
-            val palette = GlassThemeEngine.buildPalette(this, prefs, incognitoActive = false, hasWallpaper = false)
+            val wallpaper = WallpaperFrostManager.loadWallpaper(this)
+            val hwSupported = GlassThemeEngine.isHardwareWindowBlurSupported(this)
+            val hwActive = hwSupported && prefs.lastImeHwBlurActive
+            val powerSave = GlassThemeEngine.isPowerSaveMode(this)
+            val blurStrength = prefs.glassBlurRadius
+
+            val palette = GlassThemeEngine.buildPalette(
+                context = this,
+                prefs = prefs,
+                incognitoActive = false,
+                hasWallpaper = wallpaper != null,
+                hardwareBlurActive = hwActive
+            )
+
             val previewBox = findViewById<FrameLayout>(R.id.glass_live_preview_box)
             val bgContent = findViewById<LinearLayout>(R.id.glass_preview_bg_content)
+            val sampleLine1 = findViewById<TextView>(R.id.glass_preview_sample_line1)
+            val sampleLine2 = findViewById<TextView>(R.id.glass_preview_sample_line2)
+            val backdrop = findViewById<View>(R.id.glass_preview_backdrop)
             val sheet = findViewById<LinearLayout>(R.id.glass_preview_sheet)
             val keyA = findViewById<TextView>(R.id.glass_preview_key_normal)
             val keySpace = findViewById<TextView>(R.id.glass_preview_key_space)
             val keyEnter = findViewById<TextView>(R.id.glass_preview_key_enter)
+            val statusBadge = findViewById<TextView>(R.id.tv_blur_status_badge)
 
+            val cornerPx = 16f * d
             previewBox.clipToOutline = true
+
+            // Realistic sample underlying app (Facebook/Zalo style) matching light/dark contrast
             bgContent.background = GradientDrawable(
                 GradientDrawable.Orientation.TL_BR,
-                intArrayOf(
-                    Color.parseColor("#1D4ED8"),
-                    Color.parseColor("#7C3AED"),
-                    Color.parseColor("#0EA5E9")
-                )
-            ).apply { cornerRadius = 16f * d }
+                if (palette.isDark) {
+                    intArrayOf(Color.parseColor("#2B313C"), Color.parseColor("#1B1F27"))
+                } else {
+                    intArrayOf(Color.parseColor("#FFFFFF"), Color.parseColor("#DCE6F5"))
+                }
+            ).apply { cornerRadius = cornerPx }
+            sampleLine1.setTextColor(if (palette.isDark) Color.parseColor("#E5E9F0") else Color.parseColor("#1E293B"))
+            sampleLine2.setTextColor(if (palette.isDark) Color.parseColor("#A3B1C6") else Color.parseColor("#475569"))
 
-            // Real GPU Gaussian blur directly on the sample backdrop behind the preview glass!
+            // HONEST 1:1 MIRRORING:
+            // Only blur the sample app text behind the glass if REAL Hardware Window Blur is active!
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                val blurPx = (prefs.glassBlurRadius.coerceIn(0, 80) * 0.55f)
+                val realAppBlurPx = if (hwActive && blurStrength > 0) (blurStrength * 0.55f) else 0f
                 bgContent.setRenderEffect(
-                    if (blurPx >= 1f) RenderEffect.createBlurEffect(blurPx, blurPx, Shader.TileMode.CLAMP)
+                    if (realAppBlurPx >= 1f) RenderEffect.createBlurEffect(realAppBlurPx, realAppBlurPx, Shader.TileMode.CLAMP)
                     else null
                 )
             }
 
-            sheet.background = GradientDrawable(
-                GradientDrawable.Orientation.TOP_BOTTOM,
-                intArrayOf(palette.panelTopColor, palette.panelBottomColor)
-            ).apply {
-                cornerRadius = 16f * d
-                setStroke((1.5f * d).toInt().coerceAtLeast(1), palette.panelBorderColor)
+            // Layer 0 & Layer 1: Exact same drawables as ColorOS17IME!
+            backdrop.background = LiquidGlassBackdropDrawable(
+                palette = palette,
+                wallpaperBitmap = wallpaper,
+                blurStrength = blurStrength
+            )
+            GlassThemeEngine.applyGpuGlassBlurToBackdrop(
+                backdropView = backdrop,
+                cornerRadiusPx = cornerPx,
+                roundAllCorners = true,
+                blurRadiusPx = blurStrength
+            )
+            sheet.background = FrostedGlassDrawable(
+                palette = palette,
+                topCornerRadiusPx = cornerPx,
+                bottomCornerRadiusPx = cornerPx,
+                density = d,
+                blurStrength = blurStrength
+            )
+
+            statusBadge.text = when {
+                hwActive && blurStrength > 0 ->
+                    "● Kính mờ xuyên app (GPU Blur): Đang hoạt động — Xem trước khớp 1:1 với bàn phím"
+                powerSave ->
+                    "● Đang bật Tiết kiệm pin (Android tự tắt Blur xuyên app) → Dùng Kính mờ Acrylic chống rối chữ"
+                !hwSupported ->
+                    "● Hệ thống đang tắt Blur xuyên app → Dùng Kính mờ Acrylic tự động theo thanh Độ nhòe"
+                else ->
+                    "● Đang dùng Kính mờ Acrylic (kéo thanh Độ nhòe để tăng lớp mờ phủ chống rối chữ phía sau)"
             }
 
             val keyR = prefs.keyCornerDp * d * 0.85f

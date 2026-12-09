@@ -10,6 +10,7 @@ import android.graphics.Shader
 import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.GradientDrawable
 import android.os.Build
+import android.os.PowerManager
 import android.view.Gravity
 import android.view.View
 import android.view.ViewOutlineProvider
@@ -124,6 +125,15 @@ object GlassThemeEngine {
         }
     }
 
+    fun isPowerSaveMode(context: Context): Boolean {
+        return try {
+            val pm = context.getSystemService(Context.POWER_SERVICE) as? PowerManager
+            pm?.isPowerSaveMode == true
+        } catch (_: Throwable) {
+            false
+        }
+    }
+
     fun isHardwareWindowBlurSupported(context: Context): Boolean {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return false
         return try {
@@ -138,28 +148,33 @@ object GlassThemeEngine {
         context: Context,
         prefs: KeyboardPrefs,
         incognitoActive: Boolean = false,
-        hasWallpaper: Boolean = false
+        hasWallpaper: Boolean = false,
+        hardwareBlurActive: Boolean = isHardwareWindowBlurSupported(context) && prefs.lastImeHwBlurActive
     ): GlassPalette {
         val dark = isDarkEffective(context, prefs) || incognitoActive
 
-        // Wide, immediately visible slider curves:
-        // panelOpacityPct (10..95%) -> panel alpha 28..242 (so real hardware blur shines vividly at 35..60%!)
-        // keyOpacityPct (15..95%) -> key alpha 42..238
-        // borderGlowPct (0..100%) -> rim alpha 0..250
         val panelNorm = ((prefs.panelOpacityPct.coerceIn(10, 95) - 10f) / 85f).coerceIn(0f, 1f)
         val keyNorm = ((prefs.keyOpacityPct.coerceIn(15, 95) - 15f) / 80f).coerceIn(0f, 1f)
+        val blurNorm = (prefs.glassBlurRadius.coerceIn(0, 80) / 80f)
         val borderNorm = (prefs.borderGlowPct.coerceIn(0, 100) / 100f)
         val wpOffset = if (hasWallpaper) -28 else 0
+
+        // CRITICAL FIX FOR PREVIEW == REALITY & FACEBOOK READABILITY:
+        // When OS cross-window blur is OFF (e.g., Power Saving Mode at 11% or ROM blocks IME blur),
+        // the `glassBlurRadius` slider acts as an Acrylic Frost Diffusion Shield (+0..+168 panel alpha,
+        // +0..+88 key alpha) so increasing "Độ nhòe kính" smoothly frosts out sharp underlying app text!
+        val acrylicPanelBoost = if (!hardwareBlurActive && !hasWallpaper) (blurNorm * 168f).roundToInt() else 0
+        val acrylicKeyBoost = if (!hardwareBlurActive) (blurNorm * 88f).roundToInt() else 0
 
         val (accentStart, accentEnd, accentPressed) = resolveAccentColors(context, prefs, incognitoActive)
         val onAccentText = if (GlassColorMath.isLightColor(accentStart)) Color.parseColor("#111928") else Color.WHITE
 
         return if (dark) {
-            val panelTopAlpha = (28 + panelNorm * 204 + wpOffset).roundToInt().coerceIn(22, 236)
-            val panelBotAlpha = (42 + panelNorm * 202 + wpOffset).roundToInt().coerceIn(32, 246)
-            val normalTopAlpha = (42 + keyNorm * 190).roundToInt().coerceIn(36, 236)
-            val normalBotAlpha = (28 + keyNorm * 172).roundToInt().coerceIn(24, 206)
-            val specialAlpha = (36 + keyNorm * 176).roundToInt().coerceIn(30, 216)
+            val panelTopAlpha = (32 + panelNorm * 196 + acrylicPanelBoost + wpOffset).roundToInt().coerceIn(26, 244)
+            val panelBotAlpha = (46 + panelNorm * 194 + acrylicPanelBoost + wpOffset).roundToInt().coerceIn(36, 250)
+            val normalTopAlpha = (54 + keyNorm * 176 + acrylicKeyBoost).roundToInt().coerceIn(48, 240)
+            val normalBotAlpha = (38 + keyNorm * 160 + (acrylicKeyBoost * 0.85f).roundToInt()).roundToInt().coerceIn(32, 214)
+            val specialAlpha = (46 + keyNorm * 166 + (acrylicKeyBoost * 0.85f).roundToInt()).roundToInt().coerceIn(40, 222)
 
             val panelRimAlpha = (borderNorm * 245f).roundToInt().coerceIn(0, 250)
             val keyRimTopAlpha = (borderNorm * 235f).roundToInt().coerceIn(0, 240)
@@ -244,11 +259,11 @@ object GlassThemeEngine {
                 activeShiftFill = accentStart
             )
         } else {
-            val panelTopAlpha = (38 + panelNorm * 202 + wpOffset).roundToInt().coerceIn(30, 242)
-            val panelBotAlpha = (54 + panelNorm * 194 + wpOffset).roundToInt().coerceIn(42, 248)
-            val normalTopAlpha = (56 + keyNorm * 190).roundToInt().coerceIn(46, 248)
-            val normalBotAlpha = (40 + keyNorm * 192).roundToInt().coerceIn(34, 236)
-            val specialAlpha = (48 + keyNorm * 180).roundToInt().coerceIn(40, 232)
+            val panelTopAlpha = (42 + panelNorm * 196 + acrylicPanelBoost + wpOffset).roundToInt().coerceIn(34, 246)
+            val panelBotAlpha = (58 + panelNorm * 188 + acrylicPanelBoost + wpOffset).roundToInt().coerceIn(46, 250)
+            val normalTopAlpha = (64 + keyNorm * 180 + acrylicKeyBoost).roundToInt().coerceIn(54, 248)
+            val normalBotAlpha = (48 + keyNorm * 182 + (acrylicKeyBoost * 0.85f).roundToInt()).roundToInt().coerceIn(40, 238)
+            val specialAlpha = (56 + keyNorm * 172 + (acrylicKeyBoost * 0.85f).roundToInt()).roundToInt().coerceIn(46, 234)
 
             val panelRimAlpha = (borderNorm * 252f).roundToInt().coerceIn(0, 254)
             val keyRimTopAlpha = (borderNorm * 248f).roundToInt().coerceIn(0, 254)

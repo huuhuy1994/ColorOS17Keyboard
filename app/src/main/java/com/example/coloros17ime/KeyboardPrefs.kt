@@ -209,6 +209,11 @@ class KeyboardPrefs(context: Context) {
         get() = prefs.getInt("glass_blur_radius", 45).coerceIn(0, 80)
         set(value) = prefs.edit().putInt("glass_blur_radius", value.coerceIn(0, 80)).apply()
 
+    // Runtime flag written by ColorOS17IME so Settings Preview mirrors real IME blur 1:1
+    var lastImeHwBlurActive: Boolean
+        get() = prefs.getBoolean("last_ime_hw_blur_active", false)
+        set(value) = prefs.edit().putBoolean("last_ime_hw_blur_active", value).apply()
+
     // Specular Glass Rim / Border Brightness % (0..100, default = 70)
     var borderGlowPct: Int
         get() = prefs.getInt("border_glow_pct", 70).coerceIn(0, 100)
