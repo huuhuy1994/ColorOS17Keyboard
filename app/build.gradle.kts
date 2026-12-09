@@ -14,8 +14,8 @@ android {
         minSdk = 26
         targetSdk = 37
         // Monotonic versionCode: strictly increases on every CI build for seamless in-place updates
-        versionCode = 14400 + ciBuildNumber
-        versionName = if (ciBuildNumber > 0) "14.4.$ciBuildNumber" else "14.4.0"
+        versionCode = 14500 + ciBuildNumber
+        versionName = if (ciBuildNumber > 0) "14.5.$ciBuildNumber" else "14.5.0"
         vectorDrawables.useSupportLibrary = true
     }
 
@@ -24,9 +24,9 @@ android {
         // Android will upgrade in-place WITHOUT uninstalling or losing user settings/data!
         create("permanent") {
             storeFile = permanentKeystoreFile
-            storePassword = System.getenv("KEYSTORE_PASSWORD") ?: "coloros17update"
-            keyAlias = System.getenv("KEY_ALIAS") ?: "coloros17key"
-            keyPassword = System.getenv("KEY_PASSWORD") ?: "coloros17update"
+            storePassword = "coloros17update"
+            keyAlias = "coloros17key"
+            keyPassword = "coloros17update"
         }
     }
 
