@@ -8,3 +8,8 @@
 -keepclasseswithmembers class * extends android.view.View {
     public <init>(android.content.Context, android.util.AttributeSet);
 }
+-keep public class com.example.coloros17ime.ui.keyboard.GlassPanelContainer {
+    public <init>(android.content.Context);
+    public <init>(android.content.Context, android.util.AttributeSet);
+    public <init>(android.content.Context, android.util.AttributeSet, int);
+}

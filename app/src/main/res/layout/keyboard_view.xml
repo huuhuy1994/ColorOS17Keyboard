@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<com.example.coloros17ime.ui.keyboard.GlassPanelContainer xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/keyboard_root"
     android:layout_width="match_parent"
     android:layout_height="wrap_content">
 
-    <!-- Layer 0: Dedicated GPU-Blurred Liquid Glass Backdrop (matches content height automatically) -->
+    <!-- Layer 0: Dedicated GPU-Blurred Liquid Glass Backdrop (sized strictly to keyboard_content by GlassPanelContainer) -->
     <View
         android:id="@+id/glass_backdrop_view"
         android:layout_width="match_parent"
-        android:layout_height="match_parent" />
+        android:layout_height="0dp" />
 
     <!-- Layer 1: Crisp Unblurred Frosted Grain + Bevel Overlay + Keyboard Controls -->
     <LinearLayout
@@ -324,4 +324,4 @@
             android:layout_height="42dp" />
 
     </LinearLayout>
-</FrameLayout>
+</com.example.coloros17ime.ui.keyboard.GlassPanelContainer>
