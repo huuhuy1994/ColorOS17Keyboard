@@ -110,9 +110,10 @@ class KeyboardPrefs(context: Context) {
         get() = prefs.getBoolean("show_sub_hints", true)
         set(value) = prefs.edit().putBoolean("show_sub_hints", value).apply()
 
+    // Opt-in (default false) so fast thumb rolls on j/h never accidentally insert ')' / '('
     var flickUpSubHintEnabled: Boolean
-        get() = prefs.getBoolean("flick_up_sub_hint", true)
-        set(value) = prefs.edit().putBoolean("flick_up_sub_hint", value).apply()
+        get() = prefs.getBoolean("flick_up_sub_hint_v2", false)
+        set(value) = prefs.edit().putBoolean("flick_up_sub_hint_v2", value).apply()
 
     var autoCap: Boolean
         get() = prefs.getBoolean("auto_cap", true)

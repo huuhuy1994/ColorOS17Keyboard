@@ -85,6 +85,38 @@ class V14FeaturesTest {
     }
 
     @Test
+    fun shortTwoKeyThumbSlipDoesNotTriggerGlide() {
+        val centers = mapOf(
+            'j' to com.example.coloros17ime.core.engine.GlideTypingDecoder.Point2D(700f, 200f),
+            'u' to com.example.coloros17ime.core.engine.GlideTypingDecoder.Point2D(700f, 100f),
+            'i' to com.example.coloros17ime.core.engine.GlideTypingDecoder.Point2D(800f, 100f)
+        )
+        val candidates = mapOf("iu" to listOf("iu"), "ju" to listOf("ju"))
+        // Short 100px vertical slip (1.0x keyUnitWidth) between j and u must be rejected!
+        val res = com.example.coloros17ime.core.engine.GlideTypingDecoder.decode(
+            visitedKeys = listOf('j', 'u'),
+            pathPoints = listOf(
+                com.example.coloros17ime.core.engine.GlideTypingDecoder.Point2D(700f, 200f),
+                com.example.coloros17ime.core.engine.GlideTypingDecoder.Point2D(700f, 100f)
+            ),
+            keyCenters = centers,
+            candidatesPlainToWord = candidates,
+            keyUnitWidth = 100f
+        )
+        assertTrue("Expected empty result for short 2-key slip, got $res", res.isEmpty())
+    }
+
+    @Test
+    fun dictionaryRejectsConsonantMashJunkFromLearning() {
+        assertTrue(!com.example.coloros17ime.core.engine.DictionaryManager.isLearnableWord("djdjd"))
+        assertTrue(!com.example.coloros17ime.core.engine.DictionaryManager.isLearnableWord("Ffjfjdjd"))
+        assertTrue(!com.example.coloros17ime.core.engine.DictionaryManager.isLearnableWord("skxxj"))
+        assertTrue(com.example.coloros17ime.core.engine.DictionaryManager.isLearnableWord("người"))
+        assertTrue(com.example.coloros17ime.core.engine.DictionaryManager.isLearnableWord("cảm"))
+        assertTrue(com.example.coloros17ime.core.engine.DictionaryManager.isLearnableWord("coloros"))
+    }
+
+    @Test
     fun updaterParsesReleaseTagsCorrectly() {
         assertEquals(14015, InAppUpdateManager.parseVersionCodeFromTag("v14.0.15"))
         assertEquals(15102, InAppUpdateManager.parseVersionCodeFromTag("v15.1.2"))

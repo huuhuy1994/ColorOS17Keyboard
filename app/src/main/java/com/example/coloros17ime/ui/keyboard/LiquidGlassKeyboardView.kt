@@ -91,6 +91,7 @@ class LiquidGlassKeyboardView @JvmOverloads constructor(
     private val springStates = HashMap<String, SpringState>()
     private val handler = Handler(Looper.getMainLooper())
     private var lastKeyDownTimeMs = 0L
+    private var lastKeyTapCommitMs = 0L
     private var lastTappedKeyCode = ""
     private var lastTappedKeyTimeMs = 0L
 
@@ -582,6 +583,7 @@ class LiquidGlassKeyboardView @JvmOverloads constructor(
                         cancelRunnable(oldSession)
                         activePointers.remove(oldId)
                         if (!ultraFastTyping) triggerReleaseSpring(oldSession.key.spec.code)
+                        lastKeyTapCommitMs = now
                         callback?.onKeyTap(oldSession.key.spec.code)
                     }
                 }
@@ -617,6 +619,9 @@ class LiquidGlassKeyboardView @JvmOverloads constructor(
 
             MotionEvent.ACTION_MOVE -> {
                 val now = SystemClock.uptimeMillis()
+                val inRapidTapBurst = (now - lastKeyTapCommitMs) < 240L
+                var needsRedraw = false
+
                 for (i in 0 until event.pointerCount) {
                     val id = event.getPointerId(i)
                     val session = activePointers[id] ?: continue
@@ -634,6 +639,7 @@ class LiquidGlassKeyboardView @JvmOverloads constructor(
                         callback?.onSpaceTrackpadStep(if (deltaStep > 0) 1 else -1)
                         callback?.onHaptic(HapticFeedbackEngine.Intensity.GESTURE_TICK)
                         session.lastMoveX = x
+                        needsRedraw = true
                     } else if (session.key.spec.code == "DEL" && session.downX - x > dp(24f)) {
                         session.isDragging = true
                         cancelRunnable(session)
@@ -641,18 +647,20 @@ class LiquidGlassKeyboardView @JvmOverloads constructor(
                         callback?.onBackspaceSwipeDelete(wholeWord)
                         callback?.onHaptic(HapticFeedbackEngine.Intensity.GESTURE_TICK)
                         session.downX = x
+                        needsRedraw = true
                     } else if (session.longPressTriggered && popupViews.isNotEmpty()) {
                         updatePopupSelection(totalDeltaX)
                     } else if (
                         flickUpSubHintEnabled &&
+                        !inRapidTapBurst &&
                         !isGlideActive &&
                         !session.longPressTriggered &&
                         !session.isDragging &&
                         keyboardMode == KeyboardMode.QWERTY &&
                         !session.key.isNumberRow &&
                         session.key.spec.subHint != null &&
-                        (session.downY - y) > session.key.bounds.height() * 0.56f &&
-                        abs(session.downY - y) > abs(x - session.downX) * 1.55f
+                        (session.downY - y) > session.key.bounds.height() * 0.92f &&
+                        abs(session.downY - y) > abs(x - session.downX) * 2.1f
                     ) {
                         session.isDragging = true
                         cancelRunnable(session)
@@ -663,6 +671,7 @@ class LiquidGlassKeyboardView @JvmOverloads constructor(
                         } else rawHint
                         callback?.onHaptic(HapticFeedbackEngine.Intensity.LONG_PRESS)
                         callback?.onFlickUpSubHint(outHint)
+                        needsRedraw = true
                     } else if (
                         glideTypingEnabled &&
                         !isPasswordField &&
@@ -671,7 +680,10 @@ class LiquidGlassKeyboardView @JvmOverloads constructor(
                         !session.key.isNumberRow &&
                         session.key.spec.code.length == 1 &&
                         session.key.spec.code[0].isLetter() &&
-                        (isGlideActive && id == glidePointerId || (!isGlideActive && activePointers.size == 1 && totalDist > averageLetterKeyWidth * 0.85f))
+                        (
+                            (isGlideActive && id == glidePointerId) ||
+                            (!isGlideActive && !inRapidTapBurst && activePointers.size == 1 && totalDist > averageLetterKeyWidth * 1.45f)
+                        )
                     ) {
                         if (!isGlideActive) {
                             isGlideActive = true
@@ -698,26 +710,34 @@ class LiquidGlassKeyboardView @JvmOverloads constructor(
                                 glideVisitedKeys.add(ch)
                             }
                         }
+                        needsRedraw = true
                     }
                 }
-                invalidate()
+                if (needsRedraw) invalidate()
                 return true
             }
 
             MotionEvent.ACTION_UP, MotionEvent.ACTION_POINTER_UP -> {
+                val nowUp = SystemClock.uptimeMillis()
                 val session = activePointers.remove(pointerId)
                 if (isGlideActive && pointerId == glidePointerId) {
                     isGlideActive = false
                     glidePointerId = -1
-                    if (glideVisitedKeys.size >= 2) {
+                    // Require at least 3 distinct visited keys so short 2-key thumb slips (j->u)
+                    // NEVER trigger random 2-letter words like "iu" / "lu" / "ki"!
+                    if (glideVisitedKeys.size >= 3) {
                         callback?.onGlideSwipeCompleted(
                             visitedKeys = ArrayList(glideVisitedKeys),
                             pathPoints = ArrayList(glidePoints2D),
                             keyCenters = HashMap(letterCenterMap),
                             keyUnitWidth = averageLetterKeyWidth
                         )
-                    } else if (session != null) {
-                        callback?.onKeyTap(session.key.spec.code)
+                    } else {
+                        glideTrail.clear()
+                        if (session != null) {
+                            lastKeyTapCommitMs = nowUp
+                            callback?.onKeyTap(session.key.spec.code)
+                        }
                     }
                     invalidate()
                     return true
@@ -725,12 +745,14 @@ class LiquidGlassKeyboardView @JvmOverloads constructor(
 
                 if (session != null) {
                     cancelRunnable(session)
-                    val fast = (SystemClock.uptimeMillis() - lastKeyDownTimeMs) < 125L
+                    val fast = (nowUp - lastKeyDownTimeMs) < 125L
                     if (!fast) triggerReleaseSpring(session.key.spec.code)
                     if (session.longPressTriggered && popupValues.isNotEmpty()) {
                         val chosen = popupValues[selectedPopupIdx.coerceIn(0, popupValues.lastIndex)]
+                        lastKeyTapCommitMs = nowUp
                         callback?.onLongPressVariantSelected(chosen)
                     } else if (!session.longPressTriggered && !session.isDragging) {
+                        lastKeyTapCommitMs = nowUp
                         callback?.onKeyTap(session.key.spec.code)
                     }
                     invalidateKeyBounds(session.key.bounds)

@@ -28,6 +28,13 @@ object GlideTypingDecoder {
     ): List<String> {
         if (visitedKeys.size < 2 || pathPoints.size < 2 || keyUnitWidth <= 0f) return emptyList()
 
+        // Guard against short accidental 2-key thumb slips (e.g. j->u decoding as "iu")
+        var totalPathLen = 0f
+        for (i in 1 until pathPoints.size) {
+            totalPathLen += hypot(pathPoints[i].x - pathPoints[i - 1].x, pathPoints[i].y - pathPoints[i - 1].y)
+        }
+        if (visitedKeys.size < 3 && totalPathLen < keyUnitWidth * 1.65f) return emptyList()
+
         val startKey = visitedKeys.first().lowercaseChar()
         val endKey = visitedKeys.last().lowercaseChar()
         val startNeighbors = neighborsOf(startKey)

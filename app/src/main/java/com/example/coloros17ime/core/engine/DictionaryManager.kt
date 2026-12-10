@@ -416,6 +416,38 @@ object DictionaryManager {
         }
     }
 
+    /**
+     * Filters out accidental key-mash gibberish (e.g., "djdjd", "fjfjdjd", "skxxj")
+     * so personal learning only keeps real Vietnamese syllables, English words, or plausible names.
+     */
+    fun isLearnableWord(word: String): Boolean {
+        val cleaned = word.trim()
+        if (cleaned.length < 2 || cleaned.length > 18) return false
+        if (!cleaned.all { it.isLetter() }) return false
+        val lower = cleaned.lowercase()
+        val plain = stripAccents(lower)
+        if (VietnameseInputEngine.isValidVietnameseSyllable(lower)) return true
+        synchronized(this) {
+            if (plain in englishWordSet) return true
+        }
+        // Require at least 1 vowel and reject >=4 consecutive consonants (blocks "djdjd", "fjfjdjd", "skxxj")
+        var vowelCount = 0
+        var consecutiveConsonants = 0
+        for (ch in plain) {
+            if (ch in "aeiouy") {
+                vowelCount++
+                consecutiveConsonants = 0
+            } else {
+                consecutiveConsonants++
+                if (consecutiveConsonants >= 4) return false
+            }
+        }
+        if (vowelCount == 0) return false
+        // Reject very long non-dictionary tokens with too few vowels
+        if (plain.length >= 6 && vowelCount * 4 < plain.length) return false
+        return true
+    }
+
     fun recordLearnedWordDebounced(
         word: String,
         previousWord: String,
@@ -424,8 +456,7 @@ object DictionaryManager {
     ) {
         if (isIncognitoOrPassword) return
         val cleaned = word.trim()
-        if (cleaned.length < 2 || cleaned.length > 24) return
-        if (cleaned.all { it.isDigit() || !it.isLetterOrDigit() }) return
+        if (!isLearnableWord(cleaned)) return
 
         pendingLearnedDelta.merge(cleaned, 1) { a, b -> a + b }
 
@@ -495,15 +526,23 @@ object DictionaryManager {
             }
         }
 
+        val userTypedUpper = composing.firstOrNull()?.isUpperCase() == true
         combinedLearned.entries
             .asSequence()
             .filter {
-                val wLower = it.key.lowercase()
-                wLower.startsWith(lower) || stripAccents(it.key).startsWith(plain)
+                isLearnableWord(it.key) &&
+                    (it.key.lowercase().startsWith(lower) || stripAccents(it.key).startsWith(plain))
             }
             .sortedByDescending { it.value }
             .take(2)
-            .forEach { ranked.add(it.key) }
+            .forEach { entry ->
+                val normalized = if (!userTypedUpper && entry.key.firstOrNull()?.isUpperCase() == true && entry.key.drop(1).all { it.isLowerCase() }) {
+                    entry.key.lowercase()
+                } else {
+                    entry.key
+                }
+                ranked.add(normalized)
+            }
 
         // 1b. Live Date / Time smart triggers (homnay -> 09/12/2026, baygio -> 22:06)
         smartDateTimeSuggestions(composing).forEach { ranked.add(it) }

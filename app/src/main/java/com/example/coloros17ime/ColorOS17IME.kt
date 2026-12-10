@@ -382,7 +382,7 @@ class ColorOS17IME : InputMethodService(),
 
         val composingDroppedByEditor = candidatesStart == -1 && candidatesEnd == -1
         val cursorOutsideComposing = candidatesStart >= 0 &&
-            (newSelStart < candidatesStart || newSelEnd > candidatesEnd)
+            (newSelStart < candidatesStart || newSelEnd > candidatesEnd || newSelEnd != candidatesEnd)
 
         if (!composingDroppedByEditor && !cursorOutsideComposing) return
 
