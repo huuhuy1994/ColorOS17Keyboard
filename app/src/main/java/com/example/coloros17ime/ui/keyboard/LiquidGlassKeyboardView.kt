@@ -671,7 +671,7 @@ class LiquidGlassKeyboardView @JvmOverloads constructor(
                         !session.key.isNumberRow &&
                         session.key.spec.code.length == 1 &&
                         session.key.spec.code[0].isLetter() &&
-                        (isGlideActive && id == glidePointerId || (!isGlideActive && activePointers.size == 1 && totalDist > averageLetterKeyWidth * 0.62f))
+                        (isGlideActive && id == glidePointerId || (!isGlideActive && activePointers.size == 1 && totalDist > averageLetterKeyWidth * 0.85f))
                     ) {
                         if (!isGlideActive) {
                             isGlideActive = true
