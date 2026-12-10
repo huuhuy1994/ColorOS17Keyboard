@@ -411,7 +411,7 @@ class ColorOS17IME : InputMethodService(),
         super.onStartInputView(info, restarting)
         currentSelStart = info?.initialSelStart ?: -1
         currentSelEnd = info?.initialSelEnd ?: -1
-        ic.finishComposingText()
+        currentInputConnection?.finishComposingText()
         clearComposingState()
         clearUndoAndGlide()
         voiceController.stopListening()
@@ -1096,6 +1096,7 @@ class ColorOS17IME : InputMethodService(),
 
         if (selected.isNullOrEmpty() && !hasTrackedSelection) return false
 
+        ic.finishComposingText()
         clearComposingState()
         clearUndoAndGlide()
 
