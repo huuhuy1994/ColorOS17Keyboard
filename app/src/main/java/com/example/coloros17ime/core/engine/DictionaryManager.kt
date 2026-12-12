@@ -277,7 +277,169 @@ object DictionaryManager {
         "tối" to listOf("ưu", "nay", "qua"),
         "sáng" to listOf("nay", "mai", "tạo"),
         "chiều" to listOf("nay", "mai", "qua"),
-        "trưa" to listOf("nay", "mai", "nắng")
+        "trưa" to listOf("nay", "mai", "nắng"),
+        "chúng" to listOf("ta", "tôi", "mình"),
+        "người" to listOf("ta", "dùng", "yêu"),
+        "nhiều" to listOf("lắm", "người", "thứ"),
+        "một" to listOf("chút", "lát", "cách"),
+        "hai" to listOf("bên", "người", "ngày"),
+        "tất" to listOf("cả", "nhiên", "yếu"),
+        "nhất" to listOf("định", "trí", "là"),
+        "luôn" to listOf("nhé", "luôn", "được"),
+        "cũng" to listOf("được", "có", "rất"),
+        "nhưng" to listOf("mà", "không", "vẫn"),
+        "nếu" to listOf("như", "có", "bạn"),
+        "vì" to listOf("vậy", "thế", "sao"),
+        "khi" to listOf("nào", "đó", "mà"),
+        "sau" to listOf("khi", "này", "đó"),
+        "trước" to listOf("khi", "tiên", "đó"),
+        "giữa" to listOf("chừng", "tuần", "trưa"),
+        "ngoài" to listOf("ra", "trời", "đường"),
+        "trong" to listOf("ngày", "tuần", "lúc"),
+        "dưới" to listOf("đây", "nhà", "đất"),
+        "trên" to listOf("mạng", "đường", "đây"),
+        "bên" to listOf("mình", "em", "anh"),
+        "cho" to listOf("mình", "em", "anh"),
+        "với" to listOf("nhau", "mình", "bạn"),
+        "của" to listOf("bạn", "mình", "anh"),
+        "nào" to listOf("cũng", "vậy", "nhỉ"),
+        "lúc" to listOf("nào", "này", "đó"),
+        "vừa" to listOf("mới", "xong", "rồi"),
+        "sắp" to listOf("xong", "tới", "đến"),
+        "chỉ" to listOf("cần", "có", "là"),
+        "đều" to listOf("được", "rất", "có"),
+        "lại" to listOf("nhé", "cho", "giúp"),
+        "xong" to listOf("rồi", "chưa", "việc"),
+        "hết" to listOf("rồi", "chưa", "sức"),
+        "mới" to listOf("nhất", "làm", "về"),
+        "nhờ" to listOf("bạn", "anh", "chị"),
+        "phiền" to listOf("anh", "chị", "bạn"),
+        "nhận" to listOf("được", "hàng", "tin"),
+        "đặt" to listOf("hàng", "lịch", "chỗ"),
+        "hủy" to listOf("đơn", "lịch", "bỏ"),
+        "thanh" to listOf("toán", "công", "niên"),
+        "chuyển" to listOf("khoản", "tiền", "sang"),
+        "hóa" to listOf("đơn", "chất", "ra"),
+        "hợp" to listOf("đồng", "lý", "tác"),
+        "khách" to listOf("hàng", "sạn", "mời"),
+        "đối" to listOf("tác", "tượng", "diện"),
+        "nhân" to listOf("viên", "sự", "dịp"),
+        "sản" to listOf("phẩm", "xuất", "lượng"),
+        "dịch" to listOf("vụ", "thuật", "chuyển"),
+        "chất" to listOf("lượng", "liệu", "chơi"),
+        "hiệu" to listOf("quả", "năng", "ứng"),
+        "tính" to listOf("năng", "toán", "cách"),
+        "tiến" to listOf("độ", "hành", "triển"),
+        "kế" to listOf("hoạch", "toán", "tiếp"),
+        "mục" to listOf("tiêu", "đích", "lục"),
+        "nội" to listOf("dung", "bộ", "thất"),
+        "vấn" to listOf("đề", "đáp"),
+        "giải" to listOf("quyết", "pháp", "thích"),
+        "phương" to listOf("án", "pháp", "tiện"),
+        "ý" to listOf("kiến", "tưởng", "nghĩa"),
+        "phản" to listOf("hồi", "ánh", "ứng"),
+        "trao" to listOf("đổi", "tặng", "quyền"),
+        "thống" to listOf("nhất", "kê", "trị"),
+        "đồng" to listOf("ý", "nghiệp", "hồ"),
+        "liên" to listOf("hệ", "lạc", "quan"),
+        "hỗ" to listOf("trợ"),
+        "yêu" to listOf("cầu", "thương", "thích"),
+        "đề" to listOf("xuất", "nghị", "bài"),
+        "tham" to listOf("gia", "khảo", "dự"),
+        "chuẩn" to listOf("bị", "xác", "mực"),
+        "sẵn" to listOf("sàng", "có", "lòng"),
+        "thoải" to listOf("mái"),
+        "tiện" to listOf("ích", "lợi", "thể"),
+        "thú" to listOf("vị"),
+        "đặc" to listOf("biệt", "sản", "trưng"),
+        "chủ" to listOf("động", "nhật", "đề"),
+        "nghỉ" to listOf("ngơi", "phép", "ốm"),
+        "cuối" to listOf("tuần", "cùng", "ngày"),
+        "đầu" to listOf("tuần", "tiên", "giờ"),
+        "sinh" to listOf("nhật", "viên", "hoạt"),
+        "gia" to listOf("đình", "hạn", "nhập"),
+        "sức" to listOf("khỏe", "mạnh", "lực"),
+        "bệnh" to listOf("viện", "nhân"),
+        "bác" to listOf("sĩ"),
+        "trường" to listOf("học", "hợp"),
+        "văn" to listOf("phòng", "bản", "phong"),
+        "cà" to listOf("phê"),
+        "trà" to listOf("sữa", "đá", "chanh"),
+        "nước" to listOf("uống", "lọc", "hoa"),
+        "bữa" to listOf("trưa", "tối", "sáng"),
+        "phòng" to listOf("họp", "ngủ", "trọ"),
+        "nhà" to listOf("hàng", "cửa", "mình"),
+        "xe" to listOf("máy", "hơi", "buýt"),
+        "đường" to listOf("đi", "link", "phố"),
+        "ảnh" to listOf("hưởng", "đẹp", "nền"),
+        "tin" to listOf("nhắn", "tức", "tưởng"),
+        "cuộc" to listOf("họp", "gọi", "sống"),
+        "dạ" to listOf("vâng", "được", "em"),
+        "vâng" to listOf("ạ", "anh", "chị"),
+        "chắc" to listOf("chắn", "là", "không"),
+        "hình" to listOf("như", "ảnh", "nền"),
+        "còn" to listOf("lại", "không", "nhiều"),
+        "thêm" to listOf("nữa", "vào", "chút"),
+        "quên" to listOf("mất", "rồi", "không"),
+        "nhớ" to listOf("nhé", "lại", "không"),
+        "đợi" to listOf("chút", "mình", "em"),
+        "chờ" to listOf("chút", "em", "mình"),
+        "hello" to listOf("everyone", "there", "friend"),
+        "thank" to listOf("you", "god"),
+        "good" to listOf("morning", "night", "luck"),
+        "see" to listOf("you", "soon"),
+        "let" to listOf("me", "us"),
+        "please" to listOf("check", "send", "help"),
+        "how" to listOf("are", "much", "about"),
+        "what" to listOf("time", "about", "is")
+    )
+
+    private val trigrams = mapOf(
+        "cảm ơn" to listOf("bạn", "anh", "chị"),
+        "xin lỗi" to listOf("bạn", "anh", "vì"),
+        "chào buổi" to listOf("sáng", "chiều", "tối"),
+        "chúc ngủ" to listOf("ngon", "sớm"),
+        "chúc mừng" to listOf("sinh", "năm", "bạn"),
+        "hẹn gặp" to listOf("lại", "bạn", "anh"),
+        "không có" to listOf("gì", "chi", "vấn"),
+        "không sao" to listOf("đâu", "nhé", "ạ"),
+        "có thể" to listOf("giúp", "gửi", "làm"),
+        "như thế" to listOf("nào", "này"),
+        "bao nhiêu" to listOf("tiền", "lâu", "người"),
+        "số điện" to listOf("thoại"),
+        "số tài" to listOf("khoản"),
+        "điện thoại" to listOf("của", "mới", "này"),
+        "màn hình" to listOf("chính", "khóa", "mới"),
+        "bàn phím" to listOf("này", "mới", "rất"),
+        "kính mờ" to listOf("rất", "đẹp", "mượt"),
+        "hôm nay" to listOf("bạn", "mình", "trời"),
+        "ngày mai" to listOf("mình", "bạn", "họp"),
+        "tối nay" to listOf("bạn", "mình", "đi"),
+        "cuối tuần" to listOf("này", "vui", "đi"),
+        "bây giờ" to listOf("mình", "bạn", "là"),
+        "ăn cơm" to listOf("chưa", "rồi", "với"),
+        "đi làm" to listOf("về", "chưa", "rồi"),
+        "ngủ ngon" to listOf("nhé", "nha", "ạ"),
+        "cảm thấy" to listOf("rất", "vui", "hơi"),
+        "rất nhiều" to listOf("ạ", "nhé", "người"),
+        "làm việc" to listOf("với", "tại", "rất"),
+        "báo giá" to listOf("cho", "sản", "mới"),
+        "kiểm tra" to listOf("lại", "giúp", "xem"),
+        "xác nhận" to listOf("lại", "giúp", "đơn"),
+        "thời gian" to listOf("này", "tới", "rảnh"),
+        "chuyển khoản" to listOf("cho", "rồi", "xong"),
+        "gửi lại" to listOf("cho", "giúp", "anh"),
+        "nhắn tin" to listOf("cho", "lại", "nhé"),
+        "gọi điện" to listOf("cho", "lại", "nhé"),
+        "mọi người" to listOf("ơi", "nhé", "đều"),
+        "xin phép" to listOf("nghỉ", "hỏi", "gửi"),
+        "dạ vâng" to listOf("ạ", "em", "anh"),
+        "vui lòng" to listOf("kiểm", "xác", "gửi"),
+        "trân trọng" to listOf("cảm", "kính", "gửi"),
+        "thank you" to listOf("very", "so", "much"),
+        "see you" to listOf("soon", "later", "tomorrow"),
+        "let me" to listOf("know", "check", "see"),
+        "how are" to listOf("you", "things")
     )
 
     private val contextualEmojis = mapOf(
@@ -386,6 +548,66 @@ object DictionaryManager {
                 if (w !in dest) dest.add(w)
             }
         }
+    }
+
+    fun isKnownEnglishWord(word: String): Boolean {
+        val w = word.trim().lowercase()
+        if (w.isEmpty()) return false
+        synchronized(this) { return w in englishWordSet }
+    }
+
+    fun isKnownVietnameseSyllable(word: String): Boolean {
+        val lower = word.trim().lowercase()
+        if (lower.isEmpty()) return false
+        val plain = stripAccents(lower)
+        synchronized(this) {
+            return exactPlainMap[plain]?.any { it.equals(lower, ignoreCase = true) } == true
+        }
+    }
+
+    fun getValidNextLetters(prefix: String, isVietnamese: Boolean): Set<String> {
+        val plain = stripAccents(prefix)
+        if (plain.isEmpty()) return emptySet()
+        val out = HashSet<String>(12)
+        synchronized(this) {
+            val root = if (isVietnamese) plainTrieRoot else englishTrieRoot
+            var node = root
+            for (ch in plain) {
+                node = node.children[ch] ?: return out
+            }
+            for (nextCh in node.children.keys) {
+                if (nextCh in 'a'..'z') out.add(nextCh.toString())
+            }
+        }
+        return out
+    }
+
+    fun findAutoCorrectCandidate(
+        composed: String,
+        raw: String,
+        previousWord: String = "",
+        storedLearnedWeights: Map<String, Int> = emptyMap(),
+        dualLanguage: Boolean = true,
+        englishOnly: Boolean = false
+    ): String? {
+        if (composed.length !in 3..9) return null
+        if (!composed.all { it.isLetter() }) return null
+        val lower = composed.lowercase()
+        val plain = stripAccents(lower)
+
+        if (isKnownVietnameseSyllable(lower) || isKnownEnglishWord(lower)) return null
+        if (storedLearnedWeights.keys.any { it.equals(lower, ignoreCase = true) }) return null
+        if (plain in exactPlainMap && lower == plain) return null
+
+        val fuzzy = LinkedHashSet<String>()
+        findFuzzyCorrections(plain, fuzzy, limit = 4, includeEnglish = dualLanguage || englishOnly)
+        if (fuzzy.isEmpty()) return null
+
+        val prevLower = previousWord.trim().lowercase()
+        val contextPool = if (prevLower.isNotEmpty()) bigrams[prevLower].orEmpty().toSet() else emptySet()
+        val best = fuzzy.firstOrNull { it.lowercase() in contextPool } ?: fuzzy.first()
+
+        return if (composed.first().isUpperCase()) best.replaceFirstChar { it.uppercase() } else best
     }
 
     fun getGlideCandidateSnapshot(includeEnglish: Boolean): Map<String, List<String>> {
@@ -520,12 +742,45 @@ object DictionaryManager {
         storedLearnedWeights: Map<String, Int> = emptyMap(),
         limit: Int = 5,
         dualLanguage: Boolean = true,
-        englishOnly: Boolean = false
+        englishOnly: Boolean = false,
+        previousWord: String = "",
+        twoWordsAgo: String = "",
+        storedBigrams: Map<String, Map<String, Int>> = emptyMap()
     ): List<String> {
         if (composing.isEmpty()) return emptyList()
         val lower = composing.lowercase()
         val plain = stripAccents(composing)
         val ranked = LinkedHashSet<String>()
+
+        val prevLower = previousWord.trim().lowercase()
+        if (prevLower.isNotEmpty()) {
+            val contextCandidates = LinkedHashSet<String>()
+            val twoLower = twoWordsAgo.trim().lowercase()
+            if (twoLower.isNotEmpty()) {
+                trigrams["$twoLower $prevLower"]?.forEach { contextCandidates.add(it) }
+            }
+            storedBigrams[prevLower]?.entries
+                ?.sortedByDescending { it.value }
+                ?.take(4)
+                ?.forEach { contextCandidates.add(it.key) }
+            bigrams[prevLower]?.forEach { contextCandidates.add(it) }
+
+            val hasDiacritic = lower != plain
+            val basePrefix = if (hasDiacritic) stripToneKeepVowelShape(lower) else plain
+            for (ctxWord in contextCandidates) {
+                val cwLower = ctxWord.lowercase()
+                val cwPlain = stripAccents(cwLower)
+                val matches = if (hasDiacritic) {
+                    cwLower.startsWith(lower) || stripToneKeepVowelShape(cwLower).startsWith(basePrefix)
+                } else {
+                    cwPlain.startsWith(plain)
+                }
+                if (matches) {
+                    ranked.add(ctxWord)
+                    if (ranked.size >= 2) break
+                }
+            }
+        }
 
         // 1. User's personal learned words matching prefix (highest priority)
         val combinedLearned = if (pendingLearnedDelta.isEmpty()) {
@@ -702,12 +957,18 @@ object DictionaryManager {
 
     fun predictNextWords(
         lastCommittedWord: String,
-        storedBigrams: Map<String, Map<String, Int>> = emptyMap()
+        storedBigrams: Map<String, Map<String, Int>> = emptyMap(),
+        secondLastWord: String = ""
     ): List<String> {
         val key = lastCommittedWord.trim().lowercase()
         if (key.isEmpty()) return listOf("và", "là", "của")
 
         val results = LinkedHashSet<String>()
+
+        val prev2 = secondLastWord.trim().lowercase()
+        if (prev2.isNotEmpty()) {
+            trigrams["$prev2 $key"]?.forEach { results.add(it) }
+        }
 
         // 1. User's personal learned bigrams (RAM + stored)
         val mergedPersonal = LinkedHashMap<String, Int>()

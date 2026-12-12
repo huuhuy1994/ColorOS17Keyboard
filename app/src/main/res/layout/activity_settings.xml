@@ -60,7 +60,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:paddingStart="8dp"
-                android:text="v16.0"
+                android:text="v17.0"
                 android:textSize="12sp"
                 android:textStyle="bold" />
         </LinearLayout>
@@ -955,6 +955,27 @@
                         android:layout_height="40dp"
                         android:text="Nới vùng chạm ảo chống gõ trượt phím"
                         android:textSize="13.5sp" />
+
+                    <Switch
+                        android:id="@+id/sw_clipboard_suggestion"
+                        android:layout_width="match_parent"
+                        android:layout_height="40dp"
+                        android:text="Gợi ý đoạn / câu vừa sao chép lên thanh gợi ý"
+                        android:textSize="13.5sp" />
+
+                    <Switch
+                        android:id="@+id/sw_recompose_backspace"
+                        android:layout_width="match_parent"
+                        android:layout_height="40dp"
+                        android:text="Sửa lại dấu từ trước khi bấm Xóa (⌫)"
+                        android:textSize="13.5sp" />
+
+                    <Switch
+                        android:id="@+id/sw_autocorrect_space"
+                        android:layout_width="match_parent"
+                        android:layout_height="40dp"
+                        android:text="Tự sửa lỗi gõ trượt nhẹ khi bấm Space (có Hoàn tác)"
+                        android:textSize="13.5sp" />
                 </LinearLayout>
 
                 <!-- Card B: Layout & Gestures -->
@@ -1088,7 +1109,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
-                        android:text="v16.0.0 · Đã ký cố định — giữ nguyên 100% cài đặt"
+                        android:text="v17.0.0 · Đã ký cố định — giữ nguyên 100% cài đặt"
                         android:textSize="12sp" />
 
                     <EditText
@@ -1195,6 +1216,21 @@
                         android:background="@drawable/key_special_light"
                         android:text="Lưu gõ tắt &amp; Mẫu câu"
                         android:textAllCaps="false"
+                        android:textSize="13sp" />
+
+                    <Switch
+                        android:id="@+id/sw_ai_auto_style"
+                        android:layout_width="match_parent"
+                        android:layout_height="40dp"
+                        android:layout_marginTop="8dp"
+                        android:text="AI tự nhận diện câu &amp; chọn văn phong tối ưu"
+                        android:textSize="13sp" />
+
+                    <Switch
+                        android:id="@+id/sw_ai_gemini_translate"
+                        android:layout_width="match_parent"
+                        android:layout_height="40dp"
+                        android:text="Dùng Gemini AI dịch mượt hơn (khi có API Key)"
                         android:textSize="13sp" />
 
                     <TextView

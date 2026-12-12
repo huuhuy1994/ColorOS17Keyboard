@@ -8,7 +8,7 @@ object SettingsBackupManager {
 
     fun exportToJson(prefs: KeyboardPrefs): String {
         val root = JSONObject()
-        root.put("version", 15)
+        root.put("version", 17)
         root.put("app", "ColorOS17LiquidGlassKeyboard")
 
         val settings = JSONObject().apply {
@@ -34,6 +34,11 @@ object SettingsBackupManager {
             put("inlineCalculatorEnabled", prefs.inlineCalculatorEnabled)
             put("perAppLanguage", prefs.perAppLanguage)
             put("dynamicHitbox", prefs.dynamicHitbox)
+            put("clipboardSuggestionEnabled", prefs.clipboardSuggestionEnabled)
+            put("recomposeOnBackspace", prefs.recomposeOnBackspace)
+            put("autoCorrectOnSpace", prefs.autoCorrectOnSpace)
+            put("aiAutoSuggestStyle", prefs.aiAutoSuggestStyle)
+            put("aiGeminiTranslate", prefs.aiGeminiTranslate)
             put("incognitoMode", prefs.incognitoMode)
             put("layoutMode", prefs.layoutMode)
             put("keyHeightDp", prefs.keyHeightDp)
@@ -92,6 +97,11 @@ object SettingsBackupManager {
                 if (s.has("inlineCalculatorEnabled")) prefs.inlineCalculatorEnabled = s.getBoolean("inlineCalculatorEnabled")
                 if (s.has("perAppLanguage")) prefs.perAppLanguage = s.getBoolean("perAppLanguage")
                 if (s.has("dynamicHitbox")) prefs.dynamicHitbox = s.getBoolean("dynamicHitbox")
+                if (s.has("clipboardSuggestionEnabled")) prefs.clipboardSuggestionEnabled = s.getBoolean("clipboardSuggestionEnabled")
+                if (s.has("recomposeOnBackspace")) prefs.recomposeOnBackspace = s.getBoolean("recomposeOnBackspace")
+                if (s.has("autoCorrectOnSpace")) prefs.autoCorrectOnSpace = s.getBoolean("autoCorrectOnSpace")
+                if (s.has("aiAutoSuggestStyle")) prefs.aiAutoSuggestStyle = s.getBoolean("aiAutoSuggestStyle")
+                if (s.has("aiGeminiTranslate")) prefs.aiGeminiTranslate = s.getBoolean("aiGeminiTranslate")
                 if (s.has("incognitoMode")) prefs.incognitoMode = s.getBoolean("incognitoMode")
                 if (s.has("layoutMode")) prefs.layoutMode = s.getInt("layoutMode")
                 if (s.has("keyHeightDp")) prefs.keyHeightDp = s.getInt("keyHeightDp")

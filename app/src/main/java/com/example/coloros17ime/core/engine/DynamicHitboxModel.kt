@@ -10,6 +10,15 @@ object DynamicHitboxModel {
         val lower = composingWord.lowercase()
         val last = lower.last()
 
+        val trieNext = DictionaryManager.getValidNextLetters(lower, isVietnamese)
+        if (trieNext.isNotEmpty()) {
+            return if (isVietnamese && VietnameseInputEngine.getBaseVowel(last) != null) {
+                trieNext + telexMods
+            } else {
+                trieNext
+            }
+        }
+
         if (!isVietnamese) {
             return when (last) {
                 'q' -> setOf("u")

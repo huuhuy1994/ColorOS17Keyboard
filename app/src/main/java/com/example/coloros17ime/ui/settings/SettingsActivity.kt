@@ -508,6 +508,11 @@ class SettingsActivity : AppCompatActivity() {
         bindSwitch(R.id.sw_telex_extended, prefs.telexExtended) { prefs.telexExtended = it }
         bindSwitch(R.id.sw_auto_restore_en, prefs.autoRestoreEnglish) { prefs.autoRestoreEnglish = it }
         bindSwitch(R.id.sw_dynamic_hitbox, prefs.dynamicHitbox) { prefs.dynamicHitbox = it }
+        bindSwitch(R.id.sw_clipboard_suggestion, prefs.clipboardSuggestionEnabled) { prefs.clipboardSuggestionEnabled = it }
+        bindSwitch(R.id.sw_recompose_backspace, prefs.recomposeOnBackspace) { prefs.recomposeOnBackspace = it }
+        bindSwitch(R.id.sw_autocorrect_space, prefs.autoCorrectOnSpace) { prefs.autoCorrectOnSpace = it }
+        bindSwitch(R.id.sw_ai_auto_style, prefs.aiAutoSuggestStyle) { prefs.aiAutoSuggestStyle = it }
+        bindSwitch(R.id.sw_ai_gemini_translate, prefs.aiGeminiTranslate) { prefs.aiGeminiTranslate = it }
         bindSwitch(R.id.sw_incognito_mode, prefs.incognitoMode) { prefs.incognitoMode = it }
     }
 
@@ -531,7 +536,7 @@ class SettingsActivity : AppCompatActivity() {
             Toast.makeText(this, "Đã lưu gõ tắt & Mẫu câu nhanh", Toast.LENGTH_SHORT).show()
         }
         findViewById<Button>(R.id.btn_export_json).setOnClickListener {
-            exportJsonLauncher.launch("ColorOS17Keyboard-v15-backup.json")
+            exportJsonLauncher.launch("ColorOS17Keyboard-v17-backup.json")
         }
         findViewById<Button>(R.id.btn_import_json).setOnClickListener {
             importJsonLauncher.launch(arrayOf("application/json", "text/plain"))
@@ -697,7 +702,7 @@ class SettingsActivity : AppCompatActivity() {
             R.id.sw_number_row, R.id.sw_quick_action_row, R.id.sw_auto_cap,
             R.id.sw_double_space, R.id.sw_auto_abc_space, R.id.sw_key_preview,
             R.id.sw_new_style_tone, R.id.sw_telex_extended, R.id.sw_auto_restore_en,
-            R.id.sw_dynamic_hitbox, R.id.sw_incognito_mode
+            R.id.sw_dynamic_hitbox, R.id.sw_clipboard_suggestion, R.id.sw_recompose_backspace, R.id.sw_autocorrect_space, R.id.sw_ai_auto_style, R.id.sw_ai_gemini_translate, R.id.sw_incognito_mode
         ).forEach { findViewById<Switch>(it).setTextColor(primaryText) }
 
         listOf(

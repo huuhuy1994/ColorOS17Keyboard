@@ -1,5 +1,7 @@
 package com.example.coloros17ime
 
+import android.content.ClipData
+import android.content.ClipDescription
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
@@ -25,6 +27,7 @@ import android.widget.LinearLayout
 import android.widget.Toast
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import com.example.coloros17ime.core.engine.ClipboardSuggestionHelper
 import com.example.coloros17ime.core.engine.DictionaryManager
 import com.example.coloros17ime.core.engine.DynamicHitboxModel
 import com.example.coloros17ime.core.engine.GlideTypingDecoder
@@ -82,6 +85,11 @@ class ColorOS17IME : InputMethodService(),
     private var lastSpaceTapTime = 0L
     private var lastShiftTapTime = 0L
     private var lastCommittedWord = ""
+    private var secondLastCommittedWord = ""
+    private var lastSeenClipSignature: String? = null
+    private var lastSeenClipTimeMs: Long = 0L
+    private var dismissedClipSignature: String? = null
+    private var clipboardManagerRef: ClipboardManager? = null
     private var pendingUndo: UndoState? = null
     private var lastGlideCommittedWord: String? = null
     private var lastGlideTotalLen: Int = 0
@@ -122,6 +130,15 @@ class ColorOS17IME : InputMethodService(),
             }
         } else null
 
+    private val primaryClipChangedListener = ClipboardManager.OnPrimaryClipChangedListener {
+        uiHandler.post {
+            try {
+                onPrimaryClipboardChanged()
+            } catch (_: Throwable) {
+            }
+        }
+    }
+
     private val prefListener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
         if (key == "last_ime_hw_blur_active") return@OnSharedPreferenceChangeListener
         uiHandler.removeCallbacks(refreshUiRunnable)
@@ -135,6 +152,11 @@ class ColorOS17IME : InputMethodService(),
         soundEngine = GlassSoundEngine()
         voiceController = VoiceInputController(this, this)
         prefs.registerListener(prefListener)
+        try {
+            clipboardManagerRef = getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+            clipboardManagerRef?.addPrimaryClipChangedListener(primaryClipChangedListener)
+        } catch (_: Throwable) {
+        }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && crossWindowBlurListener != null) {
             try {
                 val wm = getSystemService(Context.WINDOW_SERVICE) as? WindowManager
@@ -148,6 +170,10 @@ class ColorOS17IME : InputMethodService(),
     override fun onDestroy() {
         uiHandler.removeCallbacks(refreshUiRunnable)
         prefs.unregisterListener(prefListener)
+        try {
+            clipboardManagerRef?.removePrimaryClipChangedListener(primaryClipChangedListener)
+        } catch (_: Throwable) {
+        }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && crossWindowBlurListener != null) {
             try {
                 val wm = getSystemService(Context.WINDOW_SERVICE) as? WindowManager
@@ -213,7 +239,9 @@ class ColorOS17IME : InputMethodService(),
             onEditCommand = { cmd, selecting -> handleTextEditCommand(cmd, selecting) },
             onClearRecentClipboard = { clipboardHistory.clear() },
             onGrabContextText = { grabContextTextForTool() },
-            onReplaceContextText = { newText, wasSel, origLen -> replaceContextTextFromTool(newText, wasSel, origLen) }
+            onReplaceContextText = { newText, wasSel, origLen -> replaceContextTextFromTool(newText, wasSel, origLen) },
+            onGrabClipboardText = { grabLatestClipboardText() },
+            onCopyText = { text -> copyTextToClipboard(text) }
         )
 
         toolbar = ToolbarController(
@@ -307,7 +335,7 @@ class ColorOS17IME : InputMethodService(),
                 if (ic != null) {
                     replaceComposingWithCommittedText(ic, "$chosen ", composingWord.toString())
                 }
-                lastCommittedWord = chosen
+                recordCommittedContext(chosen)
                 DictionaryManager.recordLearnedWordDebounced(chosen, prev, prefs, isPasswordField || isIncognitoEffective)
                 clearComposingState()
                 updateAutoCapitalization()
@@ -317,11 +345,17 @@ class ColorOS17IME : InputMethodService(),
                 onHaptic(HapticFeedbackEngine.Intensity.LETTER)
                 replaceLastGlideWord(altWord)
             },
-            onSmartActionPaste = { payload ->
+            onSmartActionPaste = { payload, sig ->
                 onHaptic(HapticFeedbackEngine.Intensity.SPECIAL)
+                if (sig != null) dismissedClipSignature = sig
                 clearUndoAndGlide()
                 commitComposing()
                 currentInputConnection?.commitText(payload, 1)
+                updateAutoCapitalization()
+            },
+            onSmartActionDismiss = { sig ->
+                onHaptic(HapticFeedbackEngine.Intensity.GESTURE_TICK)
+                if (sig != null) dismissedClipSignature = sig
             },
             onUndoTriggered = {
                 onHaptic(HapticFeedbackEngine.Intensity.SPECIAL)
@@ -465,6 +499,13 @@ class ColorOS17IME : InputMethodService(),
                 checkSmartClipboardSuggestion()
             }
             updateAutoCapitalization()
+        }
+    }
+
+    override fun onWindowShown() {
+        super.onWindowShown()
+        if (::rootView.isInitialized && !isIncognitoEffective && composingWord.isEmpty()) {
+            checkSmartClipboardSuggestion()
         }
     }
 
@@ -1242,8 +1283,27 @@ class ColorOS17IME : InputMethodService(),
             }
         } else {
             clearUndoAndGlide()
-            // Native KEYCODE_DEL cleanly handles emojis (surrogate pairs) & any unexposed selection
+            val shouldRecompose = prefs.recomposeOnBackspace &&
+                !isPasswordField &&
+                keyboardMode == KeyboardMode.QWERTY &&
+                (prefs.inputMode == 0 || prefs.inputMode == 1)
+            val beforeDel = if (shouldRecompose) ic.getTextBeforeCursor(26, 0)?.toString().orEmpty() else ""
+
             sendDownUpKeyEvents(KeyEvent.KEYCODE_DEL)
+
+            if (shouldRecompose && beforeDel.length >= 2 && beforeDel.last() == ' ') {
+                val prevToken = beforeDel.dropLast(1).takeLastWhile { it.isLetter() }
+                if (prevToken.length in 1..10 && VietnameseInputEngine.isValidVietnameseStructureSoFar(prevToken)) {
+                    composingWord.clear()
+                    composingWord.append(prevToken)
+                    rawComposingWord.clear()
+                    rawComposingWord.append(prevToken)
+                    wordHistoryStack.clear()
+                    editorHasComposingSpan = false
+                    updateDynamicHitbox()
+                    updateSuggestionBar()
+                }
+            }
             updateAutoCapitalization()
         }
     }
@@ -1310,6 +1370,16 @@ class ColorOS17IME : InputMethodService(),
             val raw = rawComposingWord.toString()
             val restored = if (allowAutoRestore) {
                 VietnameseInputEngine.autoRestoreIfInvalidVietnamese(composed, raw, currentEngineConfig())
+                    ?: if (prefs.autoCorrectOnSpace && !isPasswordField) {
+                        DictionaryManager.findAutoCorrectCandidate(
+                            composed = composed,
+                            raw = raw,
+                            previousWord = lastCommittedWord,
+                            storedLearnedWeights = prefs.getLearnedWordWeights(),
+                            dualLanguage = prefs.dualLanguageSuggestions,
+                            englishOnly = prefs.inputMode == 2
+                        )
+                    } else null
             } else null
             val finalWord = restored ?: composed
             val ic = currentInputConnection
@@ -1327,7 +1397,7 @@ class ColorOS17IME : InputMethodService(),
                 }
             }
             val prev = lastCommittedWord
-            lastCommittedWord = finalWord
+            recordCommittedContext(finalWord)
             DictionaryManager.recordLearnedWordDebounced(finalWord, prev, prefs, isPasswordField || isIncognitoEffective)
             TypingStatsTracker.recordCommittedWord(finalWord, isGlide = false, disabled = isPasswordField || isIncognitoEffective)
         }
@@ -1357,7 +1427,10 @@ class ColorOS17IME : InputMethodService(),
             storedLearnedWeights = prefs.getLearnedWordWeights(),
             limit = 5,
             dualLanguage = prefs.dualLanguageSuggestions,
-            englishOnly = prefs.inputMode == 2
+            englishOnly = prefs.inputMode == 2,
+            previousWord = lastCommittedWord,
+            twoWordsAgo = secondLastCommittedWord,
+            storedBigrams = prefs.getLearnedBigrams()
         )
 
         val unique = LinkedHashSet<String>()
@@ -1381,47 +1454,93 @@ class ColorOS17IME : InputMethodService(),
             if (isIncognitoEffective) suggestions.showIncognitoBanner() else suggestions.hide()
             return
         }
-        val preds = DictionaryManager.predictNextWords(lastCommittedWord, prefs.getLearnedBigrams())
+        val preds = DictionaryManager.predictNextWords(lastCommittedWord, prefs.getLearnedBigrams(), secondLastWord = secondLastCommittedWord)
         if (preds.size >= 3) suggestions.showSuggestions(preds[0], preds[1], preds[2])
     }
 
+    private fun readSafeClipboardText(): String? {
+        if (isIncognitoEffective) return null
+        return try {
+            val cm = clipboardManagerRef ?: (getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager) ?: return null
+            val clipData = cm.primaryClip ?: return null
+            if (clipData.itemCount <= 0) return null
+            // Respect Android 13+ EXTRA_IS_SENSITIVE (copied passwords) so secrets are never exposed on suggestion bar
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                val isSensitive = clipData.description?.extras?.getBoolean(ClipDescription.EXTRA_IS_SENSITIVE, false) == true
+                if (isSensitive) return null
+            }
+            clipData.getItemAt(0)?.coerceToText(this)?.toString()?.trim()?.takeIf { it.isNotEmpty() }
+        } catch (_: Throwable) {
+            null
+        }
+    }
+
+    private fun onPrimaryClipboardChanged() {
+        if (isIncognitoEffective) return
+        val text = readSafeClipboardText() ?: return
+        clipboardHistory.remove(text)
+        clipboardHistory.add(0, text)
+        if (clipboardHistory.size > 14) clipboardHistory.removeAt(clipboardHistory.lastIndex)
+
+        val sig = ClipboardSuggestionHelper.computeSignature(text)
+        lastSeenClipSignature = sig
+        lastSeenClipTimeMs = SystemClock.uptimeMillis()
+        // Explicit new copy always re-enables the quick suggestion chip even if same text was copied again
+        dismissedClipSignature = null
+
+        if (::suggestions.isInitialized && composingWord.isEmpty() && !isPasswordField && prefs.clipboardSuggestionEnabled) {
+            val chip = ClipboardSuggestionHelper.classify(text) ?: return
+            suggestions.showSmartClipboardChip(chip.badge, chip.preview, chip.payload, chip.signature)
+        }
+    }
+
     private fun checkSmartClipboardSuggestion() {
-        if (composingWord.isNotEmpty() || isIncognitoEffective) return
-        val cm = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-        val clip = cm.primaryClip?.getItemAt(0)?.coerceToText(this)?.toString()?.trim().orEmpty()
-        if (clip.isEmpty()) {
-            suggestions.hide()
+        if (!::suggestions.isInitialized || composingWord.isNotEmpty() || isIncognitoEffective) return
+        if (!prefs.clipboardSuggestionEnabled || isPasswordField) {
+            if (suggestions.isShowingSmartPaste) suggestions.hide()
             return
         }
-        otpRegex.find(clip)?.value?.let { otp ->
-            suggestions.showSmartClipboardChip("✦ OTP", otp, otp)
+        val clip = readSafeClipboardText()
+        if (clip.isNullOrEmpty()) {
+            if (suggestions.isShowingSmartPaste) suggestions.hide()
             return
         }
-        urlRegex.find(clip)?.value?.let { url ->
-            val shortUrl = url.removePrefix("https://").removePrefix("http://").take(20)
-            suggestions.showSmartClipboardChip("🔗 Link", shortUrl, url)
+
+        // Also keep clipboardHistory up-to-date when text was copied before keyboard opened
+        if (clipboardHistory.firstOrNull() != clip) {
+            clipboardHistory.remove(clip)
+            clipboardHistory.add(0, clip)
+            if (clipboardHistory.size > 14) clipboardHistory.removeAt(clipboardHistory.lastIndex)
+        }
+
+        val chip = ClipboardSuggestionHelper.classify(clip)
+        if (chip == null) {
+            if (suggestions.isShowingSmartPaste) suggestions.hide()
             return
         }
-        emailRegex.find(clip)?.value?.let { email ->
-            suggestions.showSmartClipboardChip("✉️ Email", email.take(20), email)
+
+        val now = SystemClock.uptimeMillis()
+        if (chip.signature != lastSeenClipSignature) {
+            lastSeenClipSignature = chip.signature
+            lastSeenClipTimeMs = now
+        }
+
+        // Hide if user already pasted or tapped "✕ Ẩn" on this exact clip, or clip is older than 10 minutes
+        val expired = lastSeenClipTimeMs > 0L && (now - lastSeenClipTimeMs) > 600_000L
+        if (chip.signature == dismissedClipSignature || expired) {
+            if (suggestions.isShowingSmartPaste) suggestions.hide()
             return
         }
-        phoneRegex.find(clip)?.value?.let { phone ->
-            suggestions.showSmartClipboardChip("📞 SĐT", phone, phone)
-            return
-        }
-        suggestions.hide()
+
+        suggestions.showSmartClipboardChip(chip.badge, chip.preview, chip.payload, chip.signature)
     }
 
     private fun captureClipboard() {
         if (isIncognitoEffective) return
-        val cm = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-        val text = cm.primaryClip?.getItemAt(0)?.coerceToText(this)?.toString()?.trim()
-        if (!text.isNullOrEmpty()) {
-            clipboardHistory.remove(text)
-            clipboardHistory.add(0, text)
-            if (clipboardHistory.size > 14) clipboardHistory.removeAt(clipboardHistory.lastIndex)
-        }
+        val text = readSafeClipboardText() ?: return
+        clipboardHistory.remove(text)
+        clipboardHistory.add(0, text)
+        if (clipboardHistory.size > 14) clipboardHistory.removeAt(clipboardHistory.lastIndex)
     }
 
     private fun updateAutoCapitalization() {
@@ -1437,13 +1556,38 @@ class ColorOS17IME : InputMethodService(),
         }
     }
 
+    private fun recordCommittedContext(word: String) {
+        val cleaned = word.trim()
+        if (cleaned.isNotEmpty()) {
+            secondLastCommittedWord = lastCommittedWord
+            lastCommittedWord = cleaned
+        }
+    }
+
+    private fun grabLatestClipboardText(): String {
+        if (isIncognitoEffective) return ""
+        return readSafeClipboardText() ?: clipboardHistory.firstOrNull().orEmpty()
+    }
+
+    private fun copyTextToClipboard(text: String) {
+        try {
+            val cm = clipboardManagerRef ?: (getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager)
+            cm.setPrimaryClip(ClipData.newPlainText("ColorOS17 AI", text))
+            Toast.makeText(this, "Đã sao chép kết quả AI", Toast.LENGTH_SHORT).show()
+        } catch (_: Exception) {
+        }
+    }
+
     private fun grabContextTextForTool(): Pair<String, Boolean> {
         val ic = currentInputConnection ?: return "" to false
+        commitComposing()
         val selected = ic.getSelectedText(0)?.toString()?.trim()
         if (!selected.isNullOrEmpty()) return selected to true
-        val before = ic.getTextBeforeCursor(220, 0)?.toString().orEmpty()
-        val lastLine = before.substringAfterLast('\n').trim()
-        return lastLine to false
+        val before = ic.getTextBeforeCursor(260, 0)?.toString().orEmpty()
+        val after = ic.getTextAfterCursor(140, 0)?.toString().orEmpty()
+        val lineBefore = before.substringAfterLast('\n')
+        val lineAfter = after.substringBefore('\n')
+        return (lineBefore + lineAfter).trim() to false
     }
 
     private fun replaceContextTextFromTool(newText: String, wasSelected: Boolean, origLen: Int) {
@@ -1452,11 +1596,23 @@ class ColorOS17IME : InputMethodService(),
             ic.commitText(newText, 1)
             return
         }
-        val before = ic.getTextBeforeCursor(220, 0)?.toString().orEmpty()
-        val lastLine = before.substringAfterLast('\n')
-        val delLen = lastLine.length.coerceAtLeast(origLen).coerceAtMost(before.length)
-        if (delLen > 0) ic.deleteSurroundingText(delLen, 0)
-        ic.commitText(newText, 1)
+        val before = ic.getTextBeforeCursor(260, 0)?.toString().orEmpty()
+        val after = ic.getTextAfterCursor(140, 0)?.toString().orEmpty()
+        val lineBefore = before.substringAfterLast('\n')
+        val lineAfter = after.substringBefore('\n')
+        val delBefore = lineBefore.length.coerceAtMost(before.length)
+        val delAfter = lineAfter.length.coerceAtMost(after.length)
+        ic.beginBatchEdit()
+        try {
+            if (delBefore > 0 || delAfter > 0) {
+                ic.deleteSurroundingText(delBefore, delAfter)
+            } else if (origLen > 0) {
+                ic.deleteSurroundingText(origLen.coerceAtMost(before.length), 0)
+            }
+            ic.commitText(newText, 1)
+        } finally {
+            ic.endBatchEdit()
+        }
     }
 
     private fun dpToPx(dp: Float): Int =

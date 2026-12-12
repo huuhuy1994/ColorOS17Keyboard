@@ -13,6 +13,7 @@ import android.widget.ScrollView
 import android.widget.TextView
 import com.example.coloros17ime.KeyboardPrefs
 import com.example.coloros17ime.core.ai.InlineTranslateEngine
+import com.example.coloros17ime.core.ai.SentenceIntentAnalyzer
 import com.example.coloros17ime.core.ai.SmartRewriteEngine
 import com.example.coloros17ime.ui.theme.GlassPalette
 
@@ -26,7 +27,9 @@ class OverlayPanelController(
     private val onEditCommand: (String, Boolean) -> Unit,
     private val onClearRecentClipboard: () -> Unit,
     private val onGrabContextText: () -> Pair<String, Boolean>,
-    private val onReplaceContextText: (newText: String, wasSelected: Boolean, origLen: Int) -> Unit
+    private val onReplaceContextText: (newText: String, wasSelected: Boolean, origLen: Int) -> Unit,
+    private val onGrabClipboardText: () -> String = { "" },
+    private val onCopyText: (String) -> Unit = {}
 ) {
     enum class ActivePanel { NONE, EMOJI, TEXT_EDIT, CLIPBOARD, TRANSLATE, AI_REWRITE }
 
@@ -43,12 +46,19 @@ class OverlayPanelController(
     private var translateSourceText = ""
     private var translateWasSelected = false
     private var translateOutputText = ""
+    private var translateEngineLabel = ""
     private var translateBusy = false
 
     private var selectedRewriteStyle = SmartRewriteEngine.Style.GRAMMAR
     private var rewriteSourceText = ""
     private var rewriteWasSelected = false
+    private var rewriteFromClipboard = false
     private var rewriteOutputText = ""
+    private var rewriteAlternatives: List<String> = emptyList()
+    private var rewriteAnalysis: SentenceIntentAnalyzer.SentenceAnalysis? = null
+    private var rewriteEngineLabel = ""
+    private var rewriteStatusNote: String? = null
+    private var rewriteVariationIndex = 0
     private var rewriteBusy = false
 
     private val emojiTabs = listOf(
@@ -95,13 +105,20 @@ class OverlayPanelController(
             return
         }
         val (src, wasSel) = onGrabContextText()
-        translateSourceText = src
-        translateWasSelected = wasSel
+        val effectiveSrc = src.ifBlank { onGrabClipboardText() }
+        translateSourceText = effectiveSrc
+        translateWasSelected = wasSel && src.isNotBlank()
         translateOutputText = ""
+        translateEngineLabel = ""
         translateBusy = false
+        if (effectiveSrc.isNotBlank()) {
+            val analysis = SentenceIntentAnalyzer.analyze(effectiveSrc)
+            if (analysis.isLikelyEnglish && selectedTranslatePairIdx == 0) selectedTranslatePairIdx = 1
+            else if (!analysis.isLikelyEnglish && selectedTranslatePairIdx == 1) selectedTranslatePairIdx = 0
+        }
         activePanel = ActivePanel.TRANSLATE
         renderActivePanel()
-        if (src.isNotBlank()) runTranslateNow()
+        if (effectiveSrc.isNotBlank()) runTranslateNow()
     }
 
     fun toggleAiRewrite() {
@@ -111,13 +128,37 @@ class OverlayPanelController(
                 return
             }
             val (src, wasSel) = onGrabContextText()
-            rewriteSourceText = src
-            rewriteWasSelected = wasSel
+            val clipText = onGrabClipboardText()
+            rewriteVariationIndex = 0
             rewriteOutputText = ""
+            rewriteAlternatives = emptyList()
+            rewriteStatusNote = null
+            rewriteEngineLabel = ""
             rewriteBusy = false
+
+            if (src.isNotBlank()) {
+                rewriteSourceText = src
+                rewriteWasSelected = wasSel
+                rewriteFromClipboard = false
+                val analysis = SentenceIntentAnalyzer.analyze(src)
+                rewriteAnalysis = analysis
+                if (prefs.aiAutoSuggestStyle) selectedRewriteStyle = analysis.recommendedStyle
+            } else if (clipText.isNotBlank()) {
+                rewriteSourceText = clipText
+                rewriteWasSelected = false
+                rewriteFromClipboard = true
+                rewriteAnalysis = SentenceIntentAnalyzer.analyze(clipText)
+                selectedRewriteStyle = SmartRewriteEngine.Style.SMART_REPLY
+            } else {
+                rewriteSourceText = ""
+                rewriteWasSelected = false
+                rewriteFromClipboard = false
+                rewriteAnalysis = null
+            }
+
             activePanel = ActivePanel.AI_REWRITE
             renderActivePanel()
-            if (src.isNotBlank()) runRewriteNow()
+            if (rewriteSourceText.isNotBlank()) runRewriteNow()
         } catch (_: Exception) {
             rewriteBusy = false
             rewriteOutputText = "Không thể khởi chạy AI lúc này, hãy thử lại."
@@ -126,13 +167,21 @@ class OverlayPanelController(
     }
 
     private fun runTranslateNow() {
-        val pair = InlineTranslateEngine.supportedPairs[selectedTranslatePairIdx]
+        val pair = InlineTranslateEngine.supportedPairs.getOrElse(selectedTranslatePairIdx) {
+            InlineTranslateEngine.supportedPairs[0]
+        }
         translateBusy = true
         translateOutputText = "Đang dịch (${pair.label})..."
         renderActivePanel()
-        InlineTranslateEngine.translateAsync(translateSourceText, pair) { result, _ ->
+        InlineTranslateEngine.translateDetailedAsync(
+            text = translateSourceText,
+            pair = pair,
+            optionalGeminiApiKey = prefs.geminiApiKey,
+            useGeminiAi = prefs.aiGeminiTranslate
+        ) { res ->
             translateBusy = false
-            translateOutputText = result
+            translateOutputText = res.translated
+            translateEngineLabel = res.engineLabel
             if (activePanel == ActivePanel.TRANSLATE) renderActivePanel()
         }
     }
@@ -140,15 +189,25 @@ class OverlayPanelController(
     private fun runRewriteNow() {
         try {
             rewriteBusy = true
-            rewriteOutputText = "Đang tối ưu câu (${selectedRewriteStyle.label})..."
+            rewriteStatusNote = null
+            rewriteOutputText = if (selectedRewriteStyle == SmartRewriteEngine.Style.SMART_REPLY) {
+                "Đang tạo 3 gợi ý trả lời thông minh..."
+            } else {
+                "Đang tối ưu câu (${selectedRewriteStyle.label})..."
+            }
             renderActivePanel()
-            SmartRewriteEngine.rewriteAsync(
+            SmartRewriteEngine.rewriteDetailedAsync(
                 input = rewriteSourceText,
                 style = selectedRewriteStyle,
-                optionalGeminiApiKey = prefs.geminiApiKey
-            ) { result ->
+                optionalGeminiApiKey = prefs.geminiApiKey,
+                variationIndex = rewriteVariationIndex
+            ) { res ->
                 rewriteBusy = false
-                rewriteOutputText = result
+                rewriteOutputText = res.primaryText
+                rewriteAlternatives = res.alternatives
+                rewriteAnalysis = res.analysis
+                rewriteEngineLabel = res.engineLabel
+                rewriteStatusNote = res.statusNote
                 if (activePanel == ActivePanel.AI_REWRITE) renderActivePanel()
             }
         } catch (_: Exception) {
@@ -464,10 +523,14 @@ class OverlayPanelController(
     }
 
     private fun buildTranslatePanel(p: GlassPalette) {
-        // Language pair selector pills
+        val topBar = LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(34f))
+        }
         val pairScroll = HorizontalScrollView(context).apply {
             isHorizontalScrollBarEnabled = false
-            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(34f))
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f)
         }
         val pairRow = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -494,9 +557,24 @@ class OverlayPanelController(
             pairRow.addView(pill)
         }
         pairScroll.addView(pairRow)
-        container.addView(pairScroll)
 
-        // Content card: Source + Result
+        val swapBtn = TextView(context).apply {
+            text = "⇄"
+            gravity = Gravity.CENTER
+            textSize = 14f
+            typeface = Typeface.DEFAULT_BOLD
+            setTextColor(p.textPrimary)
+            background = makePill(p.keySpecialTop, p.keyBorderTop, 11f)
+            layoutParams = LinearLayout.LayoutParams(dp(34f), dp(30f)).apply { marginStart = dp(4f) }
+            setOnClickListener {
+                selectedTranslatePairIdx = InlineTranslateEngine.findReversePairIndex(selectedTranslatePairIdx)
+                if (translateSourceText.isNotBlank()) runTranslateNow() else renderActivePanel()
+            }
+        }
+        topBar.addView(pairScroll)
+        topBar.addView(swapBtn)
+        container.addView(topBar)
+
         val bodyScroll = ScrollView(context).apply {
             layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f).apply {
                 topMargin = dp(5f)
@@ -506,32 +584,33 @@ class OverlayPanelController(
 
         if (translateSourceText.isBlank()) {
             val hint = TextView(context).apply {
-                text = "🌐 Gõ hoặc bôi đen văn bản trong ô nhập, sau đó chạm nút Dịch để dịch tức thì."
+                text = "🌐 Gõ, bôi đen hoặc Sao chép đoạn văn bản rồi bấm Dịch — tự nhận diện ngôn ngữ & hỗ trợ Gemini AI."
                 gravity = Gravity.CENTER
                 setTextColor(p.textSecondary)
-                textSize = 13f
-                setPadding(dp(14f), dp(24f), dp(14f), dp(24f))
+                textSize = 12.5f
+                setPadding(dp(14f), dp(22f), dp(14f), dp(22f))
             }
             bodyCol.addView(hint)
         } else {
+            val tag = translateEngineLabel.ifBlank { "🌐 Dịch nhanh" }
             val srcCard = TextView(context).apply {
-                text = "Gốc: $translateSourceText"
+                text = "$tag · Gốc: $translateSourceText"
                 setTextColor(p.textSecondary)
-                textSize = 12f
+                textSize = 11.5f
                 maxLines = 2
-                setPadding(dp(10f), dp(6f), dp(10f), dp(6f))
+                setPadding(dp(10f), dp(5f), dp(10f), dp(5f))
                 background = makePill(p.keySpecialTop, p.keyBorderTop, 10f)
                 layoutParams = LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT,
                     LinearLayout.LayoutParams.WRAP_CONTENT
-                ).apply { bottomMargin = dp(6f) }
+                ).apply { bottomMargin = dp(5f) }
             }
             val outCard = TextView(context).apply {
                 text = translateOutputText.ifBlank { "Chạm 'Dịch lại' để dịch..." }
                 setTextColor(p.textPrimary)
-                textSize = 14.5f
+                textSize = 14f
                 typeface = Typeface.DEFAULT_BOLD
-                setPadding(dp(12f), dp(10f), dp(12f), dp(10f))
+                setPadding(dp(12f), dp(9f), dp(12f), dp(9f))
                 background = makePill(p.keyNormalTop, p.keyAccentStart, 12f)
                 layoutParams = LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT,
@@ -544,7 +623,6 @@ class OverlayPanelController(
         bodyScroll.addView(bodyCol)
         container.addView(bodyScroll)
 
-        // Footer: ABC + Re-translate + Replace
         val footer = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
@@ -552,16 +630,23 @@ class OverlayPanelController(
                 topMargin = dp(5f)
             }
         }
-        val backBtn = makeFooterPill("ABC", p, accent = false) { close() }
-        val refreshBtn = makeFooterPill("Dịch lại", p, accent = false) {
+        val backBtn = makeCompactFooterPill("ABC", p, accent = false, weight = 0.72f) { close() }
+        val refreshBtn = makeCompactFooterPill("↻", p, accent = false, weight = 0.55f) {
             val (s, sel) = onGrabContextText()
-            if (s.isNotBlank()) {
-                translateSourceText = s
-                translateWasSelected = sel
+            val eff = s.ifBlank { onGrabClipboardText() }
+            if (eff.isNotBlank()) {
+                translateSourceText = eff
+                translateWasSelected = sel && s.isNotBlank()
                 runTranslateNow()
             }
         }
-        val applyBtn = makeFooterPill("Thay thế bản dịch", p, accent = true) {
+        val insertBtn = makeCompactFooterPill("Chèn thêm", p, accent = false, weight = 1f) {
+            if (!translateBusy && translateOutputText.isNotBlank() && !translateOutputText.startsWith("[")) {
+                onInsertText(translateOutputText)
+                close()
+            }
+        }
+        val applyBtn = makeCompactFooterPill("Thay thế", p, accent = true, weight = 1.2f) {
             if (!translateBusy && translateOutputText.isNotBlank() && !translateOutputText.startsWith("[")) {
                 onReplaceContextText(translateOutputText, translateWasSelected, translateSourceText.length)
                 close()
@@ -569,81 +654,161 @@ class OverlayPanelController(
         }
         footer.addView(backBtn)
         footer.addView(refreshBtn)
+        footer.addView(insertBtn)
         footer.addView(applyBtn)
         container.addView(footer)
     }
 
     private fun buildAiRewritePanel(p: GlassPalette) {
+        val styleScroll = HorizontalScrollView(context).apply {
+            isHorizontalScrollBarEnabled = false
+            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(34f))
+        }
         val styleRow = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(34f))
         }
         SmartRewriteEngine.Style.values().forEach { style ->
             val selected = style == selectedRewriteStyle
+            val isRecommended = rewriteAnalysis?.recommendedStyle == style && !selected && !rewriteFromClipboard
             val pill = TextView(context).apply {
-                text = style.label
+                text = if (isRecommended) "✦ ${style.label}" else style.label
                 gravity = Gravity.CENTER
                 textSize = 11.5f
-                typeface = if (selected) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
+                typeface = if (selected || isRecommended) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
                 setTextColor(if (selected) p.textOnAccent else p.textPrimary)
-                background = makePill(if (selected) p.keyAccentStart else p.keySpecialTop, p.keyBorderTop, 11f)
-                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f).apply {
-                    setMargins(dp(2f), dp(2f), dp(2f), dp(2f))
-                }
+                setPadding(dp(11f), dp(5f), dp(11f), dp(5f))
+                background = makePill(
+                    if (selected) p.keyAccentStart else p.keySpecialTop,
+                    if (isRecommended) p.keyAccentStart else p.keyBorderTop,
+                    11f
+                )
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply { marginEnd = dp(5f) }
                 setOnClickListener {
                     selectedRewriteStyle = style
+                    rewriteVariationIndex = 0
+                    if (style == SmartRewriteEngine.Style.SMART_REPLY && rewriteSourceText.isBlank()) {
+                        val clip = onGrabClipboardText()
+                        if (clip.isNotBlank()) {
+                            rewriteSourceText = clip
+                            rewriteFromClipboard = true
+                            rewriteWasSelected = false
+                        }
+                    }
                     if (rewriteSourceText.isNotBlank()) runRewriteNow() else renderActivePanel()
                 }
             }
             styleRow.addView(pill)
         }
-        container.addView(styleRow)
+        styleScroll.addView(styleRow)
+        container.addView(styleScroll)
 
         val bodyScroll = ScrollView(context).apply {
             layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f).apply {
-                topMargin = dp(5f)
+                topMargin = dp(4f)
             }
         }
         val bodyCol = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
 
         if (rewriteSourceText.isBlank()) {
             val hint = TextView(context).apply {
-                text = "✨ Gõ câu hoặc bôi đen đoạn văn bản, rồi bấm AI để sửa chính tả, viết lịch sự hoặc rút gọn."
+                text = "✨ Gõ câu cần chỉnh văn phong, viết vài từ ý chính rồi chọn 'Mở rộng', hoặc Sao chép tin nhắn đến rồi chọn 'Trả lời' để nhận 3 gợi ý 1 chạm."
                 gravity = Gravity.CENTER
                 setTextColor(p.textSecondary)
-                textSize = 13f
-                setPadding(dp(14f), dp(24f), dp(14f), dp(24f))
+                textSize = 12.5f
+                setPadding(dp(14f), dp(20f), dp(14f), dp(20f))
             }
             bodyCol.addView(hint)
         } else {
-            val engineTag = if (prefs.geminiApiKey.isNotBlank()) "✦ Gemini AI" else "✦ AI Ngoại tuyến (Tức thì)"
-            val srcCard = TextView(context).apply {
-                text = "$engineTag · Gốc: $rewriteSourceText"
+            val analysis = rewriteAnalysis
+            val engineTag = rewriteEngineLabel.ifBlank {
+                if (prefs.geminiApiKey.isNotBlank()) "✦ Gemini AI" else "✦ AI Ngoại tuyến"
+            }
+            val srcPrefix = if (rewriteFromClipboard) "📋 Tin nhắn đã chép" else "Gốc"
+            val intentLine = if (analysis != null) {
+                val recHint = if (analysis.recommendedStyle != selectedRewriteStyle && !rewriteFromClipboard) {
+                    " · Gợi ý: ${analysis.recommendedStyle.label}"
+                } else ""
+                "$engineTag · ${analysis.summaryHint}$recHint"
+            } else engineTag
+
+            val statusBanner = TextView(context).apply {
+                text = if (!rewriteStatusNote.isNullOrBlank()) "$intentLine\n⚠️ $rewriteStatusNote" else intentLine
                 setTextColor(p.textSecondary)
-                textSize = 11.5f
-                maxLines = 2
-                setPadding(dp(10f), dp(6f), dp(10f), dp(6f))
-                background = makePill(p.keySpecialTop, p.keyBorderTop, 10f)
+                textSize = 11f
+                setPadding(dp(10f), dp(4f), dp(10f), dp(4f))
+                background = makePill(p.keySpecialTop, p.keyBorderTop, 9f)
                 layoutParams = LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT,
                     LinearLayout.LayoutParams.WRAP_CONTENT
-                ).apply { bottomMargin = dp(6f) }
+                ).apply { bottomMargin = dp(5f) }
+                setOnClickListener {
+                    val rec = rewriteAnalysis?.recommendedStyle
+                    if (rec != null && rec != selectedRewriteStyle && !rewriteFromClipboard) {
+                        selectedRewriteStyle = rec
+                        rewriteVariationIndex = 0
+                        runRewriteNow()
+                    }
+                }
             }
-            val outCard = TextView(context).apply {
-                text = rewriteOutputText.ifBlank { rewriteSourceText }
-                setTextColor(p.textPrimary)
-                textSize = 14.5f
-                typeface = Typeface.DEFAULT_BOLD
-                setPadding(dp(12f), dp(10f), dp(12f), dp(10f))
-                background = makePill(p.keyNormalTop, p.keyAccentStart, 12f)
-                layoutParams = LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT,
-                    LinearLayout.LayoutParams.WRAP_CONTENT
-                )
+            bodyCol.addView(statusBanner)
+
+            if (selectedRewriteStyle == SmartRewriteEngine.Style.SMART_REPLY) {
+                val incomingCard = TextView(context).apply {
+                    text = "$srcPrefix: \"$rewriteSourceText\""
+                    setTextColor(p.textSecondary)
+                    textSize = 11.5f
+                    maxLines = 2
+                    setPadding(dp(10f), dp(4f), dp(10f), dp(4f))
+                    layoutParams = LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT,
+                        LinearLayout.LayoutParams.WRAP_CONTENT
+                    ).apply { bottomMargin = dp(4f) }
+                }
+                bodyCol.addView(incomingCard)
+
+                val replies = if (rewriteBusy) listOf(rewriteOutputText) else rewriteAlternatives.ifEmpty { listOf(rewriteOutputText) }
+                val badges = listOf("👍 Đồng ý / Lịch sự", "💬 Trao đổi thêm", "🙏 Khéo léo / Báo bận")
+                replies.forEachIndexed { idx, reply ->
+                    val replyCard = TextView(context).apply {
+                        val badge = badges.getOrNull(idx) ?: "✦ Gợi ý ${idx + 1}"
+                        text = if (rewriteBusy) reply else "$badge\n$reply"
+                        setTextColor(p.textPrimary)
+                        textSize = 12.8f
+                        typeface = if (idx == 0) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
+                        setPadding(dp(10f), dp(7f), dp(10f), dp(7f))
+                        background = makePill(p.keyNormalTop, if (idx == 0) p.keyAccentStart else p.keyBorderTop, 11f)
+                        layoutParams = LinearLayout.LayoutParams(
+                            LinearLayout.LayoutParams.MATCH_PARENT,
+                            LinearLayout.LayoutParams.WRAP_CONTENT
+                        ).apply { bottomMargin = dp(5f) }
+                        setOnClickListener {
+                            if (!rewriteBusy && reply.isNotBlank()) {
+                                onInsertText(reply)
+                                close()
+                            }
+                        }
+                    }
+                    bodyCol.addView(replyCard)
+                }
+            } else {
+                val outCard = TextView(context).apply {
+                    text = rewriteOutputText.ifBlank { rewriteSourceText }
+                    setTextColor(p.textPrimary)
+                    textSize = 14f
+                    typeface = Typeface.DEFAULT_BOLD
+                    setPadding(dp(12f), dp(10f), dp(12f), dp(10f))
+                    background = makePill(p.keyNormalTop, p.keyAccentStart, 12f)
+                    layoutParams = LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT,
+                        LinearLayout.LayoutParams.WRAP_CONTENT
+                    )
+                }
+                bodyCol.addView(outCard)
             }
-            bodyCol.addView(srcCard)
-            bodyCol.addView(outCard)
         }
         bodyScroll.addView(bodyCol)
         container.addView(bodyScroll)
@@ -652,19 +817,75 @@ class OverlayPanelController(
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(36f)).apply {
-                topMargin = dp(5f)
+                topMargin = dp(4f)
             }
         }
-        val backBtn = makeFooterPill("ABC", p, accent = false) { close() }
-        val applyBtn = makeFooterPill("Áp dụng câu đã sửa", p, accent = true) {
-            if (!rewriteBusy && rewriteOutputText.isNotBlank()) {
-                onReplaceContextText(rewriteOutputText, rewriteWasSelected, rewriteSourceText.length)
-                close()
+        val backBtn = makeCompactFooterPill("ABC", p, accent = false, weight = 0.72f) { close() }
+        val regenBtn = makeCompactFooterPill("↻ Khác", p, accent = false, weight = 0.88f) {
+            if (!rewriteBusy && rewriteSourceText.isNotBlank()) {
+                rewriteVariationIndex++
+                runRewriteNow()
             }
         }
         footer.addView(backBtn)
-        footer.addView(applyBtn)
+        footer.addView(regenBtn)
+
+        if (selectedRewriteStyle == SmartRewriteEngine.Style.SMART_REPLY) {
+            val clipBtn = makeCompactFooterPill("📋 Lấy tin đã chép", p, accent = true, weight = 1.8f) {
+                val clip = onGrabClipboardText()
+                if (clip.isNotBlank()) {
+                    rewriteSourceText = clip
+                    rewriteFromClipboard = true
+                    rewriteWasSelected = false
+                    rewriteVariationIndex = 0
+                    runRewriteNow()
+                }
+            }
+            footer.addView(clipBtn)
+        } else {
+            val copyBtn = makeCompactFooterPill("Chép", p, accent = false, weight = 0.75f) {
+                if (!rewriteBusy && rewriteOutputText.isNotBlank()) onCopyText(rewriteOutputText)
+            }
+            val insertBtn = makeCompactFooterPill("Chèn", p, accent = false, weight = 0.78f) {
+                if (!rewriteBusy && rewriteOutputText.isNotBlank()) {
+                    onInsertText(rewriteOutputText)
+                    close()
+                }
+            }
+            val applyBtn = makeCompactFooterPill("Thay thế", p, accent = true, weight = 1.15f) {
+                if (!rewriteBusy && rewriteOutputText.isNotBlank()) {
+                    if (rewriteFromClipboard) onInsertText(rewriteOutputText)
+                    else onReplaceContextText(rewriteOutputText, rewriteWasSelected, rewriteSourceText.length)
+                    close()
+                }
+            }
+            footer.addView(copyBtn)
+            footer.addView(insertBtn)
+            footer.addView(applyBtn)
+        }
         container.addView(footer)
+    }
+
+    private fun makeCompactFooterPill(
+        label: String,
+        p: GlassPalette,
+        accent: Boolean,
+        weight: Float,
+        onClick: () -> Unit
+    ): TextView {
+        return TextView(context).apply {
+            text = label
+            gravity = Gravity.CENTER
+            textSize = 11.8f
+            singleLine = true
+            typeface = Typeface.DEFAULT_BOLD
+            setTextColor(if (accent) p.textOnAccent else p.textPrimary)
+            background = makePill(if (accent) p.keyAccentStart else p.keySpecialTop, p.keyBorderTop, 11f)
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, weight).apply {
+                setMargins(dp(2f), 0, dp(2f), 0)
+            }
+            setOnClickListener { onClick() }
+        }
     }
 
     private fun makeFooterPill(label: String, p: GlassPalette, accent: Boolean, onClick: () -> Unit): TextView {

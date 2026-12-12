@@ -12,7 +12,8 @@ class SuggestionStripController(
     rootView: View,
     private val onCommitWord: (String) -> Unit,
     private val onReplaceGlideWord: (String) -> Unit,
-    private val onSmartActionPaste: (String) -> Unit,
+    private val onSmartActionPaste: (payload: String, signature: String?) -> Unit,
+    private val onSmartActionDismiss: (signature: String?) -> Unit = {},
     private val onUndoTriggered: () -> Unit,
     private val onStopVoice: () -> Unit
 ) {
@@ -25,8 +26,12 @@ class SuggestionStripController(
 
     private var mode: StripMode = StripMode.HIDDEN
     private var smartPayload: String? = null
+    private var smartSignature: String? = null
     private var calcFormatted: String? = null
     private var calcRaw: String? = null
+
+    val isShowingSmartPaste: Boolean
+        get() = mode == StripMode.SMART_PASTE && strip.visibility == View.VISIBLE
 
     init {
         listOf(leftCell, centerCell, rightCell).forEachIndexed { idx, cell ->
@@ -39,18 +44,30 @@ class SuggestionStripController(
                         onUndoTriggered()
                     }
                     StripMode.SMART_PASTE -> {
-                        val payload = smartPayload ?: return@setOnClickListener
-                        mode = StripMode.HIDDEN
-                        smartPayload = null
-                        strip.visibility = View.GONE
-                        onSmartActionPaste(payload)
+                        val sig = smartSignature
+                        if (idx == 2) {
+                            // Right cell = "✕ Ẩn" -> dismiss cleanly without pasting
+                            mode = StripMode.HIDDEN
+                            smartPayload = null
+                            smartSignature = null
+                            strip.visibility = View.GONE
+                            onSmartActionDismiss(sig)
+                        } else {
+                            // Left badge or Center preview -> paste full copied text immediately!
+                            val payload = smartPayload ?: return@setOnClickListener
+                            mode = StripMode.HIDDEN
+                            smartPayload = null
+                            smartSignature = null
+                            strip.visibility = View.GONE
+                            onSmartActionPaste(payload, sig)
+                        }
                     }
                     StripMode.CALC -> {
                         val out = if (idx == 2 && !calcRaw.isNullOrEmpty()) calcRaw!! else calcFormatted
                         if (!out.isNullOrEmpty()) {
                             mode = StripMode.HIDDEN
                             strip.visibility = View.GONE
-                            onSmartActionPaste(out)
+                            onSmartActionPaste(out, null)
                         }
                     }
                     StripMode.GLIDE_ALTS -> {
@@ -64,6 +81,18 @@ class SuggestionStripController(
                     StripMode.INCOGNITO, StripMode.HIDDEN -> Unit
                 }
             }
+        }
+    }
+
+    private fun setCellWeights(leftW: Float, centerW: Float, rightW: Float) {
+        (leftCell.layoutParams as? LinearLayout.LayoutParams)?.let {
+            if (it.weight != leftW) { it.weight = leftW; leftCell.layoutParams = it }
+        }
+        (centerCell.layoutParams as? LinearLayout.LayoutParams)?.let {
+            if (it.weight != centerW) { it.weight = centerW; centerCell.layoutParams = it }
+        }
+        (rightCell.layoutParams as? LinearLayout.LayoutParams)?.let {
+            if (it.weight != rightW) { it.weight = rightW; rightCell.layoutParams = it }
         }
     }
 
@@ -85,6 +114,7 @@ class SuggestionStripController(
     }
 
     fun showSuggestions(left: String, center: String, right: String) {
+        setCellWeights(1f, 1.35f, 1f)
         mode = StripMode.SUGGESTIONS
         leftCell.text = left
         centerCell.text = center
@@ -94,6 +124,7 @@ class SuggestionStripController(
 
     fun showGlideAlternatives(candidates: List<String>) {
         if (candidates.isEmpty()) return
+        setCellWeights(1f, 1.35f, 1f)
         mode = StripMode.GLIDE_ALTS
         centerCell.text = candidates.getOrNull(0).orEmpty()
         leftCell.text = candidates.getOrNull(1).orEmpty()
@@ -101,16 +132,20 @@ class SuggestionStripController(
         strip.visibility = View.VISIBLE
     }
 
-    fun showSmartClipboardChip(badge: String, preview: String, payload: String) {
+    fun showSmartClipboardChip(badge: String, preview: String, payload: String, signature: String? = null) {
+        // Give copied sentence/paragraph wide room in the center pill!
+        setCellWeights(0.78f, 2.35f, 0.65f)
         mode = StripMode.SMART_PASTE
         smartPayload = payload
+        smartSignature = signature
         leftCell.text = badge
         centerCell.text = preview
-        rightCell.text = "Dán ngay"
+        rightCell.text = "✕ Ẩn"
         strip.visibility = View.VISIBLE
     }
 
     fun showCalculatorResult(formatted: String, raw: String) {
+        setCellWeights(0.95f, 1.45f, 0.95f)
         mode = StripMode.CALC
         calcFormatted = formatted
         calcRaw = raw
@@ -121,14 +156,16 @@ class SuggestionStripController(
     }
 
     fun showUndoBanner(label: String) {
+        setCellWeights(0.95f, 1.45f, 0.95f)
         mode = StripMode.UNDO
         leftCell.text = "↩ Hoàn tác"
-        centerCell.text = label.take(18)
+        centerCell.text = label.take(20)
         rightCell.text = "Khôi phục"
         strip.visibility = View.VISIBLE
     }
 
     fun showVoiceStatus(statusText: String) {
+        setCellWeights(0.4f, 2.4f, 0.7f)
         mode = StripMode.VOICE
         leftCell.text = ""
         centerCell.text = statusText
@@ -137,6 +174,7 @@ class SuggestionStripController(
     }
 
     fun showIncognitoBanner() {
+        setCellWeights(0.2f, 3.0f, 0.2f)
         mode = StripMode.INCOGNITO
         leftCell.text = ""
         centerCell.text = "🕶️ Chế độ Ẩn danh đang bật"
@@ -147,6 +185,7 @@ class SuggestionStripController(
     fun hide() {
         mode = StripMode.HIDDEN
         smartPayload = null
+        smartSignature = null
         calcFormatted = null
         calcRaw = null
         strip.visibility = View.GONE

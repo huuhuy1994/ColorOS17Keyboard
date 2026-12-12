@@ -163,6 +163,26 @@ class KeyboardPrefs(context: Context) {
         get() = prefs.getBoolean("dynamic_hitbox", true)
         set(value) = prefs.edit().putBoolean("dynamic_hitbox", value).apply()
 
+    var clipboardSuggestionEnabled: Boolean
+        get() = prefs.getBoolean("clipboard_suggestion_enabled", true)
+        set(value) = prefs.edit().putBoolean("clipboard_suggestion_enabled", value).apply()
+
+    var recomposeOnBackspace: Boolean
+        get() = prefs.getBoolean("recompose_on_backspace", true)
+        set(value) = prefs.edit().putBoolean("recompose_on_backspace", value).apply()
+
+    var autoCorrectOnSpace: Boolean
+        get() = prefs.getBoolean("auto_correct_on_space", false)
+        set(value) = prefs.edit().putBoolean("auto_correct_on_space", value).apply()
+
+    var aiAutoSuggestStyle: Boolean
+        get() = prefs.getBoolean("ai_auto_suggest_style", true)
+        set(value) = prefs.edit().putBoolean("ai_auto_suggest_style", value).apply()
+
+    var aiGeminiTranslate: Boolean
+        get() = prefs.getBoolean("ai_gemini_translate", true)
+        set(value) = prefs.edit().putBoolean("ai_gemini_translate", value).apply()
+
     var incognitoMode: Boolean
         get() = prefs.getBoolean("incognito_mode", false)
         set(value) = prefs.edit().putBoolean("incognito_mode", value).apply()

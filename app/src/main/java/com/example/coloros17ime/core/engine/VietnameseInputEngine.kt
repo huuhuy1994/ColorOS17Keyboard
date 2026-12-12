@@ -36,6 +36,18 @@ object VietnameseInputEngine {
     private val telexTones = mapOf('s' to 1, 'f' to 2, 'r' to 3, 'x' to 4, 'j' to 5)
     private val vniTones = mapOf('1' to 1, '2' to 2, '3' to 3, '4' to 4, '5' to 5)
     private val uoUpgradeCodas = setOf('c', 'm', 'n', 'p', 't', 'i', 'u')
+    private val stopCodas = setOf("c", "ch", "p", "t")
+
+    private val baseVowelLookup: Map<Char, Char> = buildMap(72) {
+        for ((base, variants) in vowelTable) {
+            for (v in variants) put(v, base)
+        }
+    }
+    private val toneIndexLookup: Map<Char, Int> = buildMap(72) {
+        for ((_, variants) in vowelTable) {
+            for (i in variants.indices) put(variants[i], i)
+        }
+    }
 
     private val validVietnameseOnsets = setOf(
         "", "b", "c", "ch", "d", "đ", "g", "gh", "gi", "h", "k", "kh",
@@ -183,6 +195,9 @@ object VietnameseInputEngine {
         if (!isValidVietnameseSyllable(composedWord)) {
             return rawSequence
         }
+        if (rawLower.length >= 5 && DictionaryManager.isKnownEnglishWord(rawLower) && !DictionaryManager.isKnownVietnameseSyllable(composedWord)) {
+            return rawSequence
+        }
         return null
     }
 
@@ -241,6 +256,13 @@ object VietnameseInputEngine {
         val firstNuclBase = getBaseVowel(lower[nucleusStart])
         if (onset == "c" && firstNuclBase in setOf('e', 'ê', 'i')) return false
         if ((onset == "gh" || onset == "ngh") && firstNuclBase !in setOf('e', 'ê', 'i')) return false
+
+        if (coda in stopCodas) {
+            for (i in nucleusStart until nucleusEnd) {
+                val tone = getToneIndex(lower[i])
+                if (tone in 2..4) return false
+            }
+        }
 
         return true
     }
@@ -361,6 +383,15 @@ object VietnameseInputEngine {
         val targetIdx = findToneTargetIndex(chars, newStyleTone)
         if (targetIdx == -1) return null
 
+        if (toneIndex in 2..4) {
+            val lowerWord = chars.joinToString("").lowercase()
+            val lastVowelIdx = lowerWord.indexOfLast { getBaseVowel(it) != null }
+            if (lastVowelIdx in 0 until lowerWord.lastIndex) {
+                val coda = lowerWord.substring(lastVowelIdx + 1)
+                if (coda in stopCodas) return null
+            }
+        }
+
         val existingTone = findExistingTone(chars)
         val clearAll = extractAndClearAllTones(chars)
         if (existingTone == toneIndex && clearAll == toneIndex) {
@@ -478,18 +509,7 @@ object VietnameseInputEngine {
         return if (isUpper) c.uppercaseChar() else c
     }
 
-    fun getBaseVowel(c: Char): Char? {
-        for ((base, variants) in vowelTable) {
-            if (c in variants) return base
-        }
-        return null
-    }
+    fun getBaseVowel(c: Char): Char? = baseVowelLookup[c]
 
-    private fun getToneIndex(c: Char): Int {
-        for ((_, variants) in vowelTable) {
-            val idx = variants.indexOf(c)
-            if (idx != -1) return idx
-        }
-        return 0
-    }
+    private fun getToneIndex(c: Char): Int = toneIndexLookup[c] ?: 0
 }
