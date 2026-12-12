@@ -44,10 +44,10 @@ object SentenceIntentAnalyzer {
     private val duplicateWordRegex = Regex("(?<!\\p{L})(\\p{L}{2,})\\s+\\1(?!\\p{L})", RegexOption.IGNORE_CASE)
 
     private val viQuestionAnywhereRegex = wordRegex(
-        "bao nhiêu|bao giờ|khi nào|ở đâu|thế nào|như thế nào|tại sao|vì sao|mấy giờ|mấy ngày|ai vậy|cái gì|làm sao|ra sao|được không|được chưa|có chưa|phải không|đúng không|hay chưa|hay không|chưa nhỉ|không nhỉ|nhỉ|ntn|nnao|bn|bnh|bjo|dc ko|đc ko|đc k|dc k"
+        "bao nhiêu|bao nhieu|bao giờ|bao gio|khi nào|khi nao|ở đâu|o dau|thế nào|the nao|như thế nào|nhu the nao|tại sao|tai sao|vì sao|vi sao|mấy giờ|may gio|mấy ngày|may ngay|ai vậy|cái gì|cai gi|làm sao|lam sao|ra sao|được không|duoc khong|được chưa|duoc chua|có chưa|co chua|phải không|phai khong|đúng không|dung khong|hay chưa|hay chua|hay không|hay khong|chưa nhỉ|không nhỉ|nhỉ|ntn|nnao|bn|bnh|bjo|dc ko|đc ko|đc k|dc k"
     )
     private val viQuestionEndingRegex = Regex(
-        "(?<!\\p{L})(?:chưa|không|ko|k|à|hả|há|chứ|nhỉ|sao|đâu|gì|j|ạ không|được không|phải không|đúng không)[\\s.!]*$",
+        "(?<!\\p{L})(?:chưa|chua|không|khong|ko|k|à|hả|há|chứ|nhỉ|sao|đâu|dau|gì|gi|j|ạ không|được không|duoc khong|phải không|phai khong|đúng không|dung khong)[\\s.!]*$",
         RegexOption.IGNORE_CASE
     )
     private val enQuestionStartRegex = Regex(
@@ -97,7 +97,8 @@ object SentenceIntentAnalyzer {
             )
         }
 
-        val lower = text.lowercase(viLocale)
+        val lowerRaw = text.lowercase(viLocale)
+        val lower = elongatedCharRegex.replace(lowerRaw) { it.groupValues[1] }
         val tokens = lower.split(Regex("[^\\p{L}0-9']+")).filter { it.isNotEmpty() }
         val wordCount = tokens.size
         val hasViDiacritics = lower.any { it.code > 127 }

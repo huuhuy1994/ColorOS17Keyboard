@@ -877,7 +877,7 @@ class OverlayPanelController(
             text = label
             gravity = Gravity.CENTER
             textSize = 11.8f
-            singleLine = true
+            setSingleLine(true)
             typeface = Typeface.DEFAULT_BOLD
             setTextColor(if (accent) p.textOnAccent else p.textPrimary)
             background = makePill(if (accent) p.keyAccentStart else p.keySpecialTop, p.keyBorderTop, 11f)
