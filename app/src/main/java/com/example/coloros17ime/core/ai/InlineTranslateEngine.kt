@@ -78,8 +78,13 @@ object InlineTranslateEngine {
         "hợp đồng" to "Contract"
     )
 
-    private val offlineEnVi = offlineViEn.entries.associate { (k, v) ->
-        v.lowercase().trimEnd('?', '!', '.') to k.replaceFirstChar { it.uppercase() }
+    private val offlineEnVi: Map<String, String> = buildMap {
+        for ((vi, en) in offlineViEn) {
+            val enKey = en.lowercase().trimEnd('?', '!', '.')
+            if (enKey !in this) {
+                put(enKey, vi.replaceFirstChar { it.uppercase() })
+            }
+        }
     }
 
     private val executor = Executors.newSingleThreadExecutor()

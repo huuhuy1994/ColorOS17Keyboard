@@ -11,7 +11,9 @@ object DynamicHitboxModel {
         val last = lower.last()
 
         val trieNext = DictionaryManager.getValidNextLetters(lower, isVietnamese)
-        if (trieNext.isNotEmpty()) {
+        // Use pure Trie narrowing once prefix has >= 3 chars (high specificity);
+        // for short 1-2 char prefixes, merge with phonotactic onset rules so sparse dictionaries never drop valid vowels.
+        if (trieNext.isNotEmpty() && lower.length >= 3) {
             return if (isVietnamese && VietnameseInputEngine.getBaseVowel(last) != null) {
                 trieNext + telexMods
             } else {
@@ -33,7 +35,7 @@ object DynamicHitboxModel {
             lower.endsWith("th") || lower.endsWith("tr") || lower.endsWith("kh") ||
             lower.endsWith("ph") || lower.endsWith("gh")
         ) {
-            return if (lower.length <= 3) vowels + telexMods else telexMods
+            return if (lower.length <= 3) vowels + telexMods + trieNext else telexMods + trieNext
         }
 
         if (VietnameseInputEngine.getBaseVowel(last) != null) {

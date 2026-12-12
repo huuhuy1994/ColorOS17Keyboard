@@ -16,7 +16,7 @@ object ClipboardSuggestionHelper {
 
     private val pureOtpRegex = Regex("^\\d{4,8}$")
     private val contextualOtpRegex = Regex(
-        "(?i)(?:otp|mã|code|pin|xác thực|xác minh|verify)[^\\d]{0,20}(\\d{4,8})(?!\\d)"
+        "(?i)(?:otp|mã|code|pin|xác thực|xác minh|verify)[^\\d]{0,42}(\\d{4,8})(?!\\d)"
     )
     private val urlRegex = Regex("^https?://\\S+$", RegexOption.IGNORE_CASE)
     private val embeddedUrlRegex = Regex("https?://\\S+", RegexOption.IGNORE_CASE)
