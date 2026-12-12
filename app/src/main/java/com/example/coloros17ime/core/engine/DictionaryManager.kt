@@ -505,6 +505,16 @@ object DictionaryManager {
             .lowercase()
     }
 
+    /** Removes only Vietnamese tone marks (sắc/huyền/hỏi/ngã/nặng) while preserving â, ă, ê, ô, ơ, ư, đ. */
+    fun stripToneKeepVowelShape(input: String): String {
+        val sb = StringBuilder(input.length)
+        for (ch in input.lowercase()) {
+            val base = VietnameseInputEngine.getBaseVowel(ch)
+            sb.append(base ?: ch)
+        }
+        return sb.toString()
+    }
+
     fun suggestCandidates(
         composing: String,
         storedLearnedWeights: Map<String, Int> = emptyMap(),
@@ -548,13 +558,39 @@ object DictionaryManager {
         smartDateTimeSuggestions(composing).forEach { ranked.add(it) }
 
         if (!englishOnly) {
-            // 2. Frequency-ranked priority Vietnamese syllables & shorthands
-            priorityCorrections[lower]?.forEach { ranked.add(it) }
-            priorityCorrections[plain]?.forEach { ranked.add(it) }
+            // 2. If user explicitly typed Vietnamese diacritics/modifiers (e.g. "â", "ư", "đ"),
+            //    prioritize dictionary words that share that exact accented/modified base prefix!
+            val hasExplicitDiacritic = lower != plain
+            if (hasExplicitDiacritic) {
+                val basePrefix = stripToneKeepVowelShape(lower)
+                synchronized(this) {
+                    val shapedMatches = ArrayList<String>(8)
+                    val prefixPool = LinkedHashSet<String>()
+                    exactPlainMap[plain]?.forEach { prefixPool.add(it) }
+                    collectPrefixMatches(plainTrieRoot, plain, prefixPool, limit * 8)
+                    for (cand in prefixPool) {
+                        val cLower = cand.lowercase()
+                        if (cLower.startsWith(lower) || stripToneKeepVowelShape(cLower).startsWith(basePrefix)) {
+                            shapedMatches.add(cand)
+                            if (shapedMatches.size >= limit) break
+                        }
+                    }
+                    // Put shortest / most common shaped matches first (e.g., "âm", "ẩn", "ấn" for "â")
+                    shapedMatches.sortedBy { it.length }.forEach { ranked.add(it) }
+                }
+            }
 
-            // 3. Exact accent-free Vietnamese dictionary & Trie prefix matches
+            // 3. Frequency-ranked priority Vietnamese syllables & shorthands
+            priorityCorrections[lower]?.forEach { ranked.add(it) }
+            if (!hasExplicitDiacritic || ranked.size < limit) {
+                priorityCorrections[plain]?.forEach { ranked.add(it) }
+            }
+
+            // 4. Exact accent-free Vietnamese dictionary & Trie prefix matches
             synchronized(this) {
-                exactPlainMap[plain]?.forEach { ranked.add(it) }
+                if (ranked.size < limit) {
+                    exactPlainMap[plain]?.forEach { ranked.add(it) }
+                }
                 if (ranked.size < limit && plain.length >= 2) {
                     collectPrefixMatches(plainTrieRoot, plain, ranked, limit)
                 }

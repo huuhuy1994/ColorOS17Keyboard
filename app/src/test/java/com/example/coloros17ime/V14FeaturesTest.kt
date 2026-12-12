@@ -117,6 +117,15 @@ class V14FeaturesTest {
     }
 
     @Test
+    fun modifiedVowelPrefixSuggestsMatchingVowelShape() {
+        com.example.coloros17ime.core.engine.DictionaryManager.loadWords(
+            listOf("áp", "ánh", "à", "âm", "ẩn", "ấn", "ẩm")
+        )
+        val res = com.example.coloros17ime.core.engine.DictionaryManager.suggestCandidates("Â")
+        assertTrue("Expected 'Âm' or 'Ẩn' to rank first for 'Â', got $res", res.firstOrNull() in setOf("Âm", "Ẩn", "Ấn", "Ẩm"))
+    }
+
+    @Test
     fun updaterParsesReleaseTagsCorrectly() {
         assertEquals(14015, InAppUpdateManager.parseVersionCodeFromTag("v14.0.15"))
         assertEquals(15102, InAppUpdateManager.parseVersionCodeFromTag("v15.1.2"))

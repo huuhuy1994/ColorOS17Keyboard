@@ -88,6 +88,7 @@ class ColorOS17IME : InputMethodService(),
     private var currentSelStart: Int = -1
     private var currentSelEnd: Int = -1
     private var lastComposingMutationMs: Long = 0L
+    private var editorHasComposingSpan: Boolean = false
 
     private val composingWord = StringBuilder()
     private val rawComposingWord = StringBuilder()
@@ -302,7 +303,10 @@ class ColorOS17IME : InputMethodService(),
                 onHaptic(HapticFeedbackEngine.Intensity.LETTER)
                 clearUndoAndGlide()
                 val prev = lastCommittedWord
-                currentInputConnection?.commitText("$chosen ", 1)
+                val ic = currentInputConnection
+                if (ic != null) {
+                    replaceComposingWithCommittedText(ic, "$chosen ", composingWord.toString())
+                }
                 lastCommittedWord = chosen
                 DictionaryManager.recordLearnedWordDebounced(chosen, prev, prefs, isPasswordField || isIncognitoEffective)
                 clearComposingState()
@@ -378,6 +382,13 @@ class ColorOS17IME : InputMethodService(),
             return
         }
 
+        val elapsedSinceEdit = SystemClock.uptimeMillis() - lastComposingMutationMs
+        if (candidatesStart >= 0 && candidatesEnd > candidatesStart) {
+            editorHasComposingSpan = true
+        } else if (candidatesStart == -1 && candidatesEnd == -1 && elapsedSinceEdit >= 120L) {
+            editorHasComposingSpan = false
+        }
+
         if (composingWord.isEmpty()) return
 
         val composingDroppedByEditor = candidatesStart == -1 && candidatesEnd == -1
@@ -387,20 +398,23 @@ class ColorOS17IME : InputMethodService(),
         if (!composingDroppedByEditor && !cursorOutsideComposing) return
 
         // Ignore transient in-flight Binder callbacks during rapid multi-touch typing
-        val elapsedSinceEdit = SystemClock.uptimeMillis() - lastComposingMutationMs
-        if (candidatesStart >= 0 && elapsedSinceEdit < 160L) return
+        if (elapsedSinceEdit < 160L) return
 
-        // Verify against the actual text immediately before cursor so a stale candidatesEnd
-        // (common in Zalo / rich EditTexts with TextWatchers) NEVER wipes an active word!
         val before = currentInputConnection?.getTextBeforeCursor(composingWord.length, 0)?.toString()
-        if (candidatesStart >= 0 && before == composingWord.toString() && newSelStart >= candidatesStart) {
+        // If editor (e.g. ColorOS Settings Search COUIEditText) dropped the composing span while
+        // the exact word is still right before cursor, keep composingWord synced with editorHasComposingSpan=false
+        // so the next Telex keystroke cleanly replaces it via delete+setComposing, and ENTER/SPACE uses finishComposingText!
+        if (composingDroppedByEditor && before == composingWord.toString()) {
+            editorHasComposingSpan = false
+            return
+        }
+        if (candidatesStart >= 0 && before == composingWord.toString() && newSelStart >= candidatesStart && newSelEnd == candidatesEnd) {
             return
         }
 
         // Cursor genuinely moved away (e.g. tapped mid-sentence) or message was sent/cleared:
-        // MUST call finishComposingText() so the next keystroke inserts at the new cursor
-        // instead of overwriting the old underlined word and teleporting back!
         currentInputConnection?.finishComposingText()
+        editorHasComposingSpan = false
         clearComposingState()
         if (::suggestions.isInitialized) {
             if (isIncognitoEffective) suggestions.showIncognitoBanner() else suggestions.hide()
@@ -412,6 +426,7 @@ class ColorOS17IME : InputMethodService(),
         currentSelStart = info?.initialSelStart ?: -1
         currentSelEnd = info?.initialSelEnd ?: -1
         currentInputConnection?.finishComposingText()
+        editorHasComposingSpan = false
         clearComposingState()
         clearUndoAndGlide()
         voiceController.stopListening()
@@ -854,6 +869,7 @@ class ColorOS17IME : InputMethodService(),
             "ENTER" -> {
                 clearUndoAndGlide()
                 if (!expandShortcutIfMatched()) commitComposing(allowAutoRestore = true)
+                if (::suggestions.isInitialized) suggestions.hide()
                 if (prefs.autoSwitchAbcOnSpace &&
                     (keyboardMode == KeyboardMode.SYMBOLS || keyboardMode == KeyboardMode.SYMBOLS_EXTRA)
                 ) {
@@ -896,11 +912,12 @@ class ColorOS17IME : InputMethodService(),
             )
             val topRaw = candidates.firstOrNull() ?: t9DigitBuffer.toString()
             val top = if (isCapsLock) topRaw.uppercase() else if (isShifted) topRaw.replaceFirstChar { it.uppercase() } else topRaw
-            wordHistoryStack.addLast(composingWord.toString())
+            val prevComp = composingWord.toString()
+            wordHistoryStack.addLast(prevComp)
             composingWord.clear()
             composingWord.append(top)
             rawComposingWord.append(digit)
-            applyComposingText(ic, top, finishOrphanFirst = t9DigitBuffer.length == 1)
+            applyComposingText(ic, top, previousComposing = prevComp, finishOrphanFirst = t9DigitBuffer.length == 1)
             val cased = candidates.map { w ->
                 if (isCapsLock) w.uppercase() else if (isShifted) w.replaceFirstChar { it.uppercase() } else w
             }
@@ -923,36 +940,39 @@ class ColorOS17IME : InputMethodService(),
 
         if (canComposeVi) {
             syncComposingWithEditorIfStale(ic)
-            val startingNewWord = composingWord.isEmpty()
-            wordHistoryStack.addLast(composingWord.toString())
+            val prevComp = composingWord.toString()
+            val startingNewWord = prevComp.isEmpty()
+            wordHistoryStack.addLast(prevComp)
             rawComposingWord.append(rawChar)
             val updated = VietnameseInputEngine.processWord(
-                currentWord = composingWord.toString(),
+                currentWord = prevComp,
                 inputChar = rawChar,
                 config = currentEngineConfig()
             )
             composingWord.clear()
             composingWord.append(updated)
-            applyComposingText(ic, composingWord.toString(), finishOrphanFirst = startingNewWord)
+            applyComposingText(ic, composingWord.toString(), previousComposing = prevComp, finishOrphanFirst = startingNewWord)
             updateDynamicHitbox()
             updateSuggestionBar()
         } else if (prefs.inputMode == 2 && keyboardMode == KeyboardMode.QWERTY && !isPasswordField && rawChar.isLetter()) {
             // English QWERTY composing for live suggestions & fuzzy correction
             syncComposingWithEditorIfStale(ic)
-            val startingNewWord = composingWord.isEmpty()
-            wordHistoryStack.addLast(composingWord.toString())
+            val prevComp = composingWord.toString()
+            val startingNewWord = prevComp.isEmpty()
+            wordHistoryStack.addLast(prevComp)
             composingWord.append(rawChar)
             rawComposingWord.append(rawChar)
-            applyComposingText(ic, composingWord.toString(), finishOrphanFirst = startingNewWord)
+            applyComposingText(ic, composingWord.toString(), previousComposing = prevComp, finishOrphanFirst = startingNewWord)
             updateDynamicHitbox()
             updateSuggestionBar()
         } else if (!isPasswordField && rawChar in setOf('@', '#', '/')) {
             syncComposingWithEditorIfStale(ic)
-            val startingNewWord = composingWord.isEmpty()
-            wordHistoryStack.addLast(composingWord.toString())
+            val prevComp = composingWord.toString()
+            val startingNewWord = prevComp.isEmpty()
+            wordHistoryStack.addLast(prevComp)
             composingWord.append(rawChar)
             rawComposingWord.append(rawChar)
-            applyComposingText(ic, composingWord.toString(), finishOrphanFirst = startingNewWord)
+            applyComposingText(ic, composingWord.toString(), previousComposing = prevComp, finishOrphanFirst = startingNewWord)
             updateSuggestionBar()
         } else {
             commitComposing(allowAutoRestore = true)
@@ -972,17 +992,56 @@ class ColorOS17IME : InputMethodService(),
 
     /**
      * Atomically updates composing text inside a batch edit.
-     * When starting a brand-new word (composingWord was empty), explicitly finishes any
-     * orphaned composing span first so a previous word in Zalo/WebView can NEVER be overwritten.
+     * - When starting a new word, finishes any orphaned composing span first.
+     * - When updating an existing word whose composing span was silently dropped by an OEM editor
+     *   (e.g., ColorOS Settings COUIEditText inline autocomplete), deletes the previous plain word
+     *   before setting the updated composing text so "A" + "a" -> "Â" NEVER becomes "AÂ".
      */
-    private fun applyComposingText(ic: InputConnection, text: String, finishOrphanFirst: Boolean) {
+    private fun applyComposingText(
+        ic: InputConnection,
+        text: String,
+        previousComposing: String = "",
+        finishOrphanFirst: Boolean
+    ) {
         lastComposingMutationMs = SystemClock.uptimeMillis()
         ic.beginBatchEdit()
         try {
             if (finishOrphanFirst) {
                 ic.finishComposingText()
+            } else if (!editorHasComposingSpan && previousComposing.isNotEmpty()) {
+                val before = ic.getTextBeforeCursor(previousComposing.length, 0)?.toString()
+                if (before == previousComposing) {
+                    ic.deleteSurroundingText(previousComposing.length, 0)
+                }
             }
             ic.setComposingText(text, 1)
+            editorHasComposingSpan = text.isNotEmpty()
+        } finally {
+            ic.endBatchEdit()
+        }
+        lastComposingMutationMs = SystemClock.uptimeMillis()
+    }
+
+    /**
+     * Safely commits a replacement string (suggestion / shortcut / auto-restore) in place of
+     * `expectedComposing`, even if the host editor detached the composing span beforehand.
+     */
+    private fun replaceComposingWithCommittedText(
+        ic: InputConnection,
+        replacement: String,
+        expectedComposing: String
+    ) {
+        lastComposingMutationMs = SystemClock.uptimeMillis()
+        ic.beginBatchEdit()
+        try {
+            if (expectedComposing.isNotEmpty() && !editorHasComposingSpan) {
+                val before = ic.getTextBeforeCursor(expectedComposing.length, 0)?.toString()
+                if (before == expectedComposing) {
+                    ic.deleteSurroundingText(expectedComposing.length, 0)
+                }
+            }
+            ic.commitText(replacement, 1)
+            editorHasComposingSpan = false
         } finally {
             ic.endBatchEdit()
         }
@@ -1078,8 +1137,10 @@ class ColorOS17IME : InputMethodService(),
 
     private fun expandShortcutIfMatched(): Boolean {
         if (composingWord.isEmpty() || isPasswordField) return false
-        val expansion = prefs.getShortcutMap()[composingWord.toString().lowercase()] ?: return false
-        currentInputConnection?.commitText(expansion, 1)
+        val current = composingWord.toString()
+        val expansion = prefs.getShortcutMap()[current.lowercase()] ?: return false
+        val ic = currentInputConnection ?: return false
+        replaceComposingWithCommittedText(ic, expansion, current)
         lastCommittedWord = expansion
         clearComposingState()
         return true
@@ -1147,6 +1208,7 @@ class ColorOS17IME : InputMethodService(),
         }
 
         if (composingWord.isNotEmpty()) {
+            val prevBeforeDel = composingWord.toString()
             if (wordHistoryStack.isNotEmpty()) {
                 val prev = wordHistoryStack.removeLast()
                 composingWord.clear()
@@ -1160,15 +1222,21 @@ class ColorOS17IME : InputMethodService(),
                 lastComposingMutationMs = SystemClock.uptimeMillis()
                 ic.beginBatchEdit()
                 try {
-                    ic.setComposingText("", 1)
+                    if (!editorHasComposingSpan) {
+                        val before = ic.getTextBeforeCursor(prevBeforeDel.length, 0)?.toString()
+                        if (before == prevBeforeDel) ic.deleteSurroundingText(prevBeforeDel.length, 0)
+                    } else {
+                        ic.setComposingText("", 1)
+                    }
                     ic.finishComposingText()
+                    editorHasComposingSpan = false
                 } finally {
                     ic.endBatchEdit()
                 }
                 clearComposingState()
                 if (!isIncognitoEffective) checkSmartClipboardSuggestion()
             } else {
-                applyComposingText(ic, composingWord.toString(), finishOrphanFirst = false)
+                applyComposingText(ic, composingWord.toString(), previousComposing = prevBeforeDel, finishOrphanFirst = false)
                 updateDynamicHitbox()
                 updateSuggestionBar()
             }
@@ -1244,11 +1312,21 @@ class ColorOS17IME : InputMethodService(),
                 VietnameseInputEngine.autoRestoreIfInvalidVietnamese(composed, raw, currentEngineConfig())
             } else null
             val finalWord = restored ?: composed
-            if (restored != null && restored != composed) {
-                autoRestorePair = restored to composed
+            val ic = currentInputConnection
+            if (ic != null) {
+                if (restored != null && restored != composed) {
+                    autoRestorePair = restored to composed
+                    replaceComposingWithCommittedText(ic, finalWord, composed)
+                } else {
+                    // CRITICAL: The exact composed text is ALREADY in the editor!
+                    // Using finishComposingText() instead of commitText(composed, 1) guarantees
+                    // ColorOS Settings Search (COUIEditText) & WebViews NEVER duplicate "Â" -> "ÂÂ"!
+                    lastComposingMutationMs = SystemClock.uptimeMillis()
+                    ic.finishComposingText()
+                    editorHasComposingSpan = false
+                }
             }
             val prev = lastCommittedWord
-            currentInputConnection?.commitText(finalWord, 1)
             lastCommittedWord = finalWord
             DictionaryManager.recordLearnedWordDebounced(finalWord, prev, prefs, isPasswordField || isIncognitoEffective)
             TypingStatsTracker.recordCommittedWord(finalWord, isGlide = false, disabled = isPasswordField || isIncognitoEffective)
