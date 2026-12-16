@@ -97,6 +97,8 @@ class ColorOS17IME : InputMethodService(),
     private var currentSelEnd: Int = -1
     private var lastComposingMutationMs: Long = 0L
     private var editorHasComposingSpan: Boolean = false
+    private var activeVoicePartial: String = ""
+    private var voiceNeedsLeadingSpace: Boolean = false
 
     private val composingWord = StringBuilder()
     private val rawComposingWord = StringBuilder()
@@ -302,9 +304,17 @@ class ColorOS17IME : InputMethodService(),
             onVoiceInput = {
                 onHaptic(HapticFeedbackEngine.Intensity.SPECIAL)
                 overlayPanel.close()
-                commitComposing()
-                val lang = if (prefs.inputMode == 2) "en-US" else "vi-VN"
-                voiceController.toggleListening(lang)
+                if (voiceController.isListening) {
+                    finalizeVoicePartialIfAny()
+                    voiceController.stopListening()
+                } else {
+                    commitComposing()
+                    val before = currentInputConnection?.getTextBeforeCursor(2, 0)?.toString().orEmpty()
+                    voiceNeedsLeadingSpace = VoiceInputController.needsLeadingSpace(before)
+                    activeVoicePartial = ""
+                    val lang = if (prefs.inputMode == 2) "en-US" else "vi-VN"
+                    voiceController.startListening(lang)
+                }
             },
             onOpenSettings = {
                 onHaptic(HapticFeedbackEngine.Intensity.SPECIAL)
@@ -363,6 +373,7 @@ class ColorOS17IME : InputMethodService(),
             },
             onStopVoice = {
                 onHaptic(HapticFeedbackEngine.Intensity.SPECIAL)
+                finalizeVoicePartialIfAny()
                 voiceController.stopListening()
             }
         )
@@ -404,11 +415,18 @@ class ColorOS17IME : InputMethodService(),
         currentSelStart = newSelStart
         currentSelEnd = newSelEnd
 
+        val elapsedSinceEdit = SystemClock.uptimeMillis() - lastComposingMutationMs
+
         if (newSelStart != newSelEnd) {
             // User highlighted a range (Select All / long-press word):
-            // finish any active composing span cleanly without disturbing the selection.
+            // finalize any voice or typed composing span cleanly without disturbing selection.
+            if (activeVoicePartial.isNotEmpty() || voiceController.isListening) {
+                finalizeVoicePartialIfAny()
+                voiceController.stopListening()
+            }
             if (composingWord.isNotEmpty()) {
                 currentInputConnection?.finishComposingText()
+                editorHasComposingSpan = false
                 clearComposingState()
                 if (::suggestions.isInitialized) suggestions.hide()
             }
@@ -416,11 +434,22 @@ class ColorOS17IME : InputMethodService(),
             return
         }
 
-        val elapsedSinceEdit = SystemClock.uptimeMillis() - lastComposingMutationMs
         if (candidatesStart >= 0 && candidatesEnd > candidatesStart) {
             editorHasComposingSpan = true
         } else if (candidatesStart == -1 && candidatesEnd == -1 && elapsedSinceEdit >= 120L) {
             editorHasComposingSpan = false
+        }
+
+        // CRITICAL FIX (v17.1): If user tapped elsewhere in the text field while voice partial text
+        // was still underlined, immediately finalize the dictated text & stop voice so the next key
+        // NEVER overwrites the spoken sentence!
+        if (activeVoicePartial.isNotEmpty() && elapsedSinceEdit >= 180L) {
+            val voiceCursorMoved = candidatesStart == -1 ||
+                newSelStart < candidatesStart || newSelEnd > candidatesEnd || newSelEnd != candidatesEnd
+            if (voiceCursorMoved) {
+                finalizeVoicePartialIfAny()
+                if (voiceController.isListening) voiceController.stopListening()
+            }
         }
 
         if (composingWord.isEmpty()) return
@@ -448,6 +477,8 @@ class ColorOS17IME : InputMethodService(),
 
         // Cursor genuinely moved away (e.g. tapped mid-sentence) or message was sent/cleared:
         currentInputConnection?.finishComposingText()
+        activeVoicePartial = ""
+        voiceNeedsLeadingSpace = false
         editorHasComposingSpan = false
         clearComposingState()
         if (::suggestions.isInitialized) {
@@ -511,6 +542,7 @@ class ColorOS17IME : InputMethodService(),
 
     override fun onFinishInputView(finishingInput: Boolean) {
         super.onFinishInputView(finishingInput)
+        finalizeVoicePartialIfAny()
         voiceController.stopListening()
         if (::keyboardView.isInitialized) keyboardView.dismissPopup()
         if (::overlayPanel.isInitialized) overlayPanel.close()
@@ -662,7 +694,22 @@ class ColorOS17IME : InputMethodService(),
 
     // ---- VoiceInputController.Listener ----
 
+    private fun finalizeVoicePartialIfAny() {
+        if (activeVoicePartial.isEmpty()) return
+        lastComposingMutationMs = SystemClock.uptimeMillis()
+        currentInputConnection?.finishComposingText()
+        activeVoicePartial = ""
+        voiceNeedsLeadingSpace = false
+        editorHasComposingSpan = false
+        updateAutoCapitalization()
+    }
+
     override fun onVoiceStateChanged(listening: Boolean, statusText: String) {
+        if (!listening && activeVoicePartial.isNotEmpty()) {
+            // Voice stopped early (user tapped Dừng / Mic / toolbar / another key):
+            // lock the streamed partial text in place via finishComposingText()!
+            finalizeVoicePartialIfAny()
+        }
         if (::toolbar.isInitialized) toolbar.setVoiceListening(listening)
         if (::suggestions.isInitialized) {
             if (listening && statusText.isNotEmpty()) {
@@ -674,15 +721,48 @@ class ColorOS17IME : InputMethodService(),
     }
 
     override fun onVoicePartialText(partial: String) {
-        currentInputConnection?.setComposingText(partial, 1)
+        val ic = currentInputConnection ?: return
+        val displayText = (if (voiceNeedsLeadingSpace) " " else "") + partial
+        val prevPartial = activeVoicePartial
+        activeVoicePartial = displayText
+        lastComposingMutationMs = SystemClock.uptimeMillis()
+        ic.beginBatchEdit()
+        try {
+            if (prevPartial.isNotEmpty() && !editorHasComposingSpan) {
+                val before = ic.getTextBeforeCursor(prevPartial.length, 0)?.toString()
+                if (before == prevPartial) {
+                    ic.deleteSurroundingText(prevPartial.length, 0)
+                }
+            }
+            ic.setComposingText(displayText, 1)
+            editorHasComposingSpan = true
+        } finally {
+            ic.endBatchEdit()
+        }
+        lastComposingMutationMs = SystemClock.uptimeMillis()
     }
 
     override fun onVoiceFinalText(finalText: String) {
         val ic = currentInputConnection ?: return
-        val before = ic.getTextBeforeCursor(2, 0)?.toString().orEmpty()
-        val needsLeadingSpace = before.isNotEmpty() && !before.last().isWhitespace()
-        val textToCommit = (if (needsLeadingSpace) " " else "") + finalText + " "
-        ic.commitText(textToCommit, 1)
+        val textToCommit = (if (voiceNeedsLeadingSpace) " " else "") + finalText
+        val prevPartial = activeVoicePartial
+        activeVoicePartial = ""
+        voiceNeedsLeadingSpace = false
+        lastComposingMutationMs = SystemClock.uptimeMillis()
+        ic.beginBatchEdit()
+        try {
+            if (prevPartial.isNotEmpty() && !editorHasComposingSpan) {
+                val before = ic.getTextBeforeCursor(prevPartial.length, 0)?.toString()
+                if (before == prevPartial) {
+                    ic.deleteSurroundingText(prevPartial.length, 0)
+                }
+            }
+            ic.commitText(textToCommit, 1)
+            ic.finishComposingText()
+            editorHasComposingSpan = false
+        } finally {
+            ic.endBatchEdit()
+        }
         updateAutoCapitalization()
     }
 
@@ -824,7 +904,12 @@ class ColorOS17IME : InputMethodService(),
     }
 
     override fun onKeyTap(code: String) {
-        if (voiceController.isListening) voiceController.stopListening()
+        if (voiceController.isListening) {
+            finalizeVoicePartialIfAny()
+            voiceController.stopListening()
+        } else if (activeVoicePartial.isNotEmpty()) {
+            finalizeVoicePartialIfAny()
+        }
         val ic = currentInputConnection ?: return
         when (code) {
             "SHIFT" -> {
@@ -1017,7 +1102,16 @@ class ColorOS17IME : InputMethodService(),
             updateSuggestionBar()
         } else {
             commitComposing(allowAutoRestore = true)
-            ic.commitText(rawChar.toString(), 1)
+            ic.beginBatchEdit()
+            try {
+                if (editorHasComposingSpan) {
+                    ic.finishComposingText()
+                    editorHasComposingSpan = false
+                }
+                ic.commitText(rawChar.toString(), 1)
+            } finally {
+                ic.endBatchEdit()
+            }
             if (rawChar == '=') {
                 checkInlineCalculator()
             } else if (rawChar in setOf('.', '!', '?')) {
@@ -1364,6 +1458,7 @@ class ColorOS17IME : InputMethodService(),
      * modified the word, enabling instant 1-tap Undo.
      */
     private fun commitComposing(allowAutoRestore: Boolean = false): Pair<String, String>? {
+        finalizeVoicePartialIfAny()
         var autoRestorePair: Pair<String, String>? = null
         if (composingWord.isNotEmpty()) {
             val composed = composingWord.toString()

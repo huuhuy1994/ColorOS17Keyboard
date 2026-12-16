@@ -7,6 +7,7 @@ import com.example.coloros17ime.core.engine.ClipboardSuggestionHelper
 import com.example.coloros17ime.core.engine.DictionaryManager
 import com.example.coloros17ime.core.engine.DynamicHitboxModel
 import com.example.coloros17ime.core.engine.VietnameseInputEngine
+import com.example.coloros17ime.core.voice.VoiceInputController
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
@@ -124,5 +125,14 @@ class V17AiAndTypingTest {
 
         val nextAfterThoa = DynamicHitboxModel.predictedNextKeys("thoa", isVietnamese = true)
         assertTrue("Expected 'i' from Trie for 'thoa': $nextAfterThoa", nextAfterThoa.contains("i"))
+    }
+
+    @Test
+    fun voiceLeadingSpaceRuleHandlesBracketsAndWhitespaceCleanly() {
+        assertFalse(VoiceInputController.needsLeadingSpace(""))
+        assertFalse(VoiceInputController.needsLeadingSpace("hình 1) "))
+        assertFalse(VoiceInputController.needsLeadingSpace("hình 1)("))
+        assertTrue(VoiceInputController.needsLeadingSpace("hình 1)"))
+        assertTrue(VoiceInputController.needsLeadingSpace("xin chào"))
     }
 }

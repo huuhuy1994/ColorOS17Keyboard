@@ -11,8 +11,12 @@ import android.speech.SpeechRecognizer
 import androidx.core.content.ContextCompat
 
 /**
- * Direct in-keyboard voice dictation engine using Android's native SpeechRecognizer.
- * Streams partial speech live into the input field without leaving the keyboard.
+ * Direct in-keyboard voice dictation engine (v17.1):
+ * - Streams partial speech live into the input field without leaving the keyboard.
+ * - Preserves `lastPartialText` across early stop, key tap, cursor move, or timeout/error
+ *   so dictated speech is NEVER lost or overwritten when switching to ?123/symbols.
+ * - Delivers `onVoiceFinalText` BEFORE `onVoiceStateChanged(false, "")` to guarantee
+ *   clean single-commit semantics without duplication.
  */
 class VoiceInputController(
     private val context: Context,
@@ -28,6 +32,7 @@ class VoiceInputController(
     }
 
     private var speechRecognizer: SpeechRecognizer? = null
+    private var lastPartialText: String = ""
     var isListening: Boolean = false
         private set
 
@@ -54,6 +59,7 @@ class VoiceInputController(
         }
 
         stopListening()
+        lastPartialText = ""
 
         try {
             val sr = SpeechRecognizer.createSpeechRecognizer(context)
@@ -77,8 +83,18 @@ class VoiceInputController(
                 }
 
                 override fun onError(error: Int) {
+                    val preserved = lastPartialText
+                    lastPartialText = ""
                     isListening = false
                     cleanupRecognizer()
+
+                    // If speech was already streamed partially, commit it cleanly instead of discarding!
+                    if (preserved.isNotEmpty()) {
+                        listener.onVoiceFinalText(preserved)
+                        listener.onVoiceStateChanged(false, "")
+                        return
+                    }
+
                     val msg = when (error) {
                         SpeechRecognizer.ERROR_AUDIO -> "Lỗi micro"
                         SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS -> {
@@ -97,20 +113,24 @@ class VoiceInputController(
                 }
 
                 override fun onResults(results: Bundle?) {
+                    val fallbackPartial = lastPartialText
+                    lastPartialText = ""
                     isListening = false
                     cleanupRecognizer()
                     val matches = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
-                    val best = matches?.firstOrNull()?.trim().orEmpty()
-                    listener.onVoiceStateChanged(false, "")
+                    val best = matches?.firstOrNull()?.trim().orEmpty().ifEmpty { fallbackPartial }
+                    // Commit final text BEFORE notifying state=false so IME never double-commits
                     if (best.isNotEmpty()) {
                         listener.onVoiceFinalText(best)
                     }
+                    listener.onVoiceStateChanged(false, "")
                 }
 
                 override fun onPartialResults(partialResults: Bundle?) {
                     val matches = partialResults?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
                     val partial = matches?.firstOrNull()?.trim().orEmpty()
                     if (partial.isNotEmpty()) {
+                        lastPartialText = partial
                         listener.onVoicePartialText(partial)
                     }
                 }
@@ -130,6 +150,7 @@ class VoiceInputController(
             listener.onVoiceStateChanged(true, "🎙️ Đang bật micro...")
             sr.startListening(intent)
         } catch (_: Exception) {
+            lastPartialText = ""
             isListening = false
             cleanupRecognizer()
             listener.onSpeechServiceUnavailable()
@@ -138,6 +159,7 @@ class VoiceInputController(
 
     fun stopListening() {
         if (!isListening && speechRecognizer == null) return
+        lastPartialText = ""
         isListening = false
         try {
             speechRecognizer?.stopListening()
@@ -145,6 +167,10 @@ class VoiceInputController(
         }
         cleanupRecognizer()
         listener.onVoiceStateChanged(false, "")
+    }
+
+    fun release() {
+        stopListening()
     }
 
     private fun cleanupRecognizer() {
@@ -156,7 +182,17 @@ class VoiceInputController(
         speechRecognizer = null
     }
 
-    fun release() {
-        stopListening()
+    companion object {
+        /**
+         * Pure-Kotlin spacing helper for voice dictation (100% JVM unit-testable).
+         * Avoids inserting an extra space after whitespace or opening brackets/quotes.
+         */
+        fun needsLeadingSpace(textBeforeCursor: String): Boolean {
+            if (textBeforeCursor.isEmpty()) return false
+            val last = textBeforeCursor.last()
+            if (last.isWhitespace()) return false
+            if (last in setOf('(', '[', '{', '"', '\'', '“', '‘', '/')) return false
+            return true
+        }
     }
 }
