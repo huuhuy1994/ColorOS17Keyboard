@@ -1,12 +1,39 @@
-# ColorOS 17 · Liquid Glass Keyboard v14.0 Complete (Android 17 / API 37)
+# ColorOS 17 · Liquid Glass Keyboard v18.0
 
-Bản hoàn thiện toàn diện **v14.0** cho bàn phím **ColorOS 17 · Frosted Liquid Glass**, tích hợp trọn vẹn bộ tính năng AI tại chỗ, Dịch nhanh, T9, Thống kê gõ phím và **Cập nhật ứng dụng trực tiếp không cần gỡ bản cũ**.
+Bàn phím Android gõ tiếng Việt (Telex, VNI, T9), chạy ngoại tuyến, giao diện kính mờ. Android 8 trở lên, biên dịch cho Android 17 (API 37).
 
-## Điểm mới nổi bật trong v14.0
-- **Cập nhật ứng dụng không cần gỡ bản cũ (`InAppUpdateManager` + Permanent Signing Keystore):**
-  - Tích hợp khóa ký cố định `app/coloros17-signing.jks` (RSA-2048, hiệu lực 25 năm) ngay trong Gradle cho cả Debug & Release, kết hợp `versionCode` tự động tăng theo số build CI (`14000 + run_number`) và kho cấu hình cố định `coloros17_ime_prefs_stable` (tự động di chuyển dữ liệu từ bản cũ).
-  - Hỗ trợ **cập nhật 1 chạm trực tiếp từ GitHub Releases** hoặc **chọn file `.apk` tải về để cài đè giữ nguyên 100% cài đặt, từ đã học, gõ tắt, mẫu câu và ảnh nền**.
-- **Dịch nhanh trực tiếp trên thanh công cụ (`InlineTranslateEngine`):** Dịch tức thì `Việt ↔ Anh / Trung / Nhật / Hàn / Pháp` ngay trên khung bàn phím (có từ điển cụm từ ngoại tuyến dự phòng) và thay thế 1 chạm.
-- **Trợ lý AI chỉnh văn phong & ngữ pháp tại chỗ (`SmartRewriteEngine`):** 4 phong cách (`Sửa lỗi`, `Lịch sự`, `Gọn gàng`, `Thân thiện`) chạy tức thì 100% ngoại tuyến + tùy chọn nhập Gemini API Key để nâng cấp lên AI đám mây.
-- **Bố cục T9 Tiếng Việt gọn 1 tay (`T9InputEngine`) & 4 kiểu Font mặt phím:** Chuyển nhanh giữa Toàn màn hình / 1 tay / Tách đôi / Nổi / **T9 3×4 dự đoán tiếng Việt**; chọn 4 kiểu font chữ mặt phím (`ColorOS Sans`, `Mảnh mượt`, `Nét đậm`, `Monospace`).
-- **Thống kê tốc độ gõ (`TypingStatsTracker`) & Cử chỉ vuốt lên gõ ký tự phụ:** Theo dõi WPM trung bình, WPM cao nhất, tổng từ & gõ lướt (tự tắt ở Ẩn danh); vuốt thẳng lên trên bất kỳ phím nào để gõ tức thì ký tự phụ (`q↑→@`, `d↑→đ`, `e↑→ê`, `f↑→-`...).
+## Có gì mới trong v18.0
+
+### Sửa lỗi khi xoay ngang màn hình
+- Bàn phím không còn che hết ô nhập: tối đa 55% chiều cao màn hình (trước đây khoảng 85%). Chỉnh được từ 40% đến 65%.
+- Chữ của ứng dụng phía sau không còn lẫn vào phím. Khi máy không làm mờ được nền, nền bàn phím tự chuyển sang đặc.
+- Hàng số được ẩn khi xoay ngang, giữ phím Q đến P để ra 1 đến 0. Kiểu VNI luôn có hàng số.
+- Có thể tách đôi bàn phím khi xoay ngang.
+
+### Sửa lỗi gõ
+- `chuaw`, `nuawx`, `muaw`, `luuw` ra đúng `chưa`, `nữa`, `mưa`, `lưu`. `dduwocj` ra `được`.
+- Chạm mép phím cách khi đang gõ không còn ra dấu phẩy hoặc dấu chấm.
+- Gõ nhanh chồng ngón không còn đảo chữ và dấu cách.
+- Phím không còn bị kẹt ở trạng thái co nhỏ.
+- Enter xuống dòng đúng trong ô nhiều dòng, không tự gửi tin.
+- Từ tiếng Anh gõ trong chế độ Telex được giữ nguyên nhiều hơn (`area`, `room`, `test`, `using`).
+
+### Tính năng mới
+- Từ điển có tần suất: 7.700 âm tiết Việt, 12.500 từ Anh. Gợi ý, gõ lướt và sửa lỗi ưu tiên từ hay dùng.
+- Gõ lướt nhận dạng theo hình đường vuốt.
+- Hơn 1.900 emoji, tìm bằng tiếng Việt có dấu hoặc không dấu.
+- Thanh công cụ và thanh gợi ý chung một hàng, chiều cao cố định, nội dung phía trên không bị nhảy.
+- Chạm nút ngôn ngữ để đổi Việt/Anh, giữ để đổi Telex/VNI. Giữ phím cách để chọn bàn phím khác.
+- Vuốt trái phím xoá để xoá từng từ, bấm một lần để lấy lại tất cả. Có Hoàn tác và Làm lại trong bảng điều hướng.
+- Phím riêng cho ô email, địa chỉ web, số điện thoại, ngày giờ.
+
+## Cài đặt
+1. Đẩy mã lên nhánh `main`. GitHub Actions chạy test, biên dịch và tạo bản phát hành `v18.0.x`.
+2. Tải APK trong mục Releases và cài đè. Cài đặt, từ đã học, gõ tắt và ảnh nền được giữ nguyên.
+3. Các lần sau: Cài đặt của bàn phím → Tiện ích → Cập nhật GitHub.
+
+## Kiểm thử
+`./gradlew testDebugUnitTest`
+
+## Nguồn dữ liệu
+Xem `app/src/main/assets/NOTICE.txt`.

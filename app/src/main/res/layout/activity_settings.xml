@@ -60,7 +60,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:paddingStart="8dp"
-                android:text="v17.1"
+                android:text="v18.0"
                 android:textSize="12sp"
                 android:textStyle="bold" />
         </LinearLayout>
@@ -749,6 +749,14 @@
                         android:max="80"
                         android:progress="45" />
 
+                    <Switch
+                        android:id="@+id/sw_legibility_guard"
+                        android:layout_width="match_parent"
+                        android:layout_height="40dp"
+                        android:layout_marginTop="4dp"
+                        android:text="Chống lẫn chữ của ứng dụng phía sau"
+                        android:textSize="13.5sp" />
+
                     <TextView
                         android:id="@+id/tv_border_glow_label"
                         android:layout_width="wrap_content"
@@ -828,6 +836,22 @@
                         android:layout_height="wrap_content"
                         android:max="52"
                         android:progress="30" />
+
+                    <TextView
+                        android:id="@+id/tv_landscape_height_label"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:text="Khi xoay ngang: cao tối đa 55% màn hình"
+                        android:textSize="13sp"
+                        android:textStyle="bold" />
+
+                    <SeekBar
+                        android:id="@+id/sb_landscape_height"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:max="25"
+                        android:progress="15" />
 
                     <TextView
                         android:id="@+id/tv_vibrate_label"
@@ -911,7 +935,7 @@
                         android:id="@+id/sw_telex_extended"
                         android:layout_width="match_parent"
                         android:layout_height="40dp"
-                        android:text="Telex mở rộng (w→ư, [→ơ, ]→ư)"
+                        android:text="Telex mở rộng (w→ư, tw→tư, [→ơ, ]→ư)"
                         android:textSize="13.5sp" />
 
                     <Switch
@@ -1003,6 +1027,20 @@
                         android:layout_height="40dp"
                         android:layout_marginTop="4dp"
                         android:text="Hàng phím số trên cùng"
+                        android:textSize="13.5sp" />
+
+                    <Switch
+                        android:id="@+id/sw_landscape_number_row"
+                        android:layout_width="match_parent"
+                        android:layout_height="40dp"
+                        android:text="Hàng phím số khi xoay ngang"
+                        android:textSize="13.5sp" />
+
+                    <Switch
+                        android:id="@+id/sw_landscape_split"
+                        android:layout_width="match_parent"
+                        android:layout_height="40dp"
+                        android:text="Tách đôi bàn phím khi xoay ngang"
                         android:textSize="13.5sp" />
 
                     <Switch
@@ -1109,7 +1147,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
-                        android:text="v17.1.0 · Đã ký cố định — giữ nguyên 100% cài đặt"
+                        android:text="v18.0.0 · Đã ký cố định — giữ nguyên 100% cài đặt"
                         android:textSize="12sp" />
 
                     <EditText
@@ -1118,7 +1156,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
                         android:background="@drawable/key_special_light"
-                        android:hint="Repo GitHub (vd: tenban/ColorOS17Keyboard)"
+                        android:hint="Repo GitHub (để trống: huuhuy1994/ColorOS17Keyboard)"
                         android:inputType="textUri"
                         android:padding="10dp"
                         android:singleLine="true"

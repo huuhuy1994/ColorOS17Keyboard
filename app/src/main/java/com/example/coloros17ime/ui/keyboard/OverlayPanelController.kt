@@ -4,9 +4,11 @@ import android.content.Context
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.util.TypedValue
+import android.os.Handler
+import android.os.Looper
 import android.view.Gravity
+import android.view.MotionEvent
 import android.view.View
-import android.widget.GridLayout
 import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
 import android.widget.ScrollView
@@ -15,6 +17,7 @@ import com.example.coloros17ime.KeyboardPrefs
 import com.example.coloros17ime.core.ai.InlineTranslateEngine
 import com.example.coloros17ime.core.ai.SentenceIntentAnalyzer
 import com.example.coloros17ime.core.ai.SmartRewriteEngine
+import com.example.coloros17ime.core.emoji.EmojiRepository
 import com.example.coloros17ime.ui.theme.GlassPalette
 
 class OverlayPanelController(
@@ -29,7 +32,8 @@ class OverlayPanelController(
     private val onGrabContextText: () -> Pair<String, Boolean>,
     private val onReplaceContextText: (newText: String, wasSelected: Boolean, origLen: Int) -> Unit,
     private val onGrabClipboardText: () -> String = { "" },
-    private val onCopyText: (String) -> Unit = {}
+    private val onCopyText: (String) -> Unit = {},
+    private val onSearchEmoji: () -> Unit = {}
 ) {
     enum class ActivePanel { NONE, EMOJI, TEXT_EDIT, CLIPBOARD, TRANSLATE, AI_REWRITE }
 
@@ -61,23 +65,25 @@ class OverlayPanelController(
     private var rewriteVariationIndex = 0
     private var rewriteBusy = false
 
+    // Recent, the nine Unicode groups, symbols, kaomoji
     private val emojiTabs = listOf(
-        "Gần đây", "Mặt cười", "Cử chỉ", "Trái tim", "Ký tự", "Kaomoji"
+        "🕘" to "Gần đây", "😀" to "Mặt cười", "👋" to "Con người", "🐻" to "Động vật và thiên nhiên",
+        "🍔" to "Đồ ăn", "🚗" to "Du lịch", "⚽" to "Hoạt động", "💡" to "Đồ vật",
+        "❤️" to "Biểu tượng", "🏁" to "Cờ", "π" to "Ký tự", "^_^" to "Kaomoji"
     )
 
-    private val emojiCategories = listOf(
-        emptyList(),
-        listOf("😀", "😃", "😄", "😁", "😆", "😅", "🤣", "😂", "🙂", "😉", "😊", "😇", "🥰", "😍", "🤩", "😘", "😋", "😜", "🤪", "🤨", "🧐", "🤓", "😎", "🥳", "😏", "😒", "😞", "😔", "😟", "😢", "😭", "😤", "😠", "🤯", "😳", "🥺", "😱", "🤔", "🤫", "🤭", "😴", "🤧"),
-        listOf("👍", "👎", "👏", "🙌", "👐", "🤲", "🤝", "🙏", "✌️", "🤞", "🤟", "🤘", "👌", "🤌", "🤏", "👈", "👉", "👆", "👇", "☝️", "✋", "🤚", "🖐️", "🖖", "👋", "💪", "✍️", "👀"),
-        listOf("❤️", "🧡", "💛", "💚", "💙", "💜", "🖤", "🤍", "🤎", "💔", "❤️‍🔥", "💕", "💞", "💓", "💗", "💖", "💘", "💝", "✨", "⭐", "🌟", "💫", "🔥", "🎉", "🎊", "💯", "✅", "⚡"),
-        listOf("•", "·", "—", "–", "…", "«", "»", "„", "“", "”", "™", "©", "®", "°", "±", "×", "÷", "≈", "≠", "≤", "≥", "∞", "√", "π", "€", "£", "¥", "₫", "←", "→", "↑", "↓", "✓", "✗", "★", "✦"),
-        listOf("(＾▽＾)", "(｡•̀ᴗ-)✧", "(つ≧▽≦)つ", "¯\\_(ツ)_/¯", "(╯°□°)╯︵ ┻━┻", "(ಥ﹏ಥ)", "( •_•)>⌐■-■", "(⌐■_■)", "ʕ•ᴥ•ʔ", "(づ｡◕‿‿◕｡)づ", "(¬‿¬)", "(*^▽^*)")
-    )
+    private val symbolItems = listOf("•", "·", "—", "–", "…", "«", "»", "„", "“", "”", "™", "©", "®", "°", "±", "×", "÷", "≈", "≠", "≤", "≥", "∞", "√", "π", "€", "£", "¥", "₫", "←", "→", "↑", "↓", "✓", "✗", "★", "☆", "✦", "½", "¼", "¾", "²", "³", "№", "§", "¶", "†", "♪", "♫", "Ω", "µ", "∑", "∆")
+    private val kaomojiItems = listOf("(＾▽＾)", "(｡•̀ᴗ-)✧", "(つ≧▽≦)つ", "¯\\_(ツ)_/¯", "(╯°□°)╯︵ ┻━┻", "(ಥ﹏ಥ)", "( •_•)>⌐■-■", "(⌐■_■)", "ʕ•ᴥ•ʔ", "(づ｡◕‿‿◕｡)づ", "(¬‿¬)", "(*^▽^*)", "(•‿•)", "(>_<)", "(T_T)", "(^_^)v", "(✿◠‿◠)", "(ง'̀-'́)ง")
+
+    private val repeatHandler = Handler(Looper.getMainLooper())
+    private var emojiScroll: ScrollView? = null
 
     fun applyTheme(palette: GlassPalette, incognito: Boolean) {
+        val changed = currentPalette != palette || isIncognitoActive != incognito
         currentPalette = palette
         isIncognitoActive = incognito
-        if (activePanel != ActivePanel.NONE) {
+        // Rebuilding an open panel for nothing threw the emoji list back to the top after every pick
+        if (changed && activePanel != ActivePanel.NONE) {
             renderActivePanel()
         }
     }
@@ -218,6 +224,8 @@ class OverlayPanelController(
     }
 
     fun close() {
+        repeatHandler.removeCallbacksAndMessages(null)
+        emojiScroll = null
         activePanel = ActivePanel.NONE
         selectionModeActive = false
         container.visibility = View.GONE
@@ -231,7 +239,8 @@ class OverlayPanelController(
             return
         }
         val p = currentPalette ?: return
-        val targetHeight = keyboardView.height.takeIf { it > dp(140f) } ?: dp(235f)
+        // Same height as the keys, in landscape too (there it is well under the old 140 dp minimum)
+        val targetHeight = keyboardView.height.takeIf { it > dp(90f) } ?: dp(200f)
         keyboardView.visibility = View.INVISIBLE
         container.visibility = View.VISIBLE
         container.layoutParams = container.layoutParams.apply { height = targetHeight }
@@ -249,78 +258,139 @@ class OverlayPanelController(
     }
 
     private fun buildEmojiPanel(p: GlassPalette) {
+        val scroll = ScrollView(context).apply {
+            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f)
+            isVerticalScrollBarEnabled = false
+        }
+        emojiScroll = scroll
+        container.addView(scroll)
+        fillEmojiGrid(p)
+
+        val bar = LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(36f)).apply {
+                topMargin = dp(3f)
+            }
+        }
+        bar.addView(barButton("ABC", p, widthDp = 52f, accent = true) { close() })
+        bar.addView(barButton("🔍", p, widthDp = 40f, accent = false) {
+            close()
+            onSearchEmoji()
+        }.apply { contentDescription = "Tìm emoji" })
+
         val tabScroll = HorizontalScrollView(context).apply {
             isHorizontalScrollBarEnabled = false
-            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(34f))
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f)
         }
         val tabRow = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
         }
-        emojiTabs.forEachIndexed { idx, title ->
-            val selected = idx == selectedEmojiTab
+        val tabViews = ArrayList<TextView>(emojiTabs.size)
+        fun styleTabs() = tabViews.forEachIndexed { idx, tv ->
+            tv.background = if (idx == selectedEmojiTab) makePill(p.keyNormalPressed, p.keyBorderTop, 11f) else null
+        }
+        emojiTabs.forEachIndexed { idx, (icon, name) ->
             val tv = TextView(context).apply {
-                text = title
-                textSize = 12f
-                typeface = if (selected) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
-                setTextColor(if (selected) p.textOnAccent else p.textPrimary)
-                setPadding(dp(11f), dp(4f), dp(11f), dp(4f))
-                background = makePill(if (selected) p.keyAccentStart else p.keySpecialTop, p.keyBorderTop, 12f)
-                layoutParams = LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.WRAP_CONTENT,
-                    LinearLayout.LayoutParams.WRAP_CONTENT
-                ).apply { marginEnd = dp(5f) }
+                text = icon
+                contentDescription = name
+                gravity = Gravity.CENTER
+                setTextSize(TypedValue.COMPLEX_UNIT_DIP, if (icon.length > 2) 12f else 17f)
+                setTextColor(p.textPrimary)
+                layoutParams = LinearLayout.LayoutParams(dp(38f), dp(32f)).apply { marginEnd = dp(2f) }
                 setOnClickListener {
-                    selectedEmojiTab = idx
-                    renderActivePanel()
+                    if (selectedEmojiTab != idx) {
+                        selectedEmojiTab = idx
+                        styleTabs()
+                        fillEmojiGrid(p)
+                    }
                 }
             }
+            tabViews.add(tv)
             tabRow.addView(tv)
         }
+        styleTabs()
         tabScroll.addView(tabRow)
-        container.addView(tabScroll)
+        bar.addView(tabScroll)
+        bar.addView(makeBackspaceButton(p, widthDp = 48f))
+        container.addView(bar)
 
-        val isKaomoji = selectedEmojiTab == 5
-        val items = if (selectedEmojiTab == 0) prefs.getRecentEmojis() else emojiCategories[selectedEmojiTab]
-        val cols = if (isKaomoji) 3 else 7
-
-        val scroll = ScrollView(context).apply {
-            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f).apply {
-                topMargin = dp(4f)
+        EmojiRepository.ensureLoaded(context) {
+            if (activePanel == ActivePanel.EMOJI && emojiScroll === scroll && selectedEmojiTab in 1..EmojiRepository.groupCount) {
+                fillEmojiGrid(p)
             }
         }
-        val grid = GridLayout(context).apply {
-            columnCount = cols
-            layoutParams = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            )
+    }
+
+    private fun fillEmojiGrid(p: GlassPalette) {
+        val scroll = emojiScroll ?: return
+        val tab = selectedEmojiTab
+        val isKaomoji = tab == emojiTabs.lastIndex
+        val isSymbols = tab == emojiTabs.lastIndex - 1
+        val items = when {
+            tab == 0 -> prefs.getRecentEmojis()
+            isKaomoji -> kaomojiItems
+            isSymbols -> symbolItems
+            else -> EmojiRepository.group(tab - 1)
         }
-        items.forEach { item ->
-            val cell = TextView(context).apply {
-                text = item
-                gravity = Gravity.CENTER
-                setTextColor(p.textPrimary)
-                setTextSize(TypedValue.COMPLEX_UNIT_SP, if (isKaomoji) 13f else 22f)
-                setPadding(dp(4f), dp(7f), dp(4f), dp(7f))
-                if (isKaomoji) background = makePill(p.keyNormalTop, p.keyBorderTop, 10f)
-                val glp = GridLayout.LayoutParams().apply {
-                    width = 0
-                    height = GridLayout.LayoutParams.WRAP_CONTENT
-                    columnSpec = GridLayout.spec(GridLayout.UNDEFINED, 1f)
-                    setMargins(dp(2f), dp(2f), dp(2f), dp(2f))
-                }
-                layoutParams = glp
-                setOnClickListener {
-                    if (!isKaomoji && !isIncognitoActive) prefs.recordRecentEmoji(item)
+        scroll.removeAllViews()
+        scroll.addView(
+            EmojiGridView(
+                context = context,
+                items = items,
+                minCellWidthDp = if (isKaomoji) 112f else 43f,
+                cellHeightDp = 42f,
+                textSizeDp = if (isKaomoji) 14f else if (isSymbols) 20f else 26f,
+                textColor = p.textPrimary,
+                highlightColor = p.keyNormalPressed,
+                onPick = { item ->
+                    if (!isKaomoji && !isSymbols && !isIncognitoActive) prefs.recordRecentEmoji(item)
                     onInsertText(item)
                 }
+            )
+        )
+        scroll.scrollTo(0, 0)
+    }
+
+    private fun barButton(label: String, p: GlassPalette, widthDp: Float, accent: Boolean, onClick: () -> Unit) =
+        TextView(context).apply {
+            text = label
+            gravity = Gravity.CENTER
+            textSize = 13f
+            typeface = Typeface.DEFAULT_BOLD
+            setTextColor(if (accent) p.textOnAccent else p.textPrimary)
+            background = makePill(if (accent) p.keyAccentStart else p.keySpecialTop, p.keyBorderTop, 11f)
+            layoutParams = LinearLayout.LayoutParams(dp(widthDp), LinearLayout.LayoutParams.MATCH_PARENT).apply {
+                marginEnd = dp(5f)
             }
-            grid.addView(cell)
+            setOnClickListener { onClick() }
         }
-        scroll.addView(grid)
-        container.addView(scroll)
-        container.addView(buildOverlayFooter(p, includeBackspace = true))
+
+    /** Deletes on touch and keeps deleting while held, like the key it stands in for. */
+    @android.annotation.SuppressLint("ClickableViewAccessibility")
+    private fun makeBackspaceButton(p: GlassPalette, widthDp: Float): TextView {
+        val view = barButton("⌫", p, widthDp, accent = false) {}
+        view.textSize = 17f
+        view.contentDescription = "Xóa"
+        val repeater = object : Runnable {
+            override fun run() {
+                if (activePanel == ActivePanel.NONE) return
+                onBackspace()
+                repeatHandler.postDelayed(this, 62L)
+            }
+        }
+        view.setOnTouchListener { _, ev ->
+            when (ev.actionMasked) {
+                MotionEvent.ACTION_DOWN -> {
+                    onBackspace()
+                    repeatHandler.postDelayed(repeater, 380L)
+                }
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> repeatHandler.removeCallbacks(repeater)
+            }
+            true
+        }
+        return view
     }
 
     private fun buildTextEditPanel(p: GlassPalette) {
@@ -368,7 +438,9 @@ class OverlayPanelController(
         }
         body.addView(side)
         container.addView(body)
-        container.addView(buildOverlayFooter(p, includeBackspace = false))
+        container.addView(
+            buildOverlayFooter(p, includeBackspace = false, extra = listOf("↶ Hoàn tác" to "UNDO", "↷ Làm lại" to "REDO"))
+        )
     }
 
     private fun buildClipboardPanel(p: GlassPalette) {
@@ -948,7 +1020,11 @@ class OverlayPanelController(
         }
     }
 
-    private fun buildOverlayFooter(p: GlassPalette, includeBackspace: Boolean): LinearLayout {
+    private fun buildOverlayFooter(
+        p: GlassPalette,
+        includeBackspace: Boolean,
+        extra: List<Pair<String, String>>? = null
+    ): LinearLayout {
         return LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
@@ -971,18 +1047,22 @@ class OverlayPanelController(
                 layoutParams = LinearLayout.LayoutParams(0, 1, 1f)
             })
 
-            if (includeBackspace) {
-                val delBtn = TextView(context).apply {
-                    text = "⌫"
+            extra?.forEach { (label, cmd) ->
+                addView(TextView(context).apply {
+                    text = label
                     gravity = Gravity.CENTER
-                    textSize = 17f
+                    textSize = 13f
+                    typeface = Typeface.DEFAULT_BOLD
                     setTextColor(p.textPrimary)
+                    setPadding(dp(14f), 0, dp(14f), 0)
                     background = makePill(p.keySpecialTop, p.keyBorderTop, 11f)
-                    layoutParams = LinearLayout.LayoutParams(dp(64f), LinearLayout.LayoutParams.MATCH_PARENT)
-                    setOnClickListener { onBackspace() }
-                }
-                addView(delBtn)
+                    layoutParams = LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.MATCH_PARENT
+                    ).apply { marginStart = dp(5f) }
+                    setOnClickListener { onEditCommand(cmd, false) }
+                })
             }
+            if (includeBackspace) addView(makeBackspaceButton(p, widthDp = 64f))
         }
     }
 

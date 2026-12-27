@@ -122,7 +122,12 @@ class V14FeaturesTest {
             listOf("áp", "ánh", "à", "âm", "ẩn", "ấn", "ẩm")
         )
         val res = com.example.coloros17ime.core.engine.DictionaryManager.suggestCandidates("Â")
-        assertTrue("Expected 'Âm' or 'Ẩn' to rank first for 'Â', got $res", res.firstOrNull() in setOf("Âm", "Ẩn", "Ấn", "Ẩm"))
+        // Whichever is most frequent may come first, but it must keep the typed "â"
+        val first = res.firstOrNull().orEmpty()
+        assertTrue(
+            "Expected a word starting with 'â' to rank first for 'Â', got $res",
+            com.example.coloros17ime.core.engine.VietnameseInputEngine.getBaseVowel(first.lowercase().firstOrNull() ?: ' ') == 'â'
+        )
     }
 
     @Test

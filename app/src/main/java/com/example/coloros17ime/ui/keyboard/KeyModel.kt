@@ -5,6 +5,9 @@ import android.graphics.RectF
 enum class KeyType { NORMAL, SPECIAL, SPACE, ENTER }
 enum class KeyboardMode { QWERTY, SYMBOLS, SYMBOLS_EXTRA, NUMPAD, T9 }
 
+/** What the focused field expects; decides the punctuation keys that are offered. */
+enum class FieldKind { TEXT, EMAIL, URL, NUMBER, PHONE, DATE_TIME }
+
 data class KeySpec(
     val code: String,
     val weight: Float = 1f,
@@ -66,6 +69,52 @@ object KeyboardLayouts {
         )
     )
 
+    private val topRowDigits = mapOf(
+        "q" to "1", "w" to "2", "e" to "3", "r" to "4", "t" to "5",
+        "y" to "6", "u" to "7", "i" to "8", "o" to "9", "p" to "0"
+    )
+
+    /**
+     * Letter rows for the current field.
+     * [digitsOnTopRow]: the number row is hidden, so the top letters carry 1..0 instead.
+     */
+    fun letterRows(digitsOnTopRow: Boolean, field: FieldKind): List<List<KeySpec>> {
+        val top = if (digitsOnTopRow) qwertyRows[0].map { it.copy(subHint = topRowDigits[it.code]) } else qwertyRows[0]
+        val left = when (field) {
+            FieldKind.EMAIL -> "@"
+            FieldKind.URL -> "/"
+            else -> ","
+        }
+        val bottom = if (left == ",") qwertyRows[3] else qwertyRows[3].map { if (it.code == ",") it.copy(code = left) else it }
+        return listOf(top, qwertyRows[1], qwertyRows[2], bottom)
+    }
+
+    fun padRows(field: FieldKind): List<List<KeySpec>> = when (field) {
+        FieldKind.PHONE -> pad("+", "*", "#", ",")
+        FieldKind.DATE_TIME -> pad("/", ":", "-", ".")
+        else -> numpadRows
+    }
+
+    private fun pad(side1: String, side2: String, low1: String, low2: String): List<List<KeySpec>> = listOf(
+        listOf(KeySpec("1", 1.2f), KeySpec("2", 1.2f), KeySpec("3", 1.2f), KeySpec(side1, 0.9f, KeyType.SPECIAL)),
+        listOf(KeySpec("4", 1.2f), KeySpec("5", 1.2f), KeySpec("6", 1.2f), KeySpec(side2, 0.9f, KeyType.SPECIAL)),
+        listOf(KeySpec("7", 1.2f), KeySpec("8", 1.2f), KeySpec("9", 1.2f), KeySpec("DEL", 0.9f, KeyType.SPECIAL)),
+        listOf(
+            KeySpec("ABC", 0.9f, KeyType.SPECIAL),
+            KeySpec(low1, 0.8f, KeyType.SPECIAL),
+            KeySpec("0", 1.2f),
+            KeySpec(low2, 0.8f, KeyType.SPECIAL),
+            KeySpec("ENTER", 0.9f, KeyType.ENTER)
+        )
+    )
+
+    /** Long-press choices of a key, the digit first when the number row is hidden. */
+    fun variantsFor(code: String, digitsOnTopRow: Boolean): List<String> {
+        val own = longPressVariants[code.lowercase()].orEmpty()
+        val digit = if (digitsOnTopRow) topRowDigits[code] else null
+        return if (digit == null) own else listOf(digit) + own.filter { it != digit }
+    }
+
     val symbolRows: List<List<KeySpec>> = listOf(
         listOf("1", "2", "3", "4", "5", "6", "7", "8", "9", "0").map { KeySpec(it) },
         listOf("@", "#", "$", "%", "&", "-", "+", "(", ")", "/").map { KeySpec(it) },
@@ -123,17 +172,7 @@ object KeyboardLayouts {
         )
     )
 
-    val numpadRows: List<List<KeySpec>> = listOf(
-        listOf(KeySpec("1", 1.2f), KeySpec("2", 1.2f), KeySpec("3", 1.2f), KeySpec("-", 0.9f, KeyType.SPECIAL)),
-        listOf(KeySpec("4", 1.2f), KeySpec("5", 1.2f), KeySpec("6", 1.2f), KeySpec("+", 0.9f, KeyType.SPECIAL)),
-        listOf(KeySpec("7", 1.2f), KeySpec("8", 1.2f), KeySpec("9", 1.2f), KeySpec("DEL", 0.9f, KeyType.SPECIAL)),
-        listOf(
-            KeySpec("ABC", 1.0f, KeyType.SPECIAL),
-            KeySpec("0", 1.4f),
-            KeySpec(".", 1.0f, KeyType.SPECIAL),
-            KeySpec("ENTER", 1.1f, KeyType.ENTER)
-        )
-    )
+    val numpadRows: List<List<KeySpec>> = pad("-", "+", ",", ".")
 
     val longPressVariants: Map<String, List<String>> = mapOf(
         "q" to listOf("@", "1"),
@@ -163,6 +202,9 @@ object KeyboardLayouts {
         "n" to listOf("!", "¡"),
         "m" to listOf("?", "¿"),
         "0" to listOf("+", "°", "*"),
+        "," to listOf(";", ":", "'", "\""),
+        "/" to listOf("-", "_", "?", "=", "&"),
+        "@" to listOf("_", "-", "+"),
         "." to listOf("?", "!", ",", "…", "@", ".vn", ".com")
     )
 }

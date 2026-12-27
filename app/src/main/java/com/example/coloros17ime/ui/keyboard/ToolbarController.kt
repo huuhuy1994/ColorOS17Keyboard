@@ -23,7 +23,8 @@ class ToolbarController(
     private val context: Context,
     rootView: View,
     private val prefs: KeyboardPrefs,
-    private val onCycleInputMode: () -> Unit,
+    private val onToggleLanguage: () -> Unit,
+    private val onCycleTypingMethod: () -> Unit,
     private val onToggleEmoji: () -> Unit,
     private val onToggleClipboard: () -> Unit,
     private val onToggleTextEdit: () -> Unit,
@@ -58,6 +59,7 @@ class ToolbarController(
     private val quickActionStrip: LinearLayout = rootView.findViewById(R.id.quick_action_strip)
 
     private var lastPalette: GlassPalette? = null
+    private var lastThemeKey: List<Any>? = null
     private var voiceListening = false
 
     private val quickItems = listOf(
@@ -78,7 +80,12 @@ class ToolbarController(
     )
 
     init {
-        langToggle.setOnClickListener { onCycleInputMode() }
+        // One tap switches language; Telex / VNI is a rare choice, so it sits behind a long press.
+        langToggle.setOnClickListener { onToggleLanguage() }
+        langToggle.setOnLongClickListener {
+            onCycleTypingMethod()
+            true
+        }
         emojiBtn.setOnClickListener { onToggleEmoji() }
         clipBtn.setOnClickListener { onToggleClipboard() }
         textEditBtn.setOnClickListener { onToggleTextEdit() }
@@ -111,11 +118,16 @@ class ToolbarController(
         }
     }
 
-    fun updateLabels() {
+    fun updateLabels(isLandscape: Boolean) {
         langToggle.text = when (prefs.inputMode) {
             0 -> "VI · Telex"
             1 -> "VI · VNI"
-            else -> "EN · QWERTY"
+            else -> "EN"
+        }
+        if (isLandscape) {
+            oneHandLabel.text = if (prefs.landscapeSplit) "Tách đôi" else "Liền"
+            floatingDragBar.visibility = View.GONE
+            return
         }
         oneHandLabel.text = when (prefs.layoutMode) {
             1 -> "◀ 1 tay"
@@ -134,7 +146,10 @@ class ToolbarController(
         styleVoiceButton(p)
     }
 
-    fun applyTheme(palette: GlassPalette, isPasswordField: Boolean, incognitoActive: Boolean) {
+    fun applyTheme(palette: GlassPalette, showQuickRow: Boolean, incognitoActive: Boolean) {
+        val key = listOf(palette, showQuickRow, incognitoActive, prefs.keyCornerDp)
+        if (key == lastThemeKey) return
+        lastThemeKey = key
         lastPalette = palette
         val strokePx = dp(0.9f).toInt().coerceAtLeast(1)
         val pillRadius = dp(14f)
@@ -153,13 +168,21 @@ class ToolbarController(
         listOf(emojiBtn, clipIcon, textEditBtn, translateBtn, aiRewriteBtn, oneHandIcon, settingsBtn, hideBtn)
             .forEach { it.setColorFilter(palette.textPrimary, PorterDuff.Mode.SRC_IN) }
 
+        if (incognitoActive) {
+            incognitoBtn.background = GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                cornerRadius = pillRadius
+                setColor(palette.keyAccentStart)
+                setStroke(strokePx, palette.toolbarPillBorder)
+            }
+        }
         incognitoBtn.setColorFilter(
-            if (incognitoActive) palette.keyAccentStart else palette.textPrimary,
+            if (incognitoActive) palette.textOnAccent else palette.textPrimary,
             PorterDuff.Mode.SRC_IN
         )
 
         styleVoiceButton(palette)
-        rebuildQuickActionRow(palette, isPasswordField)
+        rebuildQuickActionRow(palette, showQuickRow)
     }
 
     private fun styleVoiceButton(palette: GlassPalette) {
@@ -181,9 +204,9 @@ class ToolbarController(
         )
     }
 
-    private fun rebuildQuickActionRow(palette: GlassPalette, isPasswordField: Boolean) {
+    private fun rebuildQuickActionRow(palette: GlassPalette, showQuickRow: Boolean) {
         quickActionStrip.removeAllViews()
-        if (!prefs.showQuickActionRow || isPasswordField) {
+        if (!showQuickRow) {
             quickActionScroll.visibility = View.GONE
             return
         }

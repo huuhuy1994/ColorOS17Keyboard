@@ -1,6585 +1,7706 @@
-anh
-à
-á
-ạ
-ả
-ã
-ăn
-ắc
-ắp
-ắt
-ăm
-ăng
-âm
-ân
-ấp
-ất
-ấm
-ầm
-ẩm
-ẫm
-ậm
-ấn
-ần
-ẩn
-ẫn
-ận
-ba
-bà
-bá
-bạ
-bả
-bã
-bác
-bạc
-bài
-bại
-bàn
-bản
-bán
-bạn
-bang
-bảng
-bàng
-bao
-báo
-bảo
-bạo
-bát
-bạt
-báu
-bảy
-bay
-bày
-bắc
-bặc
-băm
-bằm
-bắn
-bặn
-băng
-bằng
-bắng
-bắt
-bật
-bấc
-bậc
-bấm
-bầm
-bẩn
-bận
-bất
-bầu
-bậu
-bây
-bầy
-bẫy
-bậy
-be
-bè
-bé
-bẹ
-bẻ
-bẽ
-béo
-bèo
-bến
-bên
-bền
-bển
-bếp
-bệt
-bết
-bi
-bì
-bí
-bị
-bỉ
-bĩ
-bia
-bìa
-biến
-biển
-biệt
-bình
-bính
-bệnh
-bo
-bò
-bó
-bọ
-bỏ
-bõ
-bóng
-bỏng
-bóp
-bọt
-bô
-bồ
-bố
-bộ
-bổ
-bỗ
-bôi
-bồi
-bối
-bội
-bốn
-bôn
-bồn
-bột
-bông
-bồng
-bổng
-bỗng
-bơ
-bờ
-bớ
-bợ
-bở
-bơm
-bởi
-bớt
-bu
-bù
-bú
-bụ
-bủ
-bũ
-búa
-bùa
-buồn
-buôn
-buông
-buổi
-buộc
-bước
-bươm
-bướm
-bưởi
-bưu
-bức
-bực
-bưng
-bừng
-bửng
-bứt
-bự
-ca
-cà
-cá
-cạ
-cả
-cãi
-các
-cách
-cái
-cải
-cại
-cam
-cảm
-cám
-cạm
-can
-càn
-cán
-cạn
-cản
-càng
-cang
-cảng
-cánh
-cảnh
-cạnh
-cao
-cáo
-cào
-cạo
-cảo
-cát
-cắt
-cặt
-căn
-cằn
-cắn
-cặn
-căng
-cẳng
-cắp
-câu
-cầu
-cấu
-cậu
-cẩu
-cây
-cầy
-cấy
-cậy
-cân
-cần
-cẩn
-cận
-cấp
-cập
-cất
-cật
-cầm
-cắm
-cẩm
-cấm
-câm
-cha
-chà
-chá
-chạ
-chả
-chã
-chai
-chài
-chải
-chàm
-chạm
-chan
-chán
-chản
-chạn
-chang
-chàng
-chẳng
-chánh
-chanh
-chảnh
-chao
-chào
-chảo
-cháo
-chát
-chặt
-chắc
-chặc
-chăm
-chắn
-chẵn
-chặng
-chăng
-chắp
-chắt
-châm
-chấm
-chậm
-chân
-chần
-chẩn
-chấn
-chấp
-chập
-chất
-chật
-chầu
-chậu
-chấy
-chầy
-che
-chè
-ché
-chẻ
-chẽ
-chém
-chén
-chen
-chèn
-chênh
-chếch
-chế
-chề
-chết
-chi
-chì
-chí
-chị
-chỉ
-chĩ
-chia
-chìa
-chiếc
-chiên
-chiến
-chiêng
-chiếu
-chiều
-chim
-chìm
-chín
-chính
-chỉnh
-chinh
-chít
-chịu
-cho
-chờ
-chó
-chọ
-chỏ
-chõ
-chơi
-chới
-chời
-chọn
-chóng
-chồng
-chông
-chống
-chỗ
-chối
-chổi
-chốn
-chôn
-chồn
-chộn
-chớp
-chốt
-chột
-chu
-chù
-chú
-chủ
-chúa
-chùa
-chuối
-chuỗi
-chuẩn
-chung
-chúng
-chủng
-chuông
-chuột
-chuộc
-chưa
-chứa
-chữa
-chửa
-chửi
-chứng
-chừng
-chững
-chữ
-chức
-chực
-chưng
-co
-cò
-có
-cọ
-cỏ
-cõ
-coi
-còi
-cỏi
-cõi
-con
-còn
-cón
-cọn
-cong
-còng
-cõng
-cọng
-cóp
-cọp
-cót
-cọt
-cô
-cổ
-cố
-cộ
-côi
-cối
-cội
-côn
-cồn
-công
-cộng
-cống
-cổng
-cồng
-cốt
-cột
-cơ
-cờ
-cớ
-cợ
-cỡ
-cơm
-cơn
-cởi
-cợt
-cu
-cù
-cú
-cụ
-củ
-cũ
-cua
-của
-cúi
-cùi
-củi
-cúm
-cụm
-cung
-cùng
-cũng
-cứng
-cưng
-cước
-cưới
-cười
-cướp
-cựu
-cứu
-cừu
-cửu
-cữ
-cựa
-cực
-da
-dà
-dá
-dạ
-dả
-dã
-dai
-dài
-dải
-dại
-dám
-dam
-dan
-dàn
-dán
-dạn
-dạng
-dang
-dáng
-dâng
-danh
-dành
-dảnh
-dao
-dào
-dạo
-dạt
-dạy
-dày
-dãy
-dắc
-dặc
-dăm
-dằm
-dặn
-dằn
-dăng
-dằng
-dắt
-dặt
-dâm
-dầm
-dấm
-dậm
-dân
-dần
-dẫn
-dấn
-dấp
-dập
-dất
-dật
-dâu
-dầu
-dấu
-dậu
-dây
-dầy
-dấy
-dậy
-de
-dè
-dé
-dẻ
-dễ
-đêm
-đến
-đền
-đều
-dệt
-di
-dì
-dí
-dị
-dĩ
-đĩa
-dịu
-diễn
-diện
-diệp
-diệt
-diêu
-điều
-diệu
-dinh
-dính
-dịch
-dịp
-do
-dò
-dó
-dọ
-dỏ
-dõ
-dọa
-dọc
-doi
-dõi
-dọn
-dong
-dòng
-dóng
-dỏng
-dốc
-độc
-dồi
-dối
-đội
-dồn
-dông
-dồng
-dốt
-dột
-dơ
-dờ
-dớ
-dợ
-dở
-dỡ
-dơi
-dời
-du
-dù
-dú
-dụ
-đủ
-dữ
-dũa
-dùi
-dũi
-dung
-dùng
-dũng
-dụng
-duy
-duyên
-duyệt
-dừa
-dưa
-dứa
-dựa
-dưới
-dương
-dưỡng
-dượng
-dưng
-dừng
-dựng
-dứt
-dựt
-đa
-đà
-đá
-đạ
-đả
-đã
-đai
-đài
-đái
-đại
-đàm
-đạm
-đam
-đan
-đàn
-đán
-đạn
-đản
-đang
-đàng
-đáng
-đặng
-đắng
-đắt
-đặt
-đanh
-đánh
-đành
-đao
-đào
-đảo
-đáo
-đạo
-đạt
-đạp
-đát
-đáy
-đày
-đẫy
-đậy
-đắc
-đặc
-đăm
-đằm
-đắm
-đặn
-đắn
-đằng
-đăng
-đắp
-đâm
-đầm
-đấm
-đậm
-đần
-đẫn
-đận
-đấp
-đập
-đất
-đật
-đâu
-đầu
-đấu
-đậu
-đẩu
-đây
-đầy
-đẩy
-đấy
-đe
-đè
-đé
-đẹ
-đẻ
-đẽ
-đem
-đèm
-đèn
-đen
-đệm
-đệp
-đẹp
-đét
-đẹt
-đi
-đì
-đí
-đị
-đĩ
-đía
-điểm
-điềm
-điếm
-điên
-điền
-điển
-điện
-điếng
-điếp
-điệp
-điêu
-điểu
-điếu
-điệu
-định
-đỉnh
-đính
-đinh
-đít
-địt
-đo
-đò
-đó
-đọ
-đỏ
-đõ
-đóa
-đoan
-đoàn
-đoán
-đoạn
-đoạt
-đọc
-đói
-đòi
-đọi
-đom
-đóm
-đón
-đòn
-đọn
-đong
-đóng
-đọng
-đọt
-đốt
-đột
-đôi
-đồi
-đổi
-đối
-đồn
-đốn
-độn
-đông
-đồng
-đổng
-đống
-động
-đớn
-đơn
-đờn
-đớp
-đợt
-đơ
-đỡ
-đờ
-đới
-đợi
-đời
-đu
-đù
-đú
-đụ
-đũa
-đúc
-đục
-đùi
-đũi
-đun
-đùn
-đún
-đụn
-đúng
-đụng
-đùng
-đũng
-đuôi
-đuổi
-đuốc
-đuối
-đưa
-đứa
-đừa
-đựa
-đức
-đực
-đứng
-đựng
-đừng
-đứt
-được
-đương
-đường
-đượm
-e
-è
-é
-ẹ
-ẻ
-ẽ
-em
-ém
-êm
-ếm
-ềm
-ển
-eo
-èo
-éo
-ẹo
-ép
-ẹp
-ếch
-ế
-ề
-ể
-ễ
-ệ
-ênh
-ệnh
-ếp
-ết
-ệt
-ga
-gà
-gá
-gạ
-gả
-gã
-gai
-gài
-gái
-gãi
-gại
-gam
-gan
-gàn
-gán
-gạn
-gang
-gàng
-gánh
-gạnh
-gao
-gào
-gạo
-gáo
-gạt
-gáy
-gãy
-gậy
-gắc
-gặc
-găm
-gằm
-gắm
-gặn
-gắn
-găng
-gằng
-gắng
-gắp
-gắt
-gặt
-gâm
-gầm
-gấm
-gậm
-gần
-gân
-gấn
-gấp
-gập
-gất
-gật
-gâu
-gầu
-gấu
-gậu
-gây
-gầy
-gẩy
-gẫy
-ghe
-ghè
-ghé
-ghẹ
-ghẻ
-ghẽ
-ghém
-ghen
-ghềnh
-ghề
-ghế
-ghét
-ghê
-ghi
-ghì
-ghí
-ghị
-ghim
-gì
-gỉ
-gĩ
-giã
-giá
-già
-giả
-giạ
-giai
-giải
-giám
-giam
-gian
-giản
-gián
-giạn
-giang
-giảng
-giáng
-giành
-giao
-giáo
-giào
-giảo
-giạo
-giáp
-giác
-giạc
-giặt
-giắt
-giặc
-giăng
-giằng
-giật
-giây
-giấy
-giày
-giãy
-gieo
-giết
-giếng
-giềng
-giễu
-gìn
-giò
-gió
-giỏ
-giọ
-giỏi
-giòn
-giọt
-giông
-giống
-giồng
-giờ
-giở
-giỡ
-giới
-giời
-giục
-giun
-giũ
-giũa
-giúp
-giữa
-giường
-giương
-giựt
-go
-gò
-gó
-gọ
-gỏ
-gõ
-góc
-gọi
-gói
-gỏi
-gom
-góm
-gọn
-gong
-gọng
-góp
-gọt
-gỗ
-gồ
-gố
-gộ
-gội
-gôm
-gồm
-gốm
-gôn
-gồng
-gông
-gối
-gốt
-gột
-gơ
-gờ
-gớ
-gợ
-gỡ
-gởi
-gợi
-gớm
-gờm
-gợn
-gu
-gù
-gú
-gụ
-gủ
-gũ
-gục
-gùi
-gùn
-gung
-guốc
-guồng
-gừ
-gừng
-gươm
-gương
-gửi
-gữ
-ha
-hà
-há
-hạ
-hả
-hã
-hai
-hài
-hải
-hãi
-hại
-ham
-hàm
-hám
-hạm
-hảm
-han
-hàn
-hán
-hạn
-hản
-hang
-hàng
-háng
-hạng
-hảng
-hạnh
-hành
-hanh
-hảnh
-hao
-hào
-hảo
-háo
-hạo
-hát
-hạt
-hay
-hày
-hãy
-hạy
-hắc
-hặc
-hăm
-hằm
-hắm
-hằn
-hẳn
-hắn
-hăng
-hằng
-hẳng
-hắt
-hặt
-hâm
-hầm
-hấm
-hậm
-hân
-hần
-hận
-hấp
-hập
-hất
-hật
-hầu
-hậu
-hây
-hầy
-he
-hè
-hé
-hẹ
-hẻ
-hẽ
-hèm
-hem
-hen
-hèn
-hén
-hẹn
-héo
-hèo
-hẹp
-hết
-hệt
-hề
-hể
-hệ
-hên
-hến
-hênh
-hi
-hì
-hí
-hị
-hỉ
-hĩ
-hiên
-hiền
-hiển
-hiến
-hiện
-hiệp
-hiếu
-hiểu
-hiệu
-hình
-hinh
-hỉnh
-hít
-hịt
-hiu
-hỉu
-ho
-hò
-hó
-họ
-hỏi
-hõ
-họa
-hoài
-hoàn
-hoán
-hoạn
-hoàng
-hoảng
-hoành
-hoạt
-hoa
-hòa
-hóa
-hóc
-học
-hói
-hòm
-hóm
-hỏm
-hon
-hòn
-hón
-họn
-hong
-hòng
-hỏng
-họng
-hóp
-họp
-hót
-hột
-hô
-hồ
-hố
-hộ
-hổ
-hỗ
-hôi
-hồi
-hối
-hội
-hôn
-hồn
-hỗn
-hông
-hồng
-hổng
-hống
-hốt
-hơ
-hờ
-hớ
-hợ
-hở
-hỡ
-hơi
-hời
-hởi
-hợi
-hơn
-hờn
-hợp
-hớp
-hớt
-hu
-hù
-hú
-hụ
-hủ
-hũ
-hua
-huân
-huấn
-huệ
-hui
-hủi
-hum
-hùm
-hun
-hùn
-hung
-hùng
-hũng
-húp
-hụt
-huy
-hủy
-huyền
-huyễn
-huyện
-huyết
-huynh
-huýt
-hư
-hừ
-hứ
-hự
-hử
-hứa
-hữa
-hức
-hưng
-hứng
-hừng
-hững
-hươu
-hương
-hưởng
-hướng
-hữu
-hưu
-i
-ì
-í
-ị
-ỉ
-ĩ
-ỉa
-ích
-ịch
-im
-ỉm
-ím
-in
-ìn
-ín
-ịn
-inh
-ình
-ính
-ịnh
-ít
-ịt
-iu
-ỉu
-íu
-ịu
-kẻ
-kê
-kể
-kế
-kệ
-kem
-kèm
-kém
-kén
-kèn
-kẽn
-kẹo
-kéo
-kèo
-kẹp
-két
-kẹt
-kênh
-kềnh
-kết
-kệt
-kêu
-kều
-kha
-khá
-khà
-khả
-khạ
-khai
-khái
-khải
-kham
-khám
-khảm
-khan
-khàn
-khản
-khang
-khàng
-kháng
-khanh
-khánh
-khao
-khào
-khảo
-khát
-khạt
-khay
-kháy
-khảy
-khắc
-khặc
-khăm
-khằm
-khắm
-khăn
-khằn
-khắn
-khăng
-khằng
-khẳng
-khắp
-khắt
-khặt
-khâm
-khầm
-khấm
-khân
-khẩn
-khấn
-khấp
-khập
-khất
-khật
-khâu
-khầu
-khấu
-khậu
-khây
-khầy
-khe
-khè
-khé
-khẻ
-khẽ
-khéo
-khèo
-khép
-khét
-khẹt
-khê
-khề
-khế
-khể
-khệnh
-khênh
-khết
-khi
-khì
-khí
-khỉ
-khĩ
-khia
-khía
-khiên
-khiền
-khiển
-khiếp
-khiết
-khiêu
-khiếu
-khinh
-khỉnh
-khích
-khít
-khịt
-khiu
-kho
-khò
-khó
-khọ
-khỏ
-khõ
-khoa
-khóa
-khỏa
-khoác
-khoái
-khoai
-khoan
-khoàn
-khoản
-khoán
-khoáng
-khoanh
-khoát
-khoáy
-khóc
-khỏe
-khóe
-khói
-khom
-khóm
-khòm
-khọn
-khốc
-khôi
-khối
-khôn
-khốn
-không
-khống
-khổng
-khơ
-khờ
-khớ
-khở
-khơi
-khởi
-khới
-khớp
-khợp
-khu
-khù
-khú
-khụ
-khủ
-khũ
-khua
-khuya
-khuất
-khúc
-khục
-khui
-khum
-khúm
-khun
-khung
-khùng
-khủng
-khuỷu
-khuynh
-khuấy
-khư
-khừ
-khứ
-khử
-khứa
-khựa
-khựng
-khước
-ki
-kì
-kí
-kị
-kỉ
-kĩ
-kia
-kìa
-kía
-kỉa
-kiêm
-kiềm
-kiểm
-kiếm
-kiệm
-kiên
-kiền
-kiến
-kiện
-kiêng
-kiềng
-kiểng
-kiếp
-kiệt
-kiêu
-kiều
-kiểu
-kiếu
-kiệu
-kim
-kìm
-kỉm
-kím
-kín
-kinh
-kình
-kính
-kỉnh
-kịch
-kịp
-kít
-kịt
-kìu
-la
-là
-lá
-lạ
-lả
-lã
-lai
-lài
-lãi
-lại
-lam
-làm
-lảm
-lám
-lạm
-lan
-làn
-lán
-lạn
-lản
-lang
-làng
-láng
-lạng
-lảng
-lạnh
-lanh
-lành
-lãnh
-lao
-lào
-láo
-lạo
-lảo
-lát
-lạt
-lau
-làu
-láu
-lạy
-lay
-lày
-lảy
-lãy
-lắc
-lặc
-lăm
-lằm
-lắm
-lặm
-lăn
-lằn
-lắn
-lặn
-lăng
-lằng
-lắng
-lặng
-lẳng
-lắp
-lặp
-lắt
-lặt
-lâm
-lầm
-lấm
-lậm
-lẫm
-lân
-lần
-lẫn
-lấn
-lận
-lấp
-lập
-lất
-lật
-lâu
-lầu
-lấu
-lậu
-lẩu
-lây
-lầy
-lấy
-lẩy
-lẫy
-lậy
-le
-lè
-lé
-lẹ
-lẻ
-lẽ
-lem
-lèm
-lém
-lẹm
-len
-lèn
-lén
-lẹn
-leng
-lèng
-leo
-lèo
-léo
-lẻo
-lẹo
-lép
-lẹp
-lét
-lẹt
-lê
-lề
-lễ
-lệ
-lễnh
-lênh
-lết
-lệt
-lều
-lêu
-lểu
-lếu
-li
-lì
-lí
-lị
-lỉ
-lĩ
-lia
-lìa
-lía
-liếc
-liêm
-liềm
-liếm
-liệm
-liên
-liền
-liễn
-luyện
-liêng
-liếng
-liếp
-liệp
-liệt
-liêu
-liều
-liễu
-liệu
-lim
-lìm
-lịm
-lín
-linh
-lình
-lính
-lĩnh
-lịnh
-lịch
-lít
-lịt
-liu
-lìu
-líu
-lịu
-lo
-lò
-ló
-lọ
-lỏ
-lõ
-loa
-lòa
-lóa
-lọa
-loan
-loàn
-loán
-loạn
-loang
-loàng
-loáng
-loạng
-loát
-lọc
-loi
-lòi
-lói
-lỏi
-lõi
-lọi
-lom
-lòm
-lóm
-lỏm
-lọm
-lon
-lòn
-lón
-lọn
-long
-lòng
-lóng
-lỏng
-lõng
-lọng
-lóp
-lọp
-lót
-lọt
-lô
-lồ
-lố
-lộ
-lỗ
-lổ
-lôi
-lồi
-lỗi
-lối
-lội
-lôm
-lồm
-lốm
-lộm
-lôn
-lồn
-lốn
-lộn
-lông
-lồng
-lống
-lộng
-lổng
-lốp
-lộp
-lốt
-lột
-lơ
-lờ
-lớ
-lợ
-lở
-lỡ
-lời
-lợi
-lơi
-lới
-lớn
-lờn
-lợn
-lớp
-lợp
-lớt
-lợt
-lu
-lù
-lú
-lụ
-lủ
-lũ
-lua
-lúa
-lùa
-lụa
-luân
-luẩn
-luận
-luật
-lúc
-lục
-lui
-lùi
-lúi
-lủi
-lũi
-lụi
-lum
-lùm
-lúm
-lụm
-lun
-lùn
-lún
-lụn
-lung
-lùng
-lúng
-lủng
-lũng
-lụng
-lúp
-lụp
-lút
-lụt
-luy
-lùy
-lúy
-lụy
-luyến
-lư
-lừ
-lứ
-lự
-lử
-lữ
-lưa
-lừa
-lứa
-lựa
-lức
-lực
-lưng
-lừng
-lững
-lựng
-lướt
-lười
-lưới
-lưỡi
-lươn
-lườn
-lượn
-lương
-lường
-lưỡng
-lượng
-lướp
-lượp
-lứt
-lựt
-lưu
-lừu
-lứu
-lựu
-ma
-mà
-má
-mạ
-mả
-mã
-mai
-mài
-mái
-mải
-mãi
-mại
-mang
-màng
-máng
-mảng
-mạng
-mạnh
-manh
-mành
-mảnh
-mao
-mào
-máo
-mạo
-mát
-mạt
-may
-mày
-máy
-mảy
-mạy
-máu
-màu
-mảu
-mắc
-mặc
-măm
-mằm
-mắm
-mặn
-mằn
-mắng
-măng
-mằng
-mẳng
-mắp
-mập
-mắt
-mặt
-mâm
-mầm
-mấm
-mậm
-mẫn
-mân
-mần
-mấn
-mận
-mấp
-mất
-mật
-mâu
-mầu
-mẫu
-mậu
-mây
-mầy
-mấy
-mẩy
-mậy
-me
-mè
-mé
-mẹ
-mẻ
-mẽ
-mem
-mèm
-mén
-men
-mèn
-mẹn
-mèo
-méo
-mẻo
-mẹo
-mép
-mẹp
-mét
-mẹt
-mê
-mề
-mế
-mệ
-mể
-mễ
-mênh
-mệnh
-mềm
-mến
-mệt
-mếu
-mi
-mì
-mí
-mị
-mỉ
-mĩ
-mía
-mìa
-mỉa
-miên
-miền
-miễn
-miến
-miện
-miếng
-miết
-miệt
-miêu
-miều
-miếu
-mỉm
-mịn
-minh
-mình
-mính
-mỉnh
-mít
-mịt
-mỉu
-mo
-mò
-mó
-mọ
-mỏ
-mõ
-móc
-mọc
-moi
-mòi
-mói
-mỏi
-mọi
-mom
-mòm
-móm
-mỏm
-mọm
-mon
-mòn
-món
-mọn
-mong
-mòng
-móng
-mỏng
-mõng
-mọng
-móp
-mọp
-mót
-mọt
-mô
-mồ
-mố
-mộ
-mổ
-mỗ
-môi
-mồi
-mối
-mội
-môm
-mồm
-môn
-mồn
-mốn
-mộn
-mông
-mồng
-mống
-mổng
-mộng
-mốt
-một
-mơ
-mờ
-mớ
-mợ
-mở
-mỡ
-mới
-mời
-mơi
-mớm
-mơn
-mớn
-mợn
-mớp
-mợp
-mớt
-mợt
-mu
-mù
-mú
-mụ
-mủ
-mũ
-mua
-mùa
-múa
-mụa
-múc
-mục
-mui
-mùi
-múi
-mủi
-mũi
-mụi
-mun
-mùn
-mủn
-mún
-mụn
-mung
-mùng
-múng
-mủng
-mũng
-mụng
-múp
-mụp
-mút
-mụt
-muôi
-muồi
-muối
-muội
-muôn
-muồn
-muốn
-muộn
-muống
-muỗng
-muốt
-mư
-mừ
-mứ
-mự
-mử
-mưa
-mửa
-mực
-mức
-mừng
-mưng
-mứng
-mứt
-mướt
-mượt
-mươi
-mười
-mướn
-mượn
-mương
-mường
-mướng
-mượp
-mưu
-na
-nà
-ná
-nạ
-nả
-nã
-nai
-nài
-nái
-nải
-nại
-nam
-nàm
-nám
-nạm
-nan
-nàn
-nán
-nạn
-nản
-nang
-nàng
-náng
-nạng
-nảng
-nanh
-nành
-nánh
-nạnh
-nao
-nào
-náo
-não
-nạo
-nát
-nạt
-nay
-này
-náy
-nảy
-nãy
-nạy
-nắc
-nặc
-năm
-nằm
-nắm
-nặm
-năn
-nằn
-nắn
-nặn
-năng
-nằng
-nắng
-nặng
-nẳng
-nắp
-nặp
-nắt
-nặt
-nâm
-nầm
-nấm
-nậm
-nân
-nần
-nấn
-nận
-nấp
-nập
-nất
-nật
-nâu
-nấu
-nầu
-nậu
-nây
-nầy
-nấy
-nẩy
-nẫy
-nậy
-ne
-nè
-né
-nẹ
-nẻ
-nẽ
-nem
-ném
-nèm
-nén
-nen
-nèn
-nẹn
-neo
-nèo
-néo
-nẻo
-nẹo
-nép
-nẹp
-nét
-nẹt
-nê
-nề
-nế
-nệ
-nể
-nễ
-nên
-nền
-nến
-nện
-nênh
-nếp
-nết
-nệt
-nêu
-nếu
-nều
-ni
-nì
-ní
-nị
-nỉ
-nĩ
-nia
-nía
-niêm
-niềm
-niệm
-niên
-niền
-niễn
-niềng
-niết
-niệt
-niêu
-nín
-ninh
-nình
-nính
-nỉnh
-nịnh
-ních
-nịch
-nít
-nịt
-níu
-nìu
-no
-nò
-nó
-nọ
-nhỏ
-nõ
-nỏ
-noãn
-nóc
-nọc
-noi
-nòi
-nói
-nỏi
-nõi
-nọi
-nom
-nòm
-nóm
-nỏm
-nọm
-non
-nòn
-nón
-nọn
-nong
-nòng
-nóng
-nỏng
-nọng
-nóp
-nọp
-nót
-nọt
-nô
-nồ
-nổ
-nố
-nỗ
-nộ
-nồi
-nổi
-nối
-nội
-nôm
-nồm
-nốm
-nộm
-nôn
-nồn
-nốn
-nộn
-nông
-nồng
-nống
-nổng
-nộng
-nốt
-nột
-nơ
-nờ
-nớ
-nợ
-nở
-nỡ
-nơi
-nời
-nới
-nợi
-nơm
-nớp
-nớt
-nợt
-nu
-nù
-nú
-nụ
-nủ
-nũ
-nua
-núa
-nùa
-nục
-núc
-nui
-núi
-nùi
-nủi
-nũi
-nụi
-num
-nùm
-núm
-nụm
-nun
-nùn
-nún
-nụn
-nung
-nùng
-núng
-nủng
-nũng
-nụng
-núp
-nụp
-nút
-nụt
-nuôi
-nuối
-nuốt
-nư
-nừ
-nứ
-nữ
-nự
-nưa
-nửa
-nữa
-nứa
-nựa
-nức
-nực
-nưng
-nừng
-nứng
-nựng
-nước
-nương
-nướng
-nườm
-nượp
-nứt
-nựt
-nga
-ngà
-ngá
-ngạ
-ngả
-ngã
-ngai
-ngài
-ngái
-ngải
-ngãi
-ngại
-ngam
-ngàm
-ngám
-ngạm
-ngan
-ngàn
-ngán
-ngạn
-ngản
-ngang
-ngàng
-ngáng
-ngạng
-ngảng
-nganh
-ngành
-ngánh
-ngạnh
-ngao
-ngào
-ngáo
-ngảo
-ngão
-ngạo
-ngát
-ngạt
-ngay
-ngày
-ngáy
-ngảy
-ngãy
-ngạy
-ngắc
-ngặc
-ngăm
-ngằm
-ngắm
-ngặm
-ngăn
-ngằn
-ngắn
-ngặn
-ngăng
-ngằng
-ngắng
-ngặng
-ngắt
-ngặt
-ngâm
-ngầm
-ngấm
-ngậm
-ngẫm
-ngân
-ngần
-ngấn
-ngận
-ngẩn
-ngẫn
-ngập
-ngấp
-ngất
-ngật
-ngâu
-ngầu
-ngấu
-ngậu
-ngẩu
-ngẫu
-ngây
-ngầy
-ngấy
-ngẩy
-ngẫy
-ngậy
-nghe
-nghè
-nghé
-nghẹ
-nghẻ
-nghẽ
-nghèn
-nghen
-nghẹn
-nghéo
-nghèo
-nghẹo
-nghép
-nghẹp
-nghét
-nghẹt
-nghê
-nghề
-nghế
-nghệ
-nghể
-nghễ
-nghênh
-nghệnh
-nghết
-nghệt
-nghêu
-nghều
-nghểu
-nghếu
-nghi
-nghì
-nghĩ
-nghị
-nghỉ
-nghí
-nghia
-nghĩa
-nghía
-nghiêm
-nghiềm
-nghiễm
-nghiệm
-nghiên
-nghiền
-nghiến
-nghiện
-nghiêng
-nghiềng
-nghiễng
-nghiếp
-nghiệp
-nghiết
-nghiệt
-nghiêu
-nghiều
-nghinh
-nghình
-nghính
-nghịch
-nghít
-nghịt
-nghiu
-ngo
-ngò
-ngó
-ngọ
-ngỏ
-ngõ
-ngoa
-ngòa
-ngóa
-ngọa
-ngoan
-ngoàn
-ngoán
-ngoạn
-ngoãn
-ngoáy
-ngoằn
-ngoèo
-ngoặc
-ngoặt
-ngóc
-ngọc
-ngoi
-ngòi
-ngói
-ngỏi
-ngõi
-ngọi
-ngom
-ngòm
-ngóm
-ngỏm
-ngọm
-ngon
-ngòn
-ngón
-ngọn
-ngong
-ngòng
-ngóng
-ngỏng
-ngõng
-ngọng
-ngóp
-ngọp
-ngót
-ngọt
-ngô
-ngồ
-ngố
-ngộ
-ngổ
-ngỗ
-ngôi
-ngồi
-ngối
-ngội
-ngôm
-ngồm
-ngốm
-ngộm
-ngôn
-ngồn
-ngốn
-ngộn
-ngông
-ngồng
-ngống
-ngổng
-ngộng
-ngốt
-ngột
-ngơ
-ngờ
-ngớ
-ngợ
-ngở
-ngỡ
-ngơi
-ngời
-ngới
-ngợi
-ngơm
-ngờm
-ngớm
-ngợm
-ngơn
-ngờn
-ngớn
-ngợn
-ngớp
-ngợp
-ngớt
-ngợt
-ngu
-ngù
-ngú
-ngụ
-ngủ
-ngũ
-ngua
-ngúa
-ngùa
-ngụa
-ngúc
-ngục
-ngui
-ngùi
-ngúi
-ngủi
-ngũi
-ngụi
-ngum
-ngùm
-ngúm
-ngụm
-ngun
-ngùn
-ngún
-ngụn
-ngung
-ngùng
-ngúng
-ngủng
-ngũng
-ngụng
-ngúp
-ngụp
-ngút
-ngụt
-nguôi
-nguồi
-nguối
-nguội
-nguôn
-nguồn
-nguốn
-nguộn
-nguy
-ngùy
-ngúy
-ngủy
-ngụy
-nguyên
-nguyền
-nguyễn
-nguyến
-nguyện
-nguyệt
-ngư
-ngừ
-ngứ
-ngự
-ngữ
-ngử
-ngưa
-ngừa
-ngứa
-ngựa
-ngửa
-ngữa
-ngức
-ngực
-ngưng
-ngừng
-ngứng
-ngựng
-ngước
-người
-ngươi
-ngửi
-ngươn
-ngườn
-ngượn
-ngương
-ngường
-ngưỡng
-ngượng
-ngứt
-ngựt
-ngưu
-nha
-nhà
-nhá
-nhạ
-nhả
-nhã
-nhai
-nhài
-nhái
-nhải
-nhãi
-nhại
-nham
-nhàm
-nhám
-nhạm
-nhảm
-nhan
-nhàn
-nhán
-nhạn
-nhản
-nhãn
-nhang
-nhàng
-nháng
-nhạng
-nhảng
-nhanh
-nhành
-nhánh
-nhạnh
-nhảnh
-nhao
-nhào
-nháo
-nhảo
-nhão
-nhạo
-nhát
-nhạt
-nhay
-nhảy
-nháy
-nhày
-nhãy
-nhạy
-nhau
-nhàu
-nháu
-nhảu
-nhậu
-nhắc
-nhặc
-nhăm
-nhằm
-nhắm
-nhặm
-nhăn
-nhằn
-nhắn
-nhặn
-nhăng
-nhằng
-nhắng
-nhặng
-nhẳng
-nhắp
-nhặp
-nhắt
-nhặt
-nhâm
-nhầm
-nhấm
-nhậm
-nhẫm
-nhân
-nhần
-nhấn
-nhận
-nhẩn
-nhẫn
-nhấp
-nhập
-nhất
-nhật
-nhâu
-nhầu
-nhấu
-nhẩu
-nhây
-nhầy
-nhấy
-nhẩy
-nhẫy
-nhậy
-nhe
-nhè
-nhé
-nhẹ
-nhẻ
-nhẽ
-nhem
-nhèm
-nhém
-nhẻm
-nhen
-nhèn
-nhén
-nhẹn
-nheo
-nhèo
-nhéo
-nhẻo
-nhẹo
-nhép
-nhẹp
-nhét
-nhẹt
-nhê
-nhề
-nhế
-nhệ
-nhể
-nhễ
-nhên
-nhền
-nhến
-nhện
-nhênh
-nhềnh
-nhếnh
-nhệnh
-nhếp
-nhệp
-nhết
-nhệt
-nhêu
-nhều
-nhếu
-nhi
-nhì
-nhí
-nhị
-nhỉ
-nhĩ
-nhia
-nhía
-nhiêm
-nhiềm
-nhiễm
-nhiệm
-nhiên
-nhiền
-nhiễn
-nhiện
-nhiếc
-nhiệt
-nhiếp
-nhiêu
-nhiều
-nhiễu
-nhiệu
-nhím
-nhìm
-nhịm
-nhìn
-nhịn
-nhin
-nhín
-nhỉnh
-nhính
-nhịnh
-nhích
-nhịch
-nhịp
-nhíp
-nhít
-nhịt
-nhiu
-nhìu
-nhíu
-nhịu
-nho
-nhò
-nhó
-nhọ
-nhõ
-nhòa
-nhóa
-nhọa
-nhoài
-nhoai
-nhoang
-nhoàng
-nhoáng
-nhóc
-nhọc
-nhoi
-nhòi
-nhói
-nhỏi
-nhõi
-nhọi
-nhom
-nhòm
-nhóm
-nhỏm
-nhọm
-nhon
-nhòn
-nhón
-nhọn
-nhong
-nhòng
-nhóng
-nhỏng
-nhõng
-nhọng
-nhóp
-nhọp
-nhót
-nhọt
-nhô
-nhồ
-nhố
-nhộ
-nhổ
-nhỗ
-nhôi
-nhồi
-nhối
-nhội
-nhôm
-nhồm
-nhốm
-nhộm
-nhôn
-nhồn
-nhốn
-nhộn
-nhông
-nhồng
-nhống
-nhổng
-nhộng
-nhốt
-nhột
-nhơ
-nhờ
-nhớ
-nhở
-nhỡ
-nhơi
-nhời
-nhới
-nhợi
-nhơm
-nhờm
-nhớm
-nhợm
-nhơn
-nhờn
-nhớn
-nhợn
-nhớp
-nhợp
-nhớt
-nhợt
-nhu
-nhù
-nhú
-nhụ
-nhủ
-nhũ
-nhua
-nhúa
-nhùa
-nhụa
-nhúc
-nhục
-nhui
-nhùi
-nhúi
-nhủi
-nhũi
-nhụi
-nhum
-nhùm
-nhúm
-nhụm
-nhun
-nhùn
-nhún
-nhụn
-nhung
-nhùng
-nhúng
-nhủng
-nhũng
-nhụng
-nhúp
-nhụp
-nhút
-nhụt
-nhuôi
-nhuồi
-nhuối
-nhuội
-nhuôm
-nhuồm
-nhuốm
-nhuộm
-nhuần
-nhuẩn
-nhuận
-nhuyễn
-như
-nhừ
-nhứ
-nhự
-nhử
-nhữ
-nhựa
-nhứa
-nhừa
-nhửa
-nhữa
-nhức
-nhực
-nhưng
-nhừng
-nhứng
-nhựng
-nhược
-nhường
-nhương
-nhượng
-nhướng
-nhứt
-nhựt
-nhựu
-o
-ò
-ó
-ọ
-ỏ
-õ
-oa
-òa
-óa
-ọa
-ỏa
-õa
-oai
-oài
-oái
-oải
-oãi
-oại
-oan
-oàn
-oán
-oạn
-oản
-oãn
-oang
-oàng
-oáng
-oạng
-oanh
-oành
-oánh
-oạnh
-oat
-oát
-oạt
-óc
-ọc
-oe
-òe
-óe
-ọe
-ỏe
-õe
-oi
-òi
-ói
-ỏi
-õi
-ọi
-om
-òm
-óm
-ọm
-ỏm
-õm
-on
-òn
-ón
-ọn
-ỏn
-õn
-ong
-òng
-óng
-ọng
-ỏng
-õng
-óp
-ọp
-ót
-ọt
-ô
-ồ
-ố
-ộ
-ổ
-ỗ
-ôi
-ồi
-ối
-ội
-ổi
-ỗi
-ôm
-ồm
-ốm
-ộm
-ôn
-ồn
-ốn
-ộn
-ổn
-ỗn
-ông
-ồng
-ống
-ộng
-ổng
-ỗng
-ốp
-ộp
-ốt
-ột
-ơ
-ờ
-ớ
-ợ
-ở
-ỡ
-ơi
-ời
-ới
-ợi
-ởi
-ỡi
-ơm
-ờm
-ớm
-ợm
-ởm
-ỡm
-ơn
-ờn
-ớn
-ợn
-ởn
-ỡn
-ớp
-ợp
-ớt
-ợt
-pha
-phà
-phá
-phạ
-phả
-phã
-phai
-phải
-phái
-phài
-phãi
-phại
-pham
-phàm
-phám
-phạm
-phảm
-phan
-phàn
-phán
-phạn
-phản
-phang
-phàng
-pháng
-phạng
-phảng
-phanh
-phành
-phánh
-phạnh
-phảnh
-phao
-phào
-pháo
-phảo
-phão
-phạo
-phát
-phạt
-phay
-phày
-pháy
-phảy
-phãy
-phạy
-phắc
-phặc
-phăm
-phằm
-phắm
-phặm
-phăn
-phằn
-phắn
-phặn
-phăng
-phằng
-phẳng
-phắng
-phặng
-phắp
-phặp
-phắt
-phặt
-phâm
-phầm
-phấm
-phậm
-phân
-phần
-phấn
-phận
-phẩn
-phẫn
-phấp
-phập
-phất
-phật
-phâu
-phầu
-phấu
-phậu
-phẩu
-phây
-phầy
-phấy
-phẩy
-phẫy
-phậy
-phe
-phè
-phé
-phẹ
-phẻ
-phẽ
-phen
-phèn
-phén
-phẹn
-phèo
-phéo
-phẻo
-phẹo
-phép
-phẹp
-phét
-phẹt
-phê
-phề
-phế
-phệ
-phể
-phễ
-phên
-phền
-phến
-phện
-phênh
-phềnh
-phếnh
-phệnh
-phết
-phệt
-phêu
-phều
-phếu
-phệu
-phi
-phì
-phí
-phị
-phỉ
-phĩ
-phia
-phía
-phiếm
-phiền
-phiên
-phiến
-phiện
-phiêng
-phiếng
-phiếp
-phiệp
-phiệt
-phiêu
-phiểu
-phiếu
-phiệu
-phim
-phìm
-phím
-phịm
-phin
-phìn
-phín
-phịn
-phinh
-phình
-phính
-phỉnh
-phịnh
-phích
-phịch
-phíp
-phịp
-phít
-phịt
-phiu
-phìu
-phíu
-phịu
-pho
-phò
-phó
-phọ
-phỏ
-phõ
-phóc
-phọc
-phoi
-phòi
-phói
-phỏi
-phõi
-phọi
-phom
-phòm
-phóm
-phỏm
-phọm
-phon
-phòn
-phón
-phọn
-phong
-phòng
-phóng
-phỏng
-phõng
-phọng
-phóp
-phọp
-phót
-phọt
-phô
-phồ
-phố
-phộ
-phổ
-phỗ
-phôi
-phồi
-phối
-phội
-phổi
-phỗi
-phôm
-phồm
-phốm
-phộm
-phôn
-phồn
-phốn
-phộn
-phông
-phồng
-phống
-phổng
-phộng
-phốt
-phột
-phơ
-phờ
-phớ
-phợ
-phở
-phỡ
-phơi
-phời
-phới
-phợi
-phởn
-phơn
-phờn
-phớn
-phợn
-phớp
-phợp
-phớt
-phợt
-phu
-phù
-phú
-phụ
-phủ
-phũ
-phua
-phúa
-phùa
-phụa
-phức
-phục
-phúc
-phui
-phùi
-phúi
-phủi
-phũi
-phụi
-phum
-phùm
-phúm
-phụm
-phun
-phùn
-phún
-phụn
-phung
-phùng
-phúng
-phủng
-phũng
-phụng
-phúp
-phụp
-phút
-phụt
-phuy
-phùy
-phúy
-phủy
-phụy
-phư
-phừ
-phứ
-phự
-phử
-phữ
-phưa
-phừa
-phứa
-phựa
-phửa
-phữa
-phực
-phưng
-phừng
-phứng
-phựng
-phước
-phươn
-phườn
-phượn
-phương
-phường
-phướng
-phượng
-phứt
-phựt
-phựu
-qua
-quà
-quá
-quạ
-quả
-quã
-quai
-quài
-quái
-quải
-quãi
-quại
-quam
-quàm
-quám
-quạm
-quan
-quàn
-quán
-quạn
-quản
-quãng
-quang
-quàng
-quáng
-quạng
-quảng
-quanh
-quành
-quánh
-quạnh
-quảnh
-quao
-quào
-quáo
-quảo
-quão
-quạo
-quát
-quạt
-quay
-quày
-quáy
-quảy
-quãy
-quạy
-quau
-quà̀u
-quáu
-quảu
-quạu
-quắc
-quặc
-quăm
-quằm
-quắm
-quặm
-quăn
-quằn
-quắn
-quặn
-quăng
-quằng
-quắng
-quặng
-quẳng
-quắp
-quặp
-quắt
-quặt
-quâm
-quầm
-quấm
-quậm
-quân
-quần
-quấn
-quận
-quẩn
-quẫn
-quấp
-quập
-quất
-quật
-quâu
-quầu
-quấu
-quậu
-quây
-quầy
-quấy
-quẩy
-quẫy
-quậy
-que
-què
-qué
-quẹ
-quẻ
-quẽ
-quen
-quèn
-quén
-quẹn
-queo
-quèo
-quéo
-quẻo
-quẹo
-quép
-quẹp
-quét
-quẹt
-quê
-quề
-quế
-quệ
-quể
-quễ
-quên
-quền
-quến
-quện
-quênh
-quềnh
-quếnh
-quệnh
-quết
-quệt
-quêu
-quều
-quếu
-quệu
-quy
-quỳ
-quý
-quỵ
-quỷ
-quỹ
-quyên
-quyền
-quyển
-quyến
-quyện
-quyết
-quyệt
-quynh
-quỳnh
-quýnh
-quỷnh
-quỵnh
-quýt
-quỵt
-quơ
-quờ
-quớ
-quợ
-quở
-quỡ
-ra
-rà
-rá
-rạ
-rả
-rã
-rai
-rài
-rái
-rải
-rãi
-rại
-ram
-ràm
-rám
-rạm
-rảm
-ran
-ràn
-rán
-rạn
-rản
-rang
-ràng
-ráng
-rạng
-rảng
-ranh
-rành
-ránh
-rạnh
-rảnh
-rao
-rào
-ráo
-rảo
-rão
-rạo
-rát
-rạt
-rau
-ràu
-ráu
-rảu
-rạu
-ray
-rày
-ráy
-rảy
-rãy
-rạy
-rắc
-rặc
-răm
-rằm
-rắm
-rặm
-răn
-rằn
-rắn
-rặn
-răng
-rằng
-rắng
-rặng
-rẳng
-rắp
-rặp
-rắt
-rặt
-râm
-rầm
-rấm
-rậm
-rẫm
-rân
-rần
-rấn
-rận
-rẩn
-rẫn
-rấp
-rập
-rất
-rật
-râu
-rầu
-rấu
-rậu
-rẩu
-rây
-rầy
-rấy
-rẩy
-rẫy
-rậy
-re
-rè
-ré
-rẹ
-rẻ
-rẽ
-rem
-rèm
-rém
-rẹm
-ren
-rèn
-rén
-rẹn
-reo
-rèo
-réo
-rẻo
-rẹo
-rép
-rẹp
-rét
-rẹt
-rê
-rề
-rế
-rệ
-rể
-rễ
-rên
-rền
-rến
-rện
-rênh
-rềnh
-rếnh
-rệnh
-rếp
-rệp
-rết
-rệt
-rêu
-rều
-rếu
-rệu
-ri
-rì
-rí
-rị
-rỉ
-rĩ
-ria
-rìa
-ría
-rỉa
-rĩa
-rịa
-riêng
-riềng
-riếng
-riệng
-riết
-riệt
-riêu
-riều
-riếu
-riệu
-rim
-rìm
-rím
-rịm
-rin
-rìn
-rín
-rịn
-rinh
-rình
-rính
-rỉnh
-rịnh
-rích
-rịch
-ríp
-rịp
-rít
-rịt
-riu
-rìu
-ríu
-rịu
-ro
-rò
-ró
-rọ
-rõ
-rỏ
-róc
-rọc
-roi
-ròi
-rói
-rỏi
-rõi
-rọi
-rom
-ròm
-róm
-rỏm
-rọm
-ron
-ròn
-rón
-rọn
-rong
-ròng
-róng
-rỏng
-rõng
-rọng
-róp
-rọp
-rót
-rọt
-rô
-rồ
-rố
-rộ
-rổ
-rỗ
-rôi
-rồi
-rối
-rội
-rổi
-rỗi
-rôm
-rồm
-rốm
-rộm
-rôn
-rồn
-rốn
-rộn
-rông
-rồng
-rống
-rổng
-rộng
-rốp
-rộp
-rốt
-rột
-rơ
-rờ
-rớ
-rợ
-rở
-rỡ
-rơi
-rời
-rới
-rợi
-rởi
-rỡi
-rơm
-rờm
-rớm
-rợm
-rơn
-rờn
-rớn
-rợn
-rớp
-rợp
-rớt
-rợt
-ru
-rù
-rú
-rụ
-rủ
-rũ
-rua
-rùa
-rúa
-rụa
-rúc
-rục
-rui
-rùi
-rúi
-rủi
-rũi
-rụi
-rum
-rùm
-rúm
-rụm
-run
-rùn
-rún
-rụn
-rung
-rùng
-rúng
-rủng
-rũng
-rụng
-rúp
-rụp
-rút
-rụt
-ruôi
-ruồi
-ruối
-ruội
-ruôm
-ruồm
-ruốm
-ruộm
-ruôn
-ruồn
-ruốn
-ruộn
-ruông
-ruồng
-ruống
-ruộng
-ruột
-ruốt
-rư
-rừ
-rứ
-rự
-rử
-rữ
-rưa
-rừa
-rứa
-rựa
-rửa
-rữa
-rức
-rực
-rưng
-rừng
-rứng
-rựng
-rước
-rươi
-rười
-rưới
-rượi
-rươm
-rườm
-rướm
-rượm
-rươn
-rườn
-rướn
-rượn
-rương
-rường
-rướng
-rượng
-rượt
-rướt
-rứt
-rựt
-rượu
-rựu
-sa
-sà
-sá
-xạ
-sả
-sã
-sai
-sài
-sái
-sải
-sãi
-sại
-sam
-sàm
-sám
-sạm
-sảm
-san
-sàn
-sán
-sạn
-sản
-sang
-sàng
-sáng
-sạng
-sảng
-sanh
-sành
-sảnh
-sánh
-sạnh
-sao
-sào
-sáo
-sảo
-são
-sạo
-sát
-sạt
-sau
-sàu
-sáu
-sảu
-sạu
-say
-sày
-sáy
-sảy
-sãy
-sạy
-sắc
-sặc
-săm
-sằm
-sắm
-sặm
-săn
-sằn
-sắn
-sặn
-săng
-sằng
-sắng
-sặng
-sẳng
-sắp
-sặp
-sắt
-sặt
-sâm
-sầm
-sấm
-sậm
-sẫm
-sân
-sần
-sấn
-sận
-sẩn
-sẫn
-sấp
-sập
-sất
-sật
-sâu
-sầu
-sấu
-sậu
-sẩu
-sây
-sầy
-sấy
-sẩy
-sẫy
-sậy
-se
-sè
-sé
-sẹ
-sẻ
-sẽ
-sem
-sèm
-sém
-sẹm
-sen
-sèn
-sén
-sẹn
-seo
-sèo
-séo
-sẻo
-sẹo
-sép
-sẹp
-sét
-sẹt
-sê
-sề
-sế
-sệ
-sể
-sễ
-sên
-sền
-sến
-sện
-sênh
-sềnh
-sếnh
-sệnh
-sếp
-sệp
-sết
-sệt
-sêu
-sều
-sếu
-sệu
-si
-sì
-sí
-sị
-sỉ
-sĩ
-sia
-sìa
-sía
-sỉa
-sĩa
-sịa
-siêm
-siềm
-siếm
-siệm
-siên
-siền
-siến
-siện
-siêng
-siềng
-siếng
-siệng
-siếp
-siệp
-siết
-siệt
-siêu
-siều
-siếu
-siệu
-sim
-sìm
-sím
-sịm
-sin
-sìn
-sín
-sịn
-sinh
-sình
-sính
-sỉnh
-sịnh
-sích
-sịch
-síp
-sịp
-sít
-sịt
-siu
-sìu
-síu
-sịu
-so
-sò
-só
-sọ
-sỏ
-sõ
-soa
-sòa
-sóa
-sọa
-soái
-soài
-soan
-soàn
-soán
-soạn
-soảng
-soang
-soàng
-soáng
-soạng
-soát
-soạt
-sóc
-sọc
-soi
-sòi
-sói
-sỏi
-sõì
-sọi
-som
-sòm
-sóm
-sỏm
-sọm
-son
-sòn
-són
-sọn
-song
-sòng
-sóng
-sỏng
-sõng
-sọng
-sóp
-sọp
-sót
-sọt
-sô
-sồ
-số
-sộ
-sổ
-sỗ
-sôi
-sồi
-sối
-sội
-sổi
-sỗi
-sôm
-sồm
-sốm
-sộm
-sôn
-sồn
-sốn
-sộn
-sông
-sồng
-sống
-sổng
-sộng
-sốp
-sộp
-sốt
-sột
-sơ
-sờ
-sớ
-sợ
-sở
-sỡ
-sơi
-sời
-sới
-sợi
-sởi
-sỡi
-sớm
-sờm
-sỡm
-sợm
-sơn
-sờn
-sớn
-sợn
-sớp
-sợp
-sớt
-sợt
-su
-sù
-sú
-sụ
-sủ
-sũ
-sua
-sùa
-súa
-sụa
-suân
-suẩn
-suất
-súc
-sục
-sui
-sùi
-súi
-sủi
-sũi
-sụi
-sum
-sùm
-súm
-sụm
-sun
-sùn
-sún
-sụn
-sung
-sùng
-súng
-sủng
-sũng
-sụng
-súp
-sụp
-sút
-sụt
-suôi
-suồi
-suối
-suội
-suôn
-suồn
-suốn
-suộn
-suông
-suồng
-suống
-suộng
-suốt
-suột
-suy
-sùy
-súy
-sủy
-sụy
-suýt
-suỵt
-sư
-sừ
-sứ
-sự
-sử
-sữ
-sưa
-sửa
-sữa
-sứa
-sựa
-sức
-sực
-sưng
-sừng
-sứng
-sựng
-sước
-sươi
-sười
-sưới
-sượi
-sươm
-sườm
-sướm
-sượm
-sươn
-sườn
-sướn
-sượn
-sương
-sường
-sướng
-sượng
-sượt
-sướt
-sứt
-sựt
-sửu
-sưu
-ta
-tà
-tá
-tạ
-tả
-tã
-tai
-tài
-tái
-tải
-tãi
-tại
-tam
-tàm
-tám
-tạm
-tảm
-tan
-tàn
-tán
-tạn
-tản
-tang
-tàng
-táng
-tạng
-tảng
-tanh
-tành
-tánh
-tạnh
-tảnh
-tao
-tào
-táo
-tảo
-tão
-tạo
-tát
-tạt
-tau
-tàu
-táu
-tảu
-tạu
-tay
-tày
-táy
-tây
-tảy
-tãy
-tạy
-tắc
-tặc
-tăm
-tằm
-tắm
-tặm
-tăn
-tằn
-tắn
-tặn
-tăng
-tằng
-tắng
-tặng
-tắp
-tặp
-tắt
-tặt
-tâm
-tầm
-tấm
-tậm
-tẫm
-tân
-tần
-tấn
-tận
-tẩn
-tẫn
-tấp
-tập
-tất
-tật
-tâu
-tầu
-tấu
-tậu
-tẩu
-tầy
-tấy
-tẩy
-tẫy
-tậy
-te
-tè
-té
-tẹ
-tẻ
-tẽ
-tem
-tèm
-tém
-tẹm
-ten
-tèn
-tén
-tẹn
-teo
-tèo
-téo
-tẻo
-tẹo
-tép
-tẹp
-tét
-tẹt
-tê
-tề
-tế
-tệ
-tể
-tễ
-tên
-tền
-tiến
-tiện
-tênh
-tềnh
-tếnh
-tệnh
-tếp
-tệp
-tết
-tệt
-têu
-tều
-tếu
-tệu
-ti
-tì
-tí
-tị
-tỉ
-tĩ
-tia
-tìa
-tía
-tỉa
-tĩa
-tịa
-tiêm
-tiềm
-tiếm
-tiệm
-tiên
-tiền
-tiễn
-tiêng
-tiềng
-tiếng
-tiệc
-tiếp
-tiệp
-tiết
-tiệt
-tiêu
-tiều
-tiểu
-tiếu
-tiệu
-tim
-tìm
-tím
-tịm
-tin
-tìn
-tín
-tịn
-tinh
-tình
-tính
-tỉnh
-tịnh
-tích
-tịch
-típ
-tịp
-tít
-tịt
-tiu
-tìu
-tíu
-tịu
-to
-tò
-tó
-tọ
-tỏ
-tõ
-toa
-tòa
-tóa
-tọa
-toai
-toài
-toái
-toải
-toại
-toan
-toàn
-toán
-toạn
-toản
-toang
-toàng
-toáng
-toạng
-toanh
-toành
-toánh
-toạnh
-toát
-toạt
-tóc
-tọc
-toi
-tòi
-tói
-tỏi
-tõi
-tọi
-tom
-tòm
-tóm
-tởm
-tọm
-ton
-tòn
-tón
-tọn
-tong
-tòng
-tóng
-tỏng
-tõng
-tọng
-tóp
-tọp
-tót
-tọt
-tô
-tồ
-tố
-tộ
-tổ
-tỗ
-tôi
-tồi
-tối
-tội
-tổi
-tỗi
-tôm
-tồm
-tốm
-tộm
-tôn
-tồn
-tốn
-tộn
-tổn
-tông
-tồng
-tống
-tổng
-tộng
-tốp
-tộp
-tốt
-tột
-tơ
-tờ
-tớ
-tợ
-tở
-tỡ
-tới
-tời
-tơi
-tợi
-tởi
-tỡi
-tơm
-tờm
-tớm
-tợm
-tơn
-tờn
-tớn
-tợn
-tớp
-tợp
-tớt
-tợt
-tu
-tù
-tú
-tụ
-tủ
-tũ
-tuaùa
-túa
-tụa
-tuân
-tuần
-tuấn
-tuận
-tuẩn
-tuẫn
-tuất
-túc
-tục
-tui
-tùi
-túi
-tủi
-tũi
-tụi
-tum
-tùm
-túm
-tụm
-tun
-tùn
-tún
-tụn
-tung
-tùng
-túng
-tủng
-tũng
-tụng
-túp
-tụt
-tút
-tuôi
-tuồi
-tuối
-tuội
-tuôn
-tuồn
-tuốn
-tuộn
-tuông
-tuồng
-tuống
-tuộng
-tuốt
-tuột
-tuy
-tùy
-túy
-tủy
-tụy
-tuyên
-tuyền
-tuyển
-tuyến
-tuyện
-tuyết
-tuyệt
-tuýp
-tuýt
-tư
-từ
-tứ
-tự
-tử
-tữ
-tựa
-tứa
-từa
-tủa
-tửa
-tức
-tực
-tưng
-từng
-tứng
-tước
-tươi
-tười
-tưới
-tượi
-tươm
-tườm
-tướm
-tượm
-tươn
-tườn
-tướn
-tượn
-tương
-tường
-tướng
-tượng
-tượt
-tướt
-tứu
-tửu
-tựu
-tha
-thà
-thá
-thạ
-thả
-thã
-thai
-thài
-thái
-thải
-thãi
-thại
-tham
-thàm
-thám
-thạm
-thảm
-than
-thàn
-thán
-thạn
-thản
-thang
-thàng
-tháng
-thạng
-thảng
-thanh
-thành
-thánh
-thạnh
-thảnh
-thao
-thào
-tháo
-thảo
-thão
-thạo
-thát
-thạt
-thau
-thàu
-tháu
-thảu
-thạu
-thay
-thày
-tháy
-thảy
-thãy
-thạy
-thắc
-thặc
-thăm
-thằm
-thắm
-thặm
-thăn
-thằn
-thắn
-thặn
-thăng
-thằng
-thắng
-thặng
-thẳng
-thắp
-thặp
-thắt
-thặt
-thâm
-thầm
-thấm
-thậm
-thẩm
-thẫm
-thân
-thần
-thấn
-thận
-thẩn
-thẫn
-thấp
-thập
-thất
-thật
-thâu
-thầu
-thấu
-thậu
-thẩu
-thây
-thầy
-thấy
-thẩy
-thẫy
-thậy
-the
-thè
-thé
-thẹ
-thẻ
-thẽ
-them
-thèm
-thém
-thẹm
-then
-thèn
-thén
-thẹn
-theo
-thèo
-théo
-thẻo
-thẹo
-thép
-thẹp
-thét
-thẹt
-thê
-thề
-thế
-thệ
-thể
-thễ
-thên
-thền
-thến
-thện
-thênh
-thềnh
-thếnh
-thệnh
-thếp
-thệp
-thết
-thệt
-thêu
-thều
-thếu
-thệu
-thi
-thì
-thí
-thị
-thỉ
-thĩ
-thia
-thìa
-thía
-thỉa
-thĩa
-thịa
-thiêm
-thiềm
-thiếm
-thiệm
-thiên
-thiền
-thiến
-thiện
-thiển
-thiễn
-thiêng
-thiềng
-thiếng
-thiệng
-thiếp
-thiệp
-thiết
-thiệt
-thiêu
-thiều
-thiểu
-thiếu
-thiệu
-thim
-thìm
-thím
-thịm
-thin
-thìn
-thín
-thịn
-thinh
-thình
-thính
-thỉnh
-thịnh
-thích
-thịt
-thít
-thíp
-thịp
-thiu
-thìu
-thíu
-thịu
-tho
-thò
-thó
-thọ
-thỏ
-thõ
-thoa
-thòa
-thóa
-thỏa
-thọa
-thoai
-thoải
-thoái
-thoài
-thoan
-thoàn
-thoáng
-thoảng
-thoang
-thoàng
-thoạn
-thoát
-thoạt
-thóc
-thọc
-thoi
-thòi
-thói
-thỏi
-thõi
-thọi
-thom
-thòm
-thóm
-thỏm
-thọm
-thon
-thòn
-thón
-thọn
-thong
-thòng
-thóng
-thỏng
-thõng
-thọng
-thóp
-thọp
-thót
-thọt
-thô
-thổ
-thố
-thộ
-thồ
-thỗ
-thôi
-thồi
-thối
-thội
-thổi
-thỗi
-thôm
-thồm
-thốm
-thộm
-thôn
-thồn
-thốn
-thộn
-thông
-thùng
-thống
-thổng
-thộng
-thốp
-thộp
-thốt
-thột
-thơ
-thờ
-thớ
-thợ
-thở
-thỡ
-thơi
-thời
-thới
-thợi
-thởi
-thỡi
-thơm
-thờm
-thớm
-thợm
-thơn
-thờn
-thớn
-thợn
-thớp
-thợp
-thớt
-thợt
-thu
-thù
-thú
-thụ
-thủ
-thũ
-thua
-thùa
-thúa
-thụa
-thuân
-thuần
-thuẩn
-thuận
-thuật
-thúc
-thục
-thui
-thùi
-thúi
-thủi
-thũi
-thụi
-thum
-thùm
-thúm
-thụm
-thun
-thùn
-thún
-thụn
-thung
-thúng
-thủng
-thũng
-thụng
-thúp
-thụt
-thút
-thuở
-thuôi
-thuồi
-thuối
-thuội
-thuôn
-thuồn
-thuốn
-thuộn
-thuông
-thuồng
-thuống
-thuộng
-thuốt
-thuột
-thuy
-thùy
-thúy
-thủy
-thụy
-thuyền
-thuyên
-thuyển
-thuyến
-thuyện
-thuyết
-thư
-thừ
-thứ
-thự
-thử
-thữ
-thưa
-thừa
-thửa
-thữa
-thức
-thực
-thưng
-thừng
-thứng
-thựng
-thước
-thươi
-thười
-thưới
-thượi
-thươm
-thườm
-thướm
-thượm
-thươn
-thườn
-thướn
-thượn
-thương
-thường
-thưởng
-thượng
-thượt
-thướt
-thứt
-thựt
-tra
-trà
-trá
-trạ
-trả
-trã
-trai
-trài
-trái
-trải
-trãi
-trại
-tram
-tràm
-trám
-trạm
-trảm
-tran
-tràn
-trán
-trạn
-trản
-trang
-tràng
-tráng
-trạng
-trảng
-tranh
-trành
-tránh
-trạnh
-trảnh
-trao
-trào
-tráo
-trảo
-trão
-trạo
-trát
-trạt
-trau
-tràu
-tráu
-trảu
-trạu
-tray
-trày
-tráy
-trảy
-trãy
-trạy
-trắc
-trặc
-trăm
-trằm
-trắm
-trặm
-trăn
-trằn
-trắn
-trặn
-trăng
-trằng
-trắng
-trặng
-trẳng
-trắp
-trặp
-trắt
-trặt
-trâm
-trầm
-trấm
-trậm
-trẫm
-trân
-trần
-trấn
-trận
-trẩn
-trẫn
-trấp
-trập
-trất
-trật
-trâu
-trầu
-trấu
-trậu
-trẩu
-trây
-trầy
-trấy
-trẩy
-trẫy
-trậy
-tre
-trè
-tré
-trẹ
-trẻ
-trẽ
-trem
-trèm
-trém
-trẹm
-tren
-trèn
-trén
-trẹn
-treo
-trèo
-tréo
-trẻo
-trẹo
-trép
-trẹp
-trét
-trẹt
-trê
-trề
-trế
-trệ
-trể
-trễ
-trên
-trền
-trến
-trện
-trênh
-trềnh
-trếnh
-trệnh
-trếp
-trệp
-trết
-trệt
-trêu
-trều
-trếu
-trệu
-tri
-trì
-trí
-trị
-trỉ
-trĩ
-tria
-trìa
-tría
-triêm
-triềm
-triếm
-triệm
-triên
-triền
-triển
-triến
-triện
-triêng
-triềng
-triếng
-triệng
-triếp
-triệp
-triết
-triệt
-triêu
-triều
-triểu
-triếu
-triệu
-trim
-trìm
-trím
-trịm
-trin
-trìn
-trín
-trịn
-trinh
-trình
-trính
-trỉnh
-trịnh
-trích
-trịch
-tríp
-trịp
-trít
-trịt
-triu
-trìu
-tríu
-trịu
-tro
-trò
-tró
-trọ
-trỏ
-trõ
-troa
-tróc
-trọc
-troi
-tròi
-trói
-trỏi
-trõi
-trọi
-trom
-tròm
-tróm
-trỏm
-trọm
-tron
-tròn
-trón
-trọn
-trong
-tròng
-trống
-trỏng
-trõng
-trọng
-tróp
-trọp
-trót
-trọt
-trô
-trồ
-trố
-trộ
-trổ
-trỗ
-trôi
-trồi
-trối
-trội
-trổi
-trỗi
-trôm
-trồm
-trốm
-trộm
-trôn
-trồn
-trốn
-trộn
-trông
-trồng
-trổng
-trộng
-trốp
-trộp
-trốt
-trột
-trơ
-trờ
-trớ
-trợ
-trở
-trỡ
-trơi
-trời
-trới
-trợi
-trởi
-trỡi
-trơm
-trờm
-trớm
-trợm
-trơn
-trờn
-trớn
-trợn
-trớp
-trợp
-trớt
-trợt
-tru
-trù
-trú
-trụ
-trủ
-trũ
-trua
-trùa
-trúa
-trụa
-truân
-truất
-trúc
-trục
-trui
-trùi
-trúi
-trủi
-trũi
-trụi
-trum
-trùm
-trúm
-trụm
-trun
-trùn
-trún
-trụn
-trung
-trùng
-trúng
-trủng
-trũng
-trụt
-trút
-truôi
-truồi
-truối
-truội
-truôn
-truồn
-truốn
-truộn
-truông
-truồng
-truống
-truộng
-truốt
-truột
-truy
-trùy
-trúy
-trủy
-trụy
-truyền
-truyên
-truyển
-truyến
-truyện
-truyết
-trư
-trừ
-trứ
-trự
-trử
-trữ
-trưa
-trừa
-trứa
-trựa
-trửa
-trữa
-trực
-trức
-trưng
-trừng
-trứng
-trựng
-trước
-trươi
-trười
-trưới
-trượi
-trươm
-trườm
-trướm
-trượm
-trươn
-trườn
-trướn
-trượn
-trương
-trường
-trưởng
-trượng
-trượt
-trướt
-trứt
-trựt
-trựu
-u
-ù
-ú
-ụ
-ủ
-ũ
-ua
-ùa
-úa
-ụa
-ủa
-ũa
-uân
-uần
-uấn
-uận
-uẩn
-uẫn
-uất
-úc
-ục
-ui
-ùi
-úi
-ụi
-ủi
-ũi
-um
-ùm
-úm
-ụm
-ủm
-ũm
-un
-ùn
-ún
-ụn
-ủn
-ũn
-ung
-ùng
-úng
-ụng
-ủng
-ũng
-úp
-ụp
-út
-ụt
-uy
-ùy
-úy
-ụy
-ủy
-ũy
-uyên
-uyền
-uyến
-uyện
-uyển
-uyễn
-uyết
-uỳnh
-uỵch
-uýnh
-ư
-ừ
-ứ
-ự
-ử
-ữ
-ưa
-ừa
-ứa
-ựa
-ửa
-ữa
-ức
-ực
-ưng
-ừng
-ứng
-ựng
-ửng
-ững
-ươc
-ước
-ược
-ươi
-ười
-ưới
-ượi
-ưởi
-ưỡi
-ươm
-ườm
-ướm
-ượm
-ươn
-ườn
-ướn
-ượn
-ưởng
-ương
-ường
-ướng
-ượng
-ướt
-ượt
-ứt
-ựt
-ưu
-ừu
-ứu
-ựu
-va
-và
-vá
-vạ
-vả
-vã
-vai
-vài
-vái
-vải
-vãi
-vại
-vam
-vàm
-vám
-vạm
-vảm
-van
-vàn
-ván
-vạn
-vản
-vang
-vàng
-váng
-vạng
-vảng
-vanh
-vành
-vánh
-vạnh
-vảnh
-vao
-vào
-váo
-vảo
-vão
-vạo
-vát
-vạt
-vau
-vàu
-váu
-vảu
-vạu
-vay
-vày
-váy
-vảy
-vãy
-vạy
-vắc
-vặc
-văm
-vằm
-vắm
-vặm
-văn
-vằn
-vắn
-vặn
-văng
-vằng
-vắng
-vặng
-vẳng
-vắp
-vặp
-vắt
-vặt
-vâm
-vầm
-vấm
-vậm
-vẫn
-vân
-vần
-vấn
-vận
-vẩn
-vấp
-vập
-vất
-vật
-vâu
-vầu
-vấu
-vậu
-vẩu
-vây
-vầy
-vấy
-vẩy
-vẫy
-vậy
-ve
-vè
-vé
-vẹ
-vẻ
-vẽ
-vem
-vèm
-vém
-vẹm
-ven
-vèn
-vén
-vẹn
-veo
-vèo
-véo
-vẻo
-vẹo
-vép
-vẹp
-vét
-vẹt
-vê
-về
-vế
-vệ
-vể
-vên
-vền
-vến
-vênh
-vềnh
-vếnh
-vệnh
-vếp
-vệp
-vết
-vệt
-vêu
-vều
-vếu
-vệu
-vi
-vì
-ví
-vị
-vỉ
-vĩ
-via
-vìa
-vía
-vỉa
-vĩa
-vịa
-viêm
-viềm
-viếm
-việm
-viên
-viền
-viễn
-viến
-viện
-viêng
-viềng
-viếng
-việng
-viếp
-việp
-viết
-việt
-viêu
-viều
-viếu
-việu
-vim
-vìm
-vím
-vịm
-vin
-vìn
-vín
-vịn
-vinh
-vình
-vính
-vỉnh
-vịnh
-vích
-vịch
-víp
-vịp
-vít
-vịt
-viu
-vìu
-víu
-vịu
-vo
-vò
-vó
-vọ
-vỏ
-võ
-voa
-vóc
-vọc
-voi
-vòi
-vói
-vỏi
-või
-vọi
-vom
-vòm
-vóm
-vỏm
-vọm
-von
-vòn
-vón
-vọn
-vong
-vòng
-vóng
-võng
-vọng
-vỏng
-vóp
-vọp
-vót
-vọt
-vô
-vồ
-vố
-vộ
-vổ
-vỗ
-vôi
-vồi
-vối
-vội
-vổi
-vỗi
-vôm
-vồm
-vốm
-vộm
-vôn
-vồn
-vốn
-vộn
-vông
-vồng
-vống
-vổng
-vộng
-vốp
-vộp
-vốt
-vột
-vơ
-vờ
-vớ
-vợ
-vở
-vỡ
-vơi
-vời
-với
-vợi
-vởi
-vỡi
-vơm
-vờm
-vớm
-vợm
-vơn
-vờn
-vớn
-vợn
-vớp
-vợp
-vớt
-vợt
-vu
-vù
-vú
-vụ
-vũ
-vủ
-vua
-vùa
-vúa
-vụa
-vúc
-vục
-vui
-vùi
-vúi
-vủi
-vũi
-vụi
-vum
-vùm
-vúm
-vụm
-vun
-vùn
-vún
-vụn
-vung
-vùng
-vúng
-vủng
-vũng
-vụng
-vúp
-vụt
-vút
-vuôi
-vuồi
-vuối
-vuội
-vuôn
-vuồn
-vuốn
-vuộn
-vuông
-vuồng
-vuống
-vuộng
-vuốt
-vuột
-vư
-vừ
-vứ
-vự
-vử
-vữ
-vưa
-vừa
-vứa
-vựa
-vửa
-vữa
-vức
-vực
-vưng
-vừng
-vững
-vựng
-vước
-vươi
-vười
-vưới
-vượi
-vươm
-vườm
-vướm
-vượm
-vươn
-vườn
-vướn
-vượn
-vương
-vường
-vướng
-vượng
-vượt
-vướt
-vứt
-vựt
-xa
-xà
-xá
-xả
-xã
-xai
-xài
-xái
-xải
-xãi
-xại
-xam
-xàm
-xám
-xạm
-xảm
-xan
-xàn
-xán
-xạn
-xản
-xang
-xàng
-xáng
-xạng
-xảng
-xanh
-xành
-xánh
-xạnh
-xảnh
-xao
-xào
-xáo
-xảo
-xão
-xạo
-xát
-xạt
-xau
-xàu
-xáu
-xảu
-xạu
-xay
-xày
-xáy
-xảy
-xãy
-xạy
-xắc
-xặc
-xăm
-xằm
-xắm
-xặm
-xăn
-xằn
-xắn
-xặn
-xăng
-xằng
-xắng
-xặng
-xẳng
-xắp
-xặp
-xắt
-xặt
-xâm
-xầm
-xấm
-xậm
-xẫm
-xân
-xần
-xấn
-xận
-xẩn
-xẫn
-xấp
-xập
-xất
-xật
-xấu
-xầu
-xâu
-xậu
-xẩu
-xây
-xầy
-xấy
-xẩy
-xẫy
-xậy
-xe
-xè
-xé
-xẹ
-xẻ
-xẽ
-xem
-xèm
-xém
-xẹm
-xen
-xèn
-xén
-xẹn
-xeo
-xèo
-xéo
-xẻo
-xẹo
-xép
-xẹp
-xét
-xẹt
-xê
-xề
-xế
-xệ
-xể
-xễ
-xên
-xền
-xến
-xện
-xênh
-xềnh
-xếnh
-xệnh
-xếp
-xệp
-xết
-xệt
-xêu
-xều
-xếu
-xệu
-xi
-xì
-xí
-xị
-xỉ
-xĩ
-xia
-xìa
-xía
-xỉa
-xĩa
-xịa
-xiêm
-xiềm
-xiếm
-xiệm
-xiên
-xiền
-xuyến
-xiện
-xiêng
-xiềng
-xiếng
-xiệng
-xiếp
-xiệp
-xiết
-xiệt
-xiêu
-xiều
-xiếu
-xiệu
-xim
-xìm
-xím
-xịm
-xin
-xìn
-xín
-xịn
-xinh
-xình
-xính
-xỉnh
-xịnh
-xích
-xịch
-xíp
-xịp
-xít
-xịt
-xiu
-xìu
-xíu
-xịu
-xo
-xò
-xó
-xọ
-xỏ
-xõ
-xoa
-xòa
-xóa
-xọa
-xoai
-xoài
-xoái
-xoải
-xoãi
-xoại
-xoan
-xoàn
-xoán
-xoạn
-xoản
-xoang
-xoàng
-xoáng
-xoạng
-xoanh
-xoành
-xoánh
-xoạnh
-xoát
-xoạt
-xoay
-xoày
-xoáy
-xoảy
-xoãy
-xoạy
-xóc
-xọc
-xoi
-xòi
-xói
-xỏi
-xõi
-xọi
-xom
-xòm
-xóm
-xỏm
-xọm
-xon
-xòn
-xón
-xọn
-xong
-xòng
-xóng
-xỏng
-xõng
-xọng
-xóp
-xọp
-xót
-xọt
-xô
-xồ
-xố
-xộ
-xổ
-xỗ
-xôi
-xồi
-xối
-xội
-xổi
-xỗi
-xôm
-xồm
-xốm
-xộm
-xôn
-xồn
-xốn
-xộn
-xông
-xồng
-xống
-xổng
-xộng
-xốp
-xộp
-xốt
-xột
-xơ
-xờ
-xớ
-xợ
-xở
-xỡ
-xơi
-xời
-xới
-xợi
-xởi
-xỡi
-xơm
-xờm
-xớm
-xợm
-xơn
-xờn
-xớn
-xợn
-xớp
-xợp
-xớt
-xợt
-xu
-xù
-xú
-xụ
-xủ
-xũ
-xua
-xùa
-xúa
-xụa
-xuân
-xuần
-xuấn
-xuận
-xuẩn
-xuẫn
-xuất
-xúc
-xục
-xui
-xùi
-xúi
-xủi
-xũi
-xụi
-xum
-xùm
-xúm
-xụm
-xun
-xùn
-xún
-xụn
-xung
-xùng
-xúng
-xủng
-xũng
-xụng
-xúp
-xụp
-xút
-xụt
-xuôi
-xuồi
-xuối
-xuội
-xuôn
-xuồn
-xuốn
-xuộn
-xuông
-xuồng
-xuống
-xuộng
-xuốt
-xuột
-xuy
-xùy
-xúy
-xủy
-xụy
-xuyên
-xuyền
-xuyển
-xuyện
-xuyết
-xư
-xừ
-xứ
-xự
-xử
-xữ
-xưa
-xừa
-xứa
-xựa
-xửa
-xữa
-xức
-xực
-xưng
-xừng
-xứng
-xựng
-xước
-xươi
-xười
-xưới
-xượi
-xươm
-xườm
-xướm
-xượm
-xươn
-xườn
-xướn
-xượn
-xương
-xường
-xướng
-xượng
-xượt
-xướt
-xứt
-xựt
-y
-ỳ
-ý
-ỵ
-ỷ
-ỹ
-yêm
-yềm
-yếm
-yệm
-yên
-yến
-yền
-yện
-yển
-yễng
-yết
-yệt
-yêu
-yều
-yểu
-yếu
-yệu
+là	7.3
+và	7.2
+có	7.1
+của	7.1
+được	7.0
+một	7.0
+các	7.0
+không	6.9
+trong	6.9
+cho	6.9
+người	6.8
+này	6.8
+với	6.8
+ở	6.8
+đã	6.8
+thể	6.7
+để	6.7
+như	6.7
+những	6.6
+đến	6.6
+khi	6.6
+làm	6.6
+sẽ	6.6
+từ	6.6
+ra	6.6
+công	6.6
+họ	6.6
+tại	6.6
+về	6.6
+vào	6.6
+đó	6.6
+cũng	6.5
+thành	6.5
+lại	6.5
+đầu	6.5
+chỉ	6.5
+năm	6.5
+sự	6.5
+tôi	6.5
+bị	6.5
+học	6.5
+phải	6.5
+chính	6.5
+ngày	6.5
+số	6.5
+ông	6.5
+động	6.5
+mà	6.5
+nhà	6.5
+thì	6.5
+trên	6.4
+việc	6.4
+sau	6.4
+nam	6.4
+điều	6.4
+còn	6.4
+chúng	6.4
+gia	6.4
+mình	6.4
+thế	6.4
+nhưng	6.4
+rất	6.4
+đi	6.4
+bộ	6.4
+nhân	6.4
+thực	6.4
+bạn	6.3
+hiện	6.3
+theo	6.3
+thời	6.3
+anh	6.3
+con	6.3
+hơn	6.3
+nước	6.3
+nhất	6.3
+sinh	6.3
+đây	6.3
+nên	6.3
+sử	6.3
+cả	6.3
+quốc	6.3
+trung	6.3
+hành	6.3
+hình	6.3
+phát	6.3
+vì	6.3
+nó	6.3
+cần	6.3
+nhiều	6.3
+tin	6.3
+đại	6.3
+quan	6.3
+viên	6.3
+đang	6.3
+biết	6.3
+ta	6.3
+độ	6.3
+do	6.2
+hội	6.2
+lên	6.2
+việt	6.2
+đồng	6.2
+hay	6.2
+khác	6.2
+nếu	6.2
+trước	6.2
+bản	6.2
+dân	6.2
+kết	6.2
+nói	6.2
+định	6.2
+thứ	6.2
+cùng	6.2
+cầu	6.2
+nào	6.2
+xuất	6.2
+dụng	6.2
+lý	6.2
+pháp	6.2
+cao	6.2
+thị	6.2
+trường	6.2
+tên	6.2
+tốt	6.2
+cách	6.2
+thấy	6.2
+văn	6.2
+chủ	6.2
+qua	6.2
+thích	6.2
+vị	6.2
+mới	6.2
+phần	6.2
+tự	6.2
+ý	6.2
+giải	6.1
+bảo	6.1
+cơ	6.1
+em	6.1
+giới	6.1
+hợp	6.1
+liên	6.1
+bằng	6.1
+hai	6.1
+ngoài	6.1
+cảm	6.1
+giúp	6.1
+tới	6.1
+vậy	6.1
+tháng	6.1
+trình	6.1
+ăn	6.1
+điểm	6.1
+chức	6.1
+lớn	6.1
+sống	6.1
+thông	6.1
+thường	6.1
+bình	6.1
+cuộc	6.1
+nhận	6.1
+quá	6.1
+sản	6.1
+tế	6.1
+yêu	6.1
+hoặc	6.1
+lượng	6.1
+vụ	6.1
+đường	6.1
+cô	6.1
+rằng	6.1
+thống	6.1
+tiếp	6.1
+tính	6.1
+vẫn	6.1
+xe	6.1
+hóa	6.1
+gì	6.1
+khu	6.1
+loại	6.1
+muốn	6.1
+tập	6.1
+cái	6.0
+tác	6.0
+đối	6.0
+hàng	6.0
+hệ	6.0
+trị	6.0
+tìm	6.0
+địa	6.0
+lần	6.0
+lực	6.0
+tay	6.0
+trở	6.0
+bao	6.0
+mặt	6.0
+mỹ	6.0
+nay	6.0
+thủ	6.0
+tiền	6.0
+gọi	6.0
+kỳ	6.0
+máy	6.0
+tiếng	6.0
+tạo	6.0
+chi	6.0
+cấp	6.0
+kinh	6.0
+tham	6.0
+toàn	6.0
+bắt	6.0
+giáo	6.0
+minh	6.0
+nghiệp	6.0
+nhau	6.0
+nhiên	6.0
+thêm	6.0
+ảnh	6.0
+ban	6.0
+bất	6.0
+chiến	6.0
+chưa	6.0
+giờ	6.0
+mọi	6.0
+phương	6.0
+rồi	6.0
+thức	6.0
+tích	6.0
+xem	6.0
+xã	6.0
+hoa	6.0
+nguyên	6.0
+phòng	6.0
+tổ	6.0
+đặc	6.0
+chú	5.9
+ngay	5.9
+tỉnh	5.9
+nơi	5.9
+sao	5.9
+sĩ	5.9
+tư	5.9
+đạo	5.9
+bên	5.9
+bố	5.9
+hiệu	5.9
+luôn	5.9
+lúc	5.9
+tổng	5.9
+đề	5.9
+lịch	5.9
+năng	5.9
+quyền	5.9
+tâm	5.9
+tình	5.9
+vật	5.9
+điện	5.9
+đánh	5.9
+gian	5.9
+tiên	5.9
+tử	5.9
+đất	5.9
+đều	5.9
+bà	5.9
+bài	5.9
+bởi	5.9
+chuyển	5.9
+diện	5.9
+phân	5.9
+thuật	5.9
+đơn	5.9
+hoạt	5.9
+lập	5.9
+mẹ	5.9
+nhanh	5.9
+phố	5.9
+thiết	5.9
+trang	5.9
+tất	5.9
+hãy	5.9
+lời	5.9
+thuộc	5.9
+thật	5.9
+truyền	5.9
+trí	5.9
+vực	5.9
+đông	5.9
+an	5.9
+cá	5.9
+hết	5.9
+nữ	5.9
+phong	5.9
+sách	5.9
+triển	5.9
+báo	5.9
+chất	5.9
+dịch	5.9
+hà	5.9
+nhìn	5.9
+thanh	5.9
+tinh	5.9
+vừa	5.9
+đưa	5.9
+biệt	5.8
+chế	5.8
+khoảng	5.8
+nội	5.8
+từng	5.8
+vô	5.8
+đẹp	5.8
+cảnh	5.8
+diễn	5.8
+dưới	5.8
+kế	5.8
+tiến	5.8
+đoàn	5.8
+đổi	5.8
+đội	5.8
+hòa	5.8
+biến	5.8
+chơi	5.8
+chương	5.8
+câu	5.8
+cổ	5.8
+mục	5.8
+nghệ	5.8
+nhật	5.8
+nữa	5.8
+thân	5.8
+trọng	5.8
+đồ	5.8
+đức	5.8
+cứu	5.8
+dự	5.8
+giữa	5.8
+hiểu	5.8
+phẩm	5.8
+sáng	5.8
+thu	5.8
+tiêu	5.8
+tăng	5.8
+vấn	5.8
+đủ	5.8
+ai	5.8
+dài	5.8
+thay	5.8
+tài	5.8
+bỏ	5.8
+cuối	5.8
+cửa	5.8
+lưu	5.8
+nghĩa	5.8
+phụ	5.8
+thi	5.8
+tuy	5.8
+đình	5.8
+chuyện	5.8
+dùng	5.8
+giao	5.8
+giá	5.8
+nhiệm	5.8
+sở	5.8
+thái	5.8
+thần	5.8
+trưởng	5.8
+đặt	5.8
+ba	5.8
+chị	5.8
+khoa	5.8
+nguyễn	5.8
+quân	5.8
+thiên	5.8
+thương	5.8
+tương	5.8
+gần	5.8
+hỏi	5.8
+mang	5.8
+quả	5.8
+sát	5.8
+tra	5.8
+xác	5.8
+đúng	5.8
+ấy	5.8
+bay	5.8
+chiếc	5.8
+liệu	5.8
+lấy	5.8
+nhỏ	5.8
+phục	5.8
+tranh	5.8
+viết	5.8
+vệ	5.8
+đời	5.8
+cung	5.8
+danh	5.8
+gặp	5.8
+hồ	5.8
+mất	5.8
+nổi	5.8
+tuổi	5.8
+tối	5.8
+viện	5.8
+âm	5.8
+ứng	5.8
+bé	5.7
+chí	5.7
+cứ	5.7
+dù	5.7
+dẫn	5.7
+màu	5.7
+nghe	5.7
+rõ	5.7
+giữ	5.7
+hoàn	5.7
+hữu	5.7
+thư	5.7
+trẻ	5.7
+tưởng	5.7
+bán	5.7
+gồm	5.7
+quyết	5.7
+vận	5.7
+đêm	5.7
+biểu	5.7
+cộng	5.7
+khí	5.7
+kiến	5.7
+quận	5.7
+vui	5.7
+vùng	5.7
+xin	5.7
+bóng	5.7
+bệnh	5.7
+dương	5.7
+giống	5.7
+nhập	5.7
+triệu	5.7
+trả	5.7
+yếu	5.7
+đấu	5.7
+biển	5.7
+chung	5.7
+dựng	5.7
+hoàng	5.7
+huyện	5.7
+khó	5.7
+nghĩ	5.7
+quản	5.7
+rộng	5.7
+tục	5.7
+chắc	5.7
+chọn	5.7
+chứng	5.7
+cố	5.7
+di	5.7
+hải	5.7
+kiểm	5.7
+mở	5.7
+nguồn	5.7
+phía	5.7
+sơn	5.7
+xây	5.7
+bác	5.7
+chịu	5.7
+giả	5.7
+hướng	5.7
+in	5.7
+kể	5.7
+mạnh	5.7
+mắt	5.7
+phủ	5.7
+ca	5.7
+chân	5.7
+châu	5.7
+lâu	5.7
+sư	5.7
+tây	5.7
+tượng	5.7
+xuống	5.7
+ít	5.7
+đáng	5.7
+a	5.7
+bắc	5.7
+cây	5.7
+luật	5.7
+lòng	5.7
+nằm	5.7
+chết	5.6
+chống	5.6
+cư	5.6
+ký	5.6
+mạng	5.6
+phim	5.6
+tàu	5.6
+án	5.6
+dạng	5.6
+hôm	5.6
+mỗi	5.6
+sắc	5.6
+trợ	5.6
+uống	5.6
+đá	5.6
+đạt	5.6
+thủy	5.6
+dễ	5.6
+hộ	5.6
+kim	5.6
+kiện	5.6
+kích	5.6
+nghiên	5.6
+thuốc	5.6
+xa	5.6
+đâu	5.6
+ngoại	5.6
+nhiệt	5.6
+sang	5.6
+sức	5.6
+trái	5.6
+trời	5.6
+trực	5.6
+ty	5.6
+vi	5.6
+đàn	5.6
+độc	5.6
+chẳng	5.6
+hạ	5.6
+quy	5.6
+trận	5.6
+vòng	5.6
+vũ	5.6
+đau	5.6
+đoạn	5.6
+giám	5.6
+gái	5.6
+gây	5.6
+long	5.6
+lễ	5.6
+mô	5.6
+mùa	5.6
+quý	5.6
+sân	5.6
+tiểu	5.6
+trò	5.6
+tuyệt	5.6
+chúa	5.6
+duy	5.6
+hạn	5.6
+hậu	5.6
+lệ	5.6
+mặc	5.6
+nghị	5.6
+nhạc	5.6
+phép	5.6
+trần	5.6
+y	5.6
+bàn	5.6
+chuẩn	5.6
+du	5.6
+hồng	5.6
+khách	5.6
+kiếm	5.6
+lãnh	5.6
+phá	5.6
+phạm	5.6
+quảng	5.6
+đa	5.6
+đóng	5.6
+đô	5.6
+đảng	5.6
+chia	5.6
+khiến	5.6
+mua	5.6
+môi	5.6
+nhóm	5.6
+tuần	5.6
+vài	5.6
+đôi	5.6
+ủy	5.6
+cập	5.6
+hưởng	5.6
+i	5.6
+khai	5.6
+khả	5.6
+kỹ	5.6
+ngủ	5.6
+nhé	5.6
+nhớ	5.6
+trai	5.6
+đào	5.6
+chạy	5.5
+dục	5.5
+ghi	5.5
+khỏi	5.5
+phút	5.5
+so	5.5
+thắng	5.5
+tỷ	5.5
+vẻ	5.5
+yên	5.5
+đứng	5.5
+doanh	5.5
+lợi	5.5
+tấn	5.5
+vọng	5.5
+hồi	5.5
+khẩu	5.5
+lan	5.5
+lớp	5.5
+mật	5.5
+thiếu	5.5
+thoại	5.5
+tránh	5.5
+tuyến	5.5
+tân	5.5
+ấn	5.5
+chuyên	5.5
+hàn	5.5
+thảo	5.5
+vàng	5.5
+áo	5.5
+đảo	5.5
+chỗ	5.5
+dung	5.5
+dòng	5.5
+giảm	5.5
+khá	5.5
+lo	5.5
+lạc	5.5
+lệnh	5.5
+phản	5.5
+vợ	5.5
+xử	5.5
+buổi	5.5
+cáo	5.5
+cực	5.5
+mã	5.5
+riêng	5.5
+tướng	5.5
+hoạch	5.5
+kỷ	5.5
+linh	5.5
+may	5.5
+máu	5.5
+quang	5.5
+tiết	5.5
+tuyển	5.5
+áp	5.5
+cha	5.5
+chút	5.5
+cánh	5.5
+hát	5.5
+hơi	5.5
+miền	5.5
+ngôi	5.5
+nền	5.5
+quay	5.5
+thúc	5.5
+to	5.5
+tịch	5.5
+chữ	5.5
+hiểm	5.5
+hại	5.5
+hắn	5.5
+khảo	5.5
+lê	5.5
+mẫu	5.5
+nghiệm	5.5
+nghỉ	5.5
+nguy	5.5
+ninh	5.5
+phiên	5.5
+phó	5.5
+thuận	5.5
+thôi	5.5
+thất	5.5
+xảy	5.5
+chắn	5.4
+cải	5.4
+dấu	5.4
+luận	5.4
+môn	5.4
+tôn	5.4
+khỏe	5.4
+biên	5.4
+bước	5.4
+căn	5.4
+giai	5.4
+kiểu	5.4
+nông	5.4
+quần	5.4
+thú	5.4
+thử	5.4
+tức	5.4
+đọc	5.4
+bổ	5.4
+chiều	5.4
+càng	5.4
+lâm	5.4
+ngồi	5.4
+phổ	5.4
+thơ	5.4
+vai	5.4
+vua	5.4
+tòa	5.4
+bí	5.4
+bảng	5.4
+kia	5.4
+lộ	5.4
+phi	5.4
+thưởng	5.4
+thấp	5.4
+bánh	5.4
+huy	5.4
+khởi	5.4
+lai	5.4
+mức	5.4
+sai	5.4
+sớm	5.4
+toán	5.4
+khóa	5.4
+chấp	5.4
+cấu	5.4
+da	5.4
+gửi	5.4
+ngữ	5.4
+nha	5.4
+niên	5.4
+thầy	5.4
+tố	5.4
+giang	5.4
+giác	5.4
+giết	5.4
+kéo	5.4
+luyện	5.4
+lá	5.4
+lĩnh	5.4
+mong	5.4
+món	5.4
+mấy	5.4
+ngon	5.4
+quanh	5.4
+sông	5.4
+trúc	5.4
+xuân	5.4
+đầy	5.4
+đừng	5.4
+coi	5.4
+cười	5.4
+hạnh	5.4
+hỗ	5.4
+lương	5.4
+mai	5.4
+mềm	5.4
+phú	5.4
+thánh	5.4
+tội	5.4
+cụ	5.4
+dành	5.4
+hương	5.4
+la	5.4
+lẽ	5.4
+lỗi	5.4
+nhằm	5.4
+suy	5.4
+sẵn	5.4
+tốc	5.4
+bắn	5.4
+chứ	5.4
+hy	5.4
+hạt	5.4
+nghi	5.4
+ngành	5.4
+nàng	5.4
+nạn	5.4
+thượng	5.4
+trắng	5.4
+đen	5.4
+đốc	5.4
+ổn	5.4
+hầu	5.3
+mạch	5.3
+sợ	5.3
+tộc	5.3
+xuyên	5.3
+xếp	5.3
+binh	5.3
+bức	5.3
+chồng	5.3
+chứa	5.3
+cậu	5.3
+lửa	5.3
+ma	5.3
+song	5.3
+suốt	5.3
+tuyên	5.3
+á	5.3
+đem	5.3
+đỏ	5.3
+cạnh	5.3
+cầm	5.3
+dạy	5.3
+gốc	5.3
+hiệp	5.3
+hôn	5.3
+ngài	5.3
+ngăn	5.3
+sơ	5.3
+tim	5.3
+trao	5.3
+âu	5.3
+đài	5.3
+cử	5.3
+dữ	5.3
+kẻ	5.3
+ngờ	5.3
+niệm	5.3
+nối	5.3
+phúc	5.3
+quen	5.3
+súng	5.3
+thẳng	5.3
+trạng	5.3
+tín	5.3
+băng	5.3
+chiếu	5.3
+cũ	5.3
+cắt	5.3
+cục	5.3
+dây	5.3
+kính	5.3
+lạ	5.3
+nặng	5.3
+sắp	5.3
+thậm	5.3
+trách	5.3
+bầu	5.3
+chờ	5.3
+hãng	5.3
+lựa	5.3
+mối	5.3
+nga	5.3
+núi	5.3
+phận	5.3
+phối	5.3
+quán	5.3
+sâu	5.3
+thuyết	5.3
+thừa	5.3
+trương	5.3
+vương	5.3
+đăng	5.3
+đảm	5.3
+bại	5.3
+hạng	5.3
+khối	5.3
+lao	5.3
+mãi	5.3
+ngựa	5.3
+nuôi	5.3
+tai	5.3
+xong	5.3
+ơn	5.3
+nghiêm	5.3
+ngắn	5.3
+rượu	5.3
+tái	5.3
+vượt	5.3
+xung	5.3
+đổ	5.3
+ước	5.3
+chiếm	5.3
+chuyến	5.3
+mại	5.3
+nhờ	5.3
+thao	5.3
+trì	5.3
+ví	5.3
+vốn	5.3
+vời	5.3
+cận	5.3
+dựa	5.3
+khắc	5.3
+làng	5.3
+lắng	5.3
+mơ	5.3
+mời	5.3
+ngọc	5.3
+nhắc	5.3
+phù	5.3
+suất	5.3
+thiện	5.3
+thoát	5.3
+truy	5.3
+tầng	5.3
+tận	5.3
+bào	5.3
+cuốn	5.3
+lái	5.3
+ràng	5.3
+thịt	5.3
+truyện	5.3
+tải	5.3
+xanh	5.3
+cháu	5.2
+cà	5.2
+cứng	5.2
+khúc	5.2
+lắm	5.2
+nóng	5.2
+phóng	5.2
+thiệu	5.2
+trưng	5.2
+tĩnh	5.2
+xét	5.2
+ánh	5.2
+đích	5.2
+buộc	5.2
+bây	5.2
+dụ	5.2
+giấy	5.2
+hùng	5.2
+hưng	5.2
+khăn	5.2
+ly	5.2
+phí	5.2
+phường	5.2
+phật	5.2
+siêu	5.2
+soát	5.2
+sóng	5.2
+thí	5.2
+trùng	5.2
+trừ	5.2
+tóc	5.2
+tạp	5.2
+tồn	5.2
+xấu	5.2
+đương	5.2
+đấy	5.2
+hủy	5.2
+họa	5.2
+chào	5.2
+hàm	5.2
+liệt	5.2
+lạnh	5.2
+mái	5.2
+thận	5.2
+trụ	5.2
+tu	5.2
+đột	5.2
+thỏa	5.2
+chàng	5.2
+chăm	5.2
+dần	5.2
+góp	5.2
+lão	5.2
+lược	5.2
+lục	5.2
+ngân	5.2
+ngôn	5.2
+ngươi	5.2
+rời	5.2
+túi	5.2
+tường	5.2
+miệng	5.2
+rừng	5.2
+sứ	5.2
+sửa	5.2
+u	5.2
+ô	5.2
+điển	5.2
+ương	5.2
+cường	5.2
+nhiêu	5.2
+phê	5.2
+rút	5.2
+thụ	5.2
+vĩnh	5.2
+xứ	5.2
+ích	5.2
+đoán	5.2
+kê	5.2
+mừng	5.2
+tông	5.2
+tầm	5.2
+tỏ	5.2
+vườn	5.2
+xương	5.2
+đạn	5.2
+đứa	5.2
+bữa	5.2
+chúc	5.2
+e	5.2
+hẳn	5.2
+kháng	5.2
+loài	5.2
+loạn	5.2
+nhiễm	5.2
+sa	5.2
+võ	5.2
+vết	5.2
+xúc	5.2
+đỡ	5.2
+buồn	5.2
+chim	5.2
+chu	5.2
+chữa	5.2
+cưới	5.2
+diệt	5.2
+dõi	5.2
+giản	5.2
+gắng	5.2
+hề	5.2
+lính	5.2
+mùi	5.2
+quên	5.2
+rơi	5.2
+sàng	5.2
+sóc	5.2
+sạch	5.2
+thôn	5.2
+tạm	5.2
+tả	5.2
+tấm	5.2
+đám	5.2
+chỉnh	5.2
+dầu	5.2
+hộp	5.2
+kì	5.2
+nổ	5.2
+thờ	5.2
+vinh	5.2
+vân	5.2
+đón	5.2
+đợi	5.2
+bày	5.1
+bụng	5.1
+hồn	5.1
+loạt	5.1
+lành	5.1
+nâng	5.1
+rối	5.1
+sắt	5.1
+tam	5.1
+đẩy	5.1
+bạch	5.1
+chó	5.1
+cơn	5.1
+lượt	5.1
+lối	5.1
+nỗi	5.1
+nửa	5.1
+thăm	5.1
+trải	5.1
+tá	5.1
+chóng	5.1
+khắp	5.1
+khủng	5.1
+mắc	5.1
+nguyện	5.1
+ngũ	5.1
+nắm	5.1
+quà	5.1
+thuê	5.1
+thập	5.1
+đậu	5.1
+bom	5.1
+bạc	5.1
+dừng	5.1
+khánh	5.1
+ko	5.1
+màn	5.1
+mộ	5.1
+ngược	5.1
+nợ	5.1
+thổ	5.1
+tiện	5.1
+triều	5.1
+tắm	5.1
+tùy	5.1
+bãi	5.1
+chùa	5.1
+chảy	5.1
+già	5.1
+hảo	5.1
+lông	5.1
+ngừng	5.1
+sung	5.1
+thác	5.1
+uy	5.1
+ẩm	5.1
+bọn	5.1
+bốn	5.1
+chặt	5.1
+cát	5.1
+hút	5.1
+liền	5.1
+não	5.1
+trại	5.1
+tù	5.1
+tắt	5.1
+đà	5.1
+bậc	5.1
+giáp	5.1
+mực	5.1
+no	5.1
+thọ	5.1
+tắc	5.1
+xinh	5.1
+đèn	5.1
+đỉnh	5.1
+ẩn	5.1
+bang	5.1
+chậm	5.1
+chụp	5.1
+hài	5.1
+hào	5.1
+hẹn	5.1
+ngàn	5.1
+săn	5.1
+sổ	5.1
+thang	5.1
+thước	5.1
+thở	5.1
+tặng	5.1
+tờ	5.1
+dọa	5.1
+can	5.1
+cháy	5.1
+giành	5.1
+gà	5.1
+hổ	5.1
+khiển	5.1
+khổ	5.1
+kênh	5.1
+mệnh	5.1
+nghề	5.1
+phái	5.1
+thù	5.1
+thạch	5.1
+trấn	5.1
+đẳng	5.1
+đế	5.1
+hè	5.1
+lưng	5.1
+mạc	5.1
+quê	5.1
+tan	5.1
+thuyền	5.1
+trào	5.1
+trông	5.1
+tô	5.1
+đệ	5.1
+hỏa	5.0
+bờ	5.0
+dàng	5.0
+dậy	5.0
+dị	5.0
+gắn	5.0
+lỗ	5.0
+mê	5.0
+mười	5.0
+mắn	5.0
+phiếu	5.0
+quỹ	5.0
+trữ	5.0
+đo	5.0
+ưu	5.0
+bò	5.0
+bật	5.0
+giường	5.0
+kêu	5.0
+mũi	5.0
+ngô	5.0
+thẩm	5.0
+vĩ	5.0
+đáp	5.0
+cẩn	5.0
+cặp	5.0
+dao	5.0
+hấp	5.0
+hỏng	5.0
+khoản	5.0
+lộc	5.0
+mệt	5.0
+thăng	5.0
+địch	5.0
+ả	5.0
+bề	5.0
+chạm	5.0
+chặn	5.0
+cương	5.0
+dưỡng	5.0
+dạ	5.0
+gió	5.0
+giỏi	5.0
+lẫn	5.0
+sáu	5.0
+tệ	5.0
+bồ	5.0
+che	5.0
+giấc	5.0
+họp	5.0
+hứng	5.0
+lí	5.0
+mày	5.0
+trồng	5.0
+tán	5.0
+tổn	5.0
+cam	5.0
+dám	5.0
+ga	5.0
+ghế	5.0
+giây	5.0
+giọng	5.0
+gỗ	5.0
+khám	5.0
+miễn	5.0
+ngang	5.0
+nhẹ	5.0
+nỗ	5.0
+thiệt	5.0
+thua	5.0
+tri	5.0
+tỉ	5.0
+viễn	5.0
+vỡ	5.0
+ác	5.0
+ống	5.0
+bi	5.0
+giảng	5.0
+hoang	5.0
+huyền	5.0
+huấn	5.0
+mông	5.0
+mưa	5.0
+niềm	5.0
+tàn	5.0
+đuổi	5.0
+đỗ	5.0
+bá	5.0
+cổng	5.0
+cờ	5.0
+ha	5.0
+khô	5.0
+lầm	5.0
+phức	5.0
+trục	5.0
+xâm	5.0
+ủng	5.0
+bè	5.0
+cân	5.0
+cấm	5.0
+huynh	5.0
+hứa	5.0
+kho	5.0
+kịch	5.0
+phan	5.0
+phạt	5.0
+sài	5.0
+sạn	5.0
+thoải	5.0
+tung	5.0
+tần	5.0
+vẽ	5.0
+bối	4.9
+canh	4.9
+góc	4.9
+hiến	4.9
+nhu	4.9
+phán	4.9
+răng	4.9
+tháp	4.9
+top	4.9
+trú	4.9
+trăm	4.9
+trống	4.9
+túc	4.9
+xưa	4.9
+tọa	4.9
+biện	4.9
+chối	4.9
+chợ	4.9
+khán	4.9
+lặng	4.9
+phu	4.9
+xu	4.9
+đai	4.9
+đập	4.9
+đốt	4.9
+bão	4.9
+chuột	4.9
+chấm	4.9
+cốt	4.9
+gòn	4.9
+khóc	4.9
+loan	4.9
+lãng	4.9
+lăng	4.9
+lưới	4.9
+mẽ	4.9
+nhắn	4.9
+ném	4.9
+pha	4.9
+thảm	4.9
+tròn	4.9
+trứng	4.9
+tứ	4.9
+vạn	4.9
+đinh	4.9
+bơi	4.9
+cỏ	4.9
+dĩ	4.9
+gấp	4.9
+lui	4.9
+ngọt	4.9
+nhảy	4.9
+thai	4.9
+thuế	4.9
+thẻ	4.9
+trốn	4.9
+tụ	4.9
+vỏ	4.9
+đe	4.9
+điệu	4.9
+đua	4.9
+bạo	4.9
+cup	4.9
+cản	4.9
+dũng	4.9
+dư	4.9
+giàu	4.9
+giày	4.9
+hô	4.9
+hư	4.9
+khấu	4.9
+lam	4.9
+mi	4.9
+mãn	4.9
+o	4.9
+phước	4.9
+rãi	4.9
+vong	4.9
+đền	4.9
+chừng	4.9
+dặm	4.9
+khuyên	4.9
+kịp	4.9
+mảnh	4.9
+ngực	4.9
+rác	4.9
+tha	4.9
+thả	4.9
+tiệc	4.9
+treo	4.9
+tách	4.9
+tống	4.9
+ung	4.9
+đuôi	4.9
+đòi	4.9
+bám	4.9
+dày	4.9
+hiển	4.9
+lang	4.9
+ngã	4.9
+rửa	4.9
+thịnh	4.9
+đĩa	4.9
+đồn	4.9
+buôn	4.9
+chánh	4.9
+cựu	4.9
+kém	4.9
+phỏng	4.9
+trà	4.9
+ép	4.9
+úc	4.9
+điệp	4.9
+ạ	4.9
+ấm	4.9
+ốc	4.9
+bảy	4.9
+chuỗi	4.9
+căng	4.9
+dinh	4.9
+dính	4.9
+hoài	4.9
+lôi	4.9
+nhánh	4.9
+tháo	4.9
+thằng	4.9
+tiếc	4.9
+trích	4.9
+tảng	4.9
+xứng	4.9
+đựng	4.9
+ảo	4.9
+cỡ	4.9
+hiếm	4.9
+hiếu	4.9
+hầm	4.9
+lào	4.9
+mộc	4.9
+tùng	4.9
+vé	4.9
+xóa	4.9
+bia	4.8
+chấn	4.8
+cú	4.8
+cất	4.8
+cột	4.8
+dược	4.8
+gan	4.8
+giận	4.8
+hung	4.8
+man	4.8
+mau	4.8
+mát	4.8
+mưu	4.8
+thuần	4.8
+thợ	4.8
+trăng	4.8
+ám	4.8
+đợt	4.8
+chín	4.8
+cán	4.8
+cảng	4.8
+san	4.8
+sót	4.8
+trạm	4.8
+tước	4.8
+ái	4.8
+đeo	4.8
+đàm	4.8
+bẩn	4.8
+bếp	4.8
+cướp	4.8
+dọc	4.8
+gương	4.8
+lô	4.8
+non	4.8
+thiểu	4.8
+thách	4.8
+trinh	4.8
+trúng	4.8
+tàng	4.8
+tựa	4.8
+van	4.8
+ân	4.8
+điền	4.8
+bến	4.8
+cai	4.8
+chủng	4.8
+dàn	4.8
+dứt	4.8
+hi	4.8
+huyết	4.8
+huế	4.8
+khổng	4.8
+kiên	4.8
+miếng	4.8
+ngạc	4.8
+ngọn	4.8
+nhi	4.8
+sẻ	4.8
+tuyết	4.8
+bát	4.8
+bột	4.8
+chinh	4.8
+cốc	4.8
+giam	4.8
+khuyến	4.8
+kệ	4.8
+lũ	4.8
+lừa	4.8
+me	4.8
+nghèo	4.8
+ngón	4.8
+ngơi	4.8
+ngại	4.8
+nấu	4.8
+say	4.8
+than	4.8
+tuấn	4.8
+chở	4.8
+cãi	4.8
+ho	4.8
+hán	4.8
+hỗn	4.8
+khuôn	4.8
+kèm	4.8
+nhẫn	4.8
+sánh	4.8
+sữa	4.8
+thiền	4.8
+thùng	4.8
+trưa	4.8
+úy	4.8
+duyệt	4.8
+dường	4.8
+hang	4.8
+hoan	4.8
+mèo	4.8
+móc	4.8
+phiền	4.8
+pháo	4.8
+soạn	4.8
+thám	4.8
+tú	4.8
+ôm	4.8
+thụy	4.8
+túy	4.8
+chán	4.8
+cụm	4.8
+giãn	4.8
+hòn	4.8
+hối	4.8
+luân	4.8
+lát	4.8
+mạn	4.8
+mồi	4.8
+rắn	4.8
+sỹ	4.8
+thải	4.8
+viêm	4.8
+bách	4.8
+co	4.8
+dã	4.8
+hằng	4.8
+khái	4.8
+phẫu	4.8
+trầm	4.8
+trộm	4.8
+xưởng	4.8
+đan	4.8
+ức	4.8
+bận	4.8
+chai	4.8
+chiêu	4.8
+chăn	4.8
+côn	4.8
+cẩm	4.8
+de	4.8
+khẳng	4.8
+kín	4.8
+liều	4.8
+my	4.8
+nho	4.8
+nô	4.8
+quyển	4.8
+rau	4.8
+tia	4.8
+tiêm	4.8
+chìm	4.8
+cám	4.8
+khung	4.8
+khát	4.8
+kĩ	4.8
+muối	4.8
+màng	4.8
+mộng	4.8
+thép	4.8
+tuân	4.8
+tám	4.8
+táo	4.8
+tốn	4.8
+vững	4.8
+xạ	4.8
+bông	4.7
+cửu	4.7
+dâm	4.7
+hoảng	4.7
+khoan	4.7
+khôi	4.7
+khẩn	4.7
+leo	4.7
+lưỡi	4.7
+lồ	4.7
+mạo	4.7
+nhuận	4.7
+nhị	4.7
+sàn	4.7
+đầm	4.7
+bùi	4.7
+khoáng	4.7
+khuẩn	4.7
+khích	4.7
+khứ	4.7
+kiều	4.7
+lẻ	4.7
+lọc	4.7
+trôi	4.7
+trượt	4.7
+vuông	4.7
+xá	4.7
+ơi	4.7
+bụi	4.7
+chép	4.7
+duyên	4.7
+gián	4.7
+men	4.7
+mây	4.7
+mù	4.7
+quỷ	4.7
+sợi	4.7
+tao	4.7
+tủ	4.7
+vây	4.7
+đặng	4.7
+chư	4.7
+chả	4.7
+dọn	4.7
+hẹp	4.7
+kem	4.7
+kiệt	4.7
+lân	4.7
+lồng	4.7
+muộn	4.7
+mì	4.7
+nguyệt	4.7
+ngầm	4.7
+nét	4.7
+nấm	4.7
+phe	4.7
+quái	4.7
+tiềm	4.7
+trịnh	4.7
+vội	4.7
+đoạt	4.7
+đói	4.7
+bỉ	4.7
+gói	4.7
+hiền	4.7
+lỏng	4.7
+ngắm	4.7
+rồng	4.7
+su	4.7
+tang	4.7
+thạnh	4.7
+xoay	4.7
+à	4.7
+đằng	4.7
+ổ	4.7
+bồi	4.7
+dáng	4.7
+ghé	4.7
+giáng	4.7
+lãm	4.7
+mến	4.7
+na	4.7
+nhãn	4.7
+nhượng	4.7
+nút	4.7
+nướng	4.7
+sốt	4.7
+thưa	4.7
+tươi	4.7
+ven	4.7
+xô	4.7
+ôn	4.7
+bút	4.7
+dạo	4.7
+khen	4.7
+khôn	4.7
+kí	4.7
+lắp	4.7
+mồ	4.7
+nhấn	4.7
+tạ	4.7
+vang	4.7
+vú	4.7
+xích	4.7
+đồi	4.7
+ấp	4.7
+cống	4.7
+giấu	4.7
+heo	4.7
+hôi	4.7
+kỉ	4.7
+lò	4.7
+lầu	4.7
+mọc	4.7
+mỏi	4.7
+nạp	4.7
+nẵng	4.7
+triết	4.7
+tóm	4.7
+xóm	4.7
+bọc	4.7
+cáp	4.7
+dâng	4.7
+hot	4.7
+huỳnh	4.7
+hâm	4.7
+mươi	4.7
+nghìn	4.7
+nâu	4.7
+nương	4.7
+quét	4.7
+ruột	4.7
+sưu	4.7
+đẻ	4.7
+bốc	4.7
+bội	4.7
+cược	4.7
+dâu	4.7
+im	4.7
+lúa	4.7
+lợn	4.7
+nạ	4.7
+rũ	4.7
+thiệp	4.7
+thoái	4.7
+thổi	4.7
+tiệm	4.7
+trộn	4.7
+va	4.7
+giật	4.6
+gã	4.6
+hận	4.6
+mét	4.6
+mỏ	4.6
+ngư	4.6
+ngập	4.6
+nhầm	4.6
+nụ	4.6
+suối	4.6
+tớ	4.6
+điên	4.6
+đạp	4.6
+chôn	4.6
+chăng	4.6
+gợi	4.6
+huệ	4.6
+hãi	4.6
+hưu	4.6
+kiếp	4.6
+má	4.6
+mũ	4.6
+nai	4.6
+nhạt	4.6
+nhịp	4.6
+phế	4.6
+đáy	4.6
+đâm	4.6
+đống	4.6
+đớn	4.6
+huống	4.6
+khang	4.6
+lưỡng	4.6
+lỡ	4.6
+nhắm	4.6
+nát	4.6
+phẳng	4.6
+quỳnh	4.6
+tràn	4.6
+tạng	4.6
+váy	4.6
+diệu	4.6
+dịp	4.6
+ghép	4.6
+gỡ	4.6
+phấn	4.6
+óc	4.6
+đắc	4.6
+am	4.6
+buông	4.6
+béo	4.6
+bê	4.6
+bấy	4.6
+cúc	4.6
+dò	4.6
+gạo	4.6
+khói	4.6
+li	4.6
+ngưỡng	4.6
+ong	4.6
+quyến	4.6
+quát	4.6
+vịnh	4.6
+xi	4.6
+ưa	4.6
+bàng	4.6
+bền	4.6
+cự	4.6
+gánh	4.6
+gối	4.6
+khoác	4.6
+lùi	4.6
+lặp	4.6
+ngoan	4.6
+ngộ	4.6
+nộp	4.6
+thắc	4.6
+thỉnh	4.6
+trân	4.6
+đậm	4.6
+bớt	4.6
+ghét	4.6
+hoại	4.6
+móng	4.6
+măng	4.6
+rốt	4.6
+ti	4.6
+tật	4.6
+xăng	4.6
+tỏa	4.6
+chuông	4.6
+cong	4.6
+cắm	4.6
+diệp	4.6
+dãy	4.6
+gai	4.6
+lùng	4.6
+lệch	4.6
+lộn	4.6
+mượn	4.6
+mảng	4.6
+nề	4.6
+quỳ	4.6
+rẻ	4.6
+sụp	4.6
+tre	4.6
+đáo	4.6
+bái	4.6
+bỏng	4.6
+củng	4.6
+ngự	4.6
+thuẫn	4.6
+trật	4.6
+vả	4.6
+đùa	4.6
+ồn	4.6
+bùng	4.6
+bọ	4.6
+chìa	4.6
+cơm	4.6
+cạn	4.6
+khuyết	4.6
+lau	4.6
+lót	4.6
+lật	4.6
+ngưng	4.6
+ngợi	4.6
+nhĩ	4.6
+nhựa	4.6
+nở	4.6
+phổi	4.6
+ranh	4.6
+sướng	4.6
+thoảng	4.6
+thỏ	4.6
+tráng	4.6
+voi	4.6
+vành	4.6
+bưu	4.5
+chốt	4.5
+cuồng	4.5
+dẹp	4.5
+làn	4.5
+lọt	4.5
+nhàng	4.5
+nhện	4.5
+nêu	4.5
+nắng	4.5
+phun	4.5
+phùng	4.5
+phượng	4.5
+ruộng	4.5
+rắc	4.5
+sói	4.5
+thắt	4.5
+tom	4.5
+tuệ	4.5
+tò	4.5
+vu	4.5
+đòn	4.5
+đúc	4.5
+đắn	4.5
+ướt	4.5
+lũy	4.5
+chẽ	4.5
+cậy	4.5
+cắn	4.5
+dong	4.5
+dối	4.5
+gấu	4.5
+hân	4.5
+khớp	4.5
+lạt	4.5
+mậu	4.5
+nhỉ	4.5
+phụng	4.5
+quế	4.5
+ray	4.5
+rào	4.5
+thô	4.5
+trừng	4.5
+bó	4.5
+bóp	4.5
+chén	4.5
+cuộn	4.5
+cắp	4.5
+dải	4.5
+go	4.5
+khỉ	4.5
+kỵ	4.5
+mâu	4.5
+mò	4.5
+múa	4.5
+nồng	4.5
+quạt	4.5
+thèm	4.5
+bắp	4.5
+chuyền	4.5
+cài	4.5
+dốc	4.5
+khoảnh	4.5
+liêu	4.5
+lõi	4.5
+manh	4.5
+mỏng	4.5
+mờ	4.5
+ngào	4.5
+sốc	4.5
+thâm	4.5
+tràng	4.5
+vượng	4.5
+vải	4.5
+xám	4.5
+xông	4.5
+đếm	4.5
+bể	4.5
+bồn	4.5
+chiêm	4.5
+chiết	4.5
+cóc	4.5
+dắt	4.5
+khoang	4.5
+liễu	4.5
+lạm	4.5
+lạp	4.5
+mòn	4.5
+mầm	4.5
+nghiện	4.5
+nghịch	4.5
+nôn	4.5
+pin	4.5
+sam	4.5
+sáp	4.5
+tản	4.5
+xà	4.5
+đới	4.5
+bích	4.5
+chua	4.5
+chục	4.5
+mổ	4.5
+ngu	4.5
+nhục	4.5
+trạch	4.5
+tím	4.5
+be	4.5
+bù	4.5
+chẩn	4.5
+cưỡng	4.5
+gọn	4.5
+hắc	4.5
+mỡ	4.5
+ngoái	4.5
+ni	4.5
+rộn	4.5
+tào	4.5
+tê	4.5
+vở	4.5
+xí	4.5
+xưng	4.5
+đứt	4.5
+eo	4.5
+giặt	4.5
+gõ	4.5
+mốc	4.5
+nhơn	4.5
+nốt	4.5
+sườn	4.5
+thơm	4.5
+triệt	4.5
+trâu	4.5
+tảo	4.5
+vắng	4.5
+vịt	4.5
+yến	4.5
+đoan	4.5
+đạc	4.5
+đụng	4.5
+chà	4.5
+cu	4.5
+cúi	4.5
+cúng	4.5
+cởi	4.5
+cừu	4.5
+dại	4.5
+dở	4.5
+gãy	4.5
+hò	4.5
+khoai	4.5
+khê	4.5
+khơi	4.5
+kiêm	4.5
+le	4.5
+nhạy	4.5
+súc	4.5
+thạc	4.5
+tết	4.5
+đắt	4.5
+dội	4.4
+hoành	4.4
+hố	4.4
+khải	4.4
+lăn	4.4
+nhan	4.4
+thục	4.4
+tui	4.4
+tí	4.4
+ván	4.4
+xế	4.4
+ốm	4.4
+báu	4.4
+châm	4.4
+củ	4.4
+gò	4.4
+gạch	4.4
+gạt	4.4
+gốm	4.4
+khe	4.4
+khoái	4.4
+kẹo	4.4
+muội	4.4
+nghiêng	4.4
+nhiếp	4.4
+nhì	4.4
+run	4.4
+rẽ	4.4
+tơ	4.4
+điêu	4.4
+cúp	4.4
+hoãn	4.4
+khiêu	4.4
+lạng	4.4
+ngục	4.4
+nọ	4.4
+rung	4.4
+râu	4.4
+sét	4.4
+tiễn	4.4
+trùm	4.4
+tể	4.4
+tựu	4.4
+vay	4.4
+đãi	4.4
+bã	4.4
+hít	4.4
+kép	4.4
+mặn	4.4
+ngừa	4.4
+thung	4.4
+tịnh	4.4
+xăm	4.4
+đệm	4.4
+thùy	4.4
+buồng	4.4
+gác	4.4
+hạm	4.4
+họng	4.4
+kẹt	4.4
+liêm	4.4
+lũng	4.4
+muôn	4.4
+mẫn	4.4
+phiêu	4.4
+ro	4.4
+thiếp	4.4
+trễ	4.4
+tôm	4.4
+uyên	4.4
+vạch	4.4
+vất	4.4
+xoắn	4.4
+xì	4.4
+đôn	4.4
+chém	4.4
+hở	4.4
+khiêm	4.4
+khoán	4.4
+lặn	4.4
+ngụ	4.4
+nhã	4.4
+rủi	4.4
+sương	4.4
+thói	4.4
+thầm	4.4
+tẩy	4.4
+vặt	4.4
+đắp	4.4
+chớ	4.4
+dỗ	4.4
+khiết	4.4
+khía	4.4
+kiệm	4.4
+lây	4.4
+lùn	4.4
+lắc	4.4
+lột	4.4
+lữ	4.4
+miêu	4.4
+ngẫu	4.4
+nén	4.4
+rỉ	4.4
+sen	4.4
+son	4.4
+sâm	4.4
+sẹo	4.4
+tụng	4.4
+đính	4.4
+đắk	4.4
+thúy	4.4
+chuồn	4.4
+hoạn	4.4
+hả	4.4
+lường	4.4
+ngột	4.4
+nhặt	4.4
+nhọn	4.4
+nón	4.4
+si	4.4
+thự	4.4
+tát	4.4
+tị	4.4
+vâng	4.4
+bổng	4.4
+chọc	4.4
+dập	4.4
+dời	4.4
+gởi	4.4
+hong	4.4
+ngắt	4.4
+nảy	4.4
+rạp	4.4
+rập	4.4
+rễ	4.4
+trắc	4.4
+vũng	4.4
+vẹn	4.4
+xen	4.4
+đè	4.4
+bấm	4.4
+bệ	4.4
+cua	4.4
+ham	4.4
+hạch	4.4
+kiêu	4.4
+lọ	4.4
+mường	4.4
+ngãi	4.4
+nhũng	4.4
+nuốt	4.4
+quãng	4.4
+sôi	4.4
+sút	4.4
+sờ	4.4
+đê	4.4
+đắm	4.4
+chiên	4.3
+chùm	4.3
+giặc	4.3
+hiếp	4.3
+hước	4.3
+khử	4.3
+mập	4.3
+nhai	4.3
+nhược	4.3
+nhở	4.3
+quyên	4.3
+quí	4.3
+thiêng	4.3
+tà	4.3
+tồi	4.3
+viếng	4.3
+bèn	4.3
+bìa	4.3
+búp	4.3
+bơ	4.3
+bực	4.3
+dê	4.3
+dệt	4.3
+dịu	4.3
+khâu	4.3
+lấp	4.3
+lứa	4.3
+miên	4.3
+rạch	4.3
+chướng	4.3
+dán	4.3
+ghen	4.3
+khinh	4.3
+khiếp	4.3
+khuất	4.3
+kẹp	4.3
+lấn	4.3
+mu	4.3
+nhường	4.3
+rèn	4.3
+trội	4.3
+vỗ	4.3
+ư	4.3
+ngụy	4.3
+bộc	4.3
+cành	4.3
+cớ	4.3
+khao	4.3
+ki	4.3
+lung	4.3
+nhiễu	4.3
+tăm	4.3
+xả	4.3
+ê	4.3
+đàng	4.3
+đấng	4.3
+ớt	4.3
+ủi	4.3
+bùn	4.3
+chớp	4.3
+cưỡi	4.3
+cồn	4.3
+cỗ	4.3
+giọt	4.3
+kiềm	4.3
+nàn	4.3
+phô	4.3
+quầy	4.3
+sun	4.3
+trọn	4.3
+tặc	4.3
+vách	4.3
+đam	4.3
+bo	4.3
+bạt	4.3
+chì	4.3
+gũi	4.3
+hái	4.3
+hãm	4.3
+luồng	4.3
+lạy	4.3
+phiến	4.3
+phím	4.3
+rải	4.3
+sắm	4.3
+sếp	4.3
+vươn	4.3
+vợt	4.3
+út	4.3
+đuối	4.3
+ao	4.3
+banh	4.3
+buýt	4.3
+chéo	4.3
+chốn	4.3
+cõi	4.3
+cưng	4.3
+cấy	4.3
+cẩu	4.3
+dỡ	4.3
+két	4.3
+kông	4.3
+láng	4.3
+rách	4.3
+chèo	4.3
+gậy	4.3
+lánh	4.3
+ngây	4.3
+ngất	4.3
+bong	4.3
+bì	4.3
+bơm	4.3
+chay	4.3
+cối	4.3
+dặn	4.3
+khan	4.3
+khanh	4.3
+khiếu	4.3
+khéo	4.3
+lụa	4.3
+miện	4.3
+mãnh	4.3
+mĩ	4.3
+ngai	4.3
+ngậm	4.3
+rể	4.3
+rỗng	4.3
+vuốt	4.3
+xài	4.3
+xách	4.3
+xỉ	4.3
+êm	4.3
+độn	4.3
+chui	4.3
+cạo	4.3
+dồn	4.3
+he	4.3
+khương	4.3
+len	4.3
+lơ	4.3
+nhung	4.3
+ruồi	4.3
+sảnh	4.3
+thiêu	4.3
+tụi	4.3
+ôi	4.3
+bóc	4.3
+bầy	4.3
+bẫy	4.3
+chan	4.3
+chằm	4.3
+cù	4.3
+ghê	4.3
+han	4.3
+hông	4.3
+hụt	4.3
+lậu	4.3
+miếu	4.3
+nang	4.3
+nhí	4.3
+nhổ	4.3
+quấy	4.3
+sọ	4.3
+thê	4.3
+thấu	4.3
+tấu	4.3
+vôi	4.3
+đao	4.3
+đèo	4.3
+bẻ	4.2
+chen	4.2
+cò	4.2
+dừa	4.2
+khuynh	4.2
+lãi	4.2
+lượn	4.2
+mẻ	4.2
+nếp	4.2
+oanh	4.2
+phác	4.2
+rực	4.2
+sanh	4.2
+soi	4.2
+thính	4.2
+thối	4.2
+viền	4.2
+xé	4.2
+yết	4.2
+đố	4.2
+cay	4.2
+chặng	4.2
+hét	4.2
+khoe	4.2
+khống	4.2
+lận	4.2
+lội	4.2
+mác	4.2
+pho	4.2
+rùa	4.2
+trù	4.2
+túng	4.2
+vứt	4.2
+ào	4.2
+đũa	4.2
+bính	4.2
+bướm	4.2
+còi	4.2
+dai	4.2
+khốn	4.2
+kon	4.2
+kề	4.2
+nghiền	4.2
+ngốc	4.2
+ri	4.2
+rổ	4.2
+rụng	4.2
+sừng	4.2
+thầu	4.2
+trán	4.2
+xoa	4.2
+đái	4.2
+đậy	4.2
+bỗng	4.2
+chuồng	4.2
+dan	4.2
+hạo	4.2
+lén	4.2
+lướt	4.2
+lụt	4.2
+nghiệt	4.2
+niêm	4.2
+nếm	4.2
+phơi	4.2
+rạn	4.2
+rảnh	4.2
+rỗi	4.2
+rớt	4.2
+sê	4.2
+sùng	4.2
+sập	4.2
+thấm	4.2
+trơn	4.2
+tuyền	4.2
+bẩm	4.2
+chuộng	4.2
+chửi	4.2
+cặn	4.2
+dì	4.2
+gục	4.2
+hao	4.2
+huân	4.2
+khuê	4.2
+lựu	4.2
+mao	4.2
+ngâm	4.2
+náo	4.2
+nôm	4.2
+nến	4.2
+quách	4.2
+rã	4.2
+thủng	4.2
+đun	4.2
+đành	4.2
+chuối	4.2
+dưa	4.2
+hẻm	4.2
+ngạo	4.2
+nhôm	4.2
+nhốt	4.2
+nắp	4.2
+nồi	4.2
+tro	4.2
+tạc	4.2
+vòi	4.2
+xuôi	4.2
+yểm	4.2
+giơ	4.2
+gân	4.2
+loa	4.2
+ngạch	4.2
+nhuộm	4.2
+sấu	4.2
+sỉ	4.2
+thắn	4.2
+trêu	4.2
+uốn	4.2
+vòm	4.2
+xôi	4.2
+xướng	4.2
+đùi	4.2
+đực	4.2
+tủy	4.2
+bế	4.2
+chanh	4.2
+diệm	4.2
+giếng	4.2
+kẽ	4.2
+lười	4.2
+lề	4.2
+nhát	4.2
+nháy	4.2
+nung	4.2
+phanh	4.2
+tý	4.2
+uyển	4.2
+vác	4.2
+xót	4.2
+đốm	4.2
+bôi	4.2
+dơi	4.2
+gầm	4.2
+hèn	4.2
+ngõ	4.2
+nhũ	4.2
+nhấc	4.2
+nhồi	4.2
+nứt	4.2
+rong	4.2
+thoáng	4.2
+thề	4.2
+toa	4.2
+táng	4.2
+đạm	4.2
+ướp	4.2
+ấu	4.2
+côi	4.2
+gìn	4.2
+nộ	4.2
+rãnh	4.2
+séc	4.2
+sưởi	4.2
+thuở	4.2
+vã	4.2
+xơ	4.2
+cày	4.1
+dẻo	4.1
+gầy	4.1
+gừng	4.1
+kha	4.1
+khuya	4.1
+lẫy	4.1
+moi	4.1
+neo	4.1
+que	4.1
+roi	4.1
+ron	4.1
+ráp	4.1
+rệt	4.1
+sọc	4.1
+trọ	4.1
+un	4.1
+vãn	4.1
+xít	4.1
+xíu	4.1
+đãng	4.1
+đục	4.1
+ưng	4.1
+bổn	4.1
+cuống	4.1
+hệt	4.1
+mào	4.1
+ngưu	4.1
+ngặt	4.1
+nhúng	4.1
+né	4.1
+rô	4.1
+rỡ	4.1
+se	4.1
+sô	4.1
+súp	4.1
+tum	4.1
+ve	4.1
+vướng	4.1
+vần	4.1
+vụn	4.1
+xoáy	4.1
+xảo	4.1
+chang	4.1
+lanh	4.1
+lư	4.1
+lầy	4.1
+nan	4.1
+ngần	4.1
+nóc	4.1
+nại	4.1
+phàn	4.1
+phì	4.1
+rót	4.1
+sáo	4.1
+thà	4.1
+thảy	4.1
+thới	4.1
+ồ	4.1
+búa	4.1
+chè	4.1
+chưởng	4.1
+chật	4.1
+cưa	4.1
+cụt	4.1
+hổng	4.1
+kèo	4.1
+lách	4.1
+mép	4.1
+mắm	4.1
+nghênh	4.1
+phôi	4.1
+vặn	4.1
+xê	4.1
+xịt	4.1
+đấm	4.1
+bịt	4.1
+choáng	4.1
+chày	4.1
+chênh	4.1
+chích	4.1
+căm	4.1
+diên	4.1
+gi	4.1
+giã	4.1
+hãn	4.1
+keo	4.1
+lều	4.1
+mìn	4.1
+mồm	4.1
+nhái	4.1
+nà	4.1
+phàm	4.1
+rán	4.1
+trói	4.1
+điềm	4.1
+ơ	4.1
+chải	4.1
+chọi	4.1
+cọ	4.1
+dưng	4.1
+kẽm	4.1
+luyến	4.1
+lộng	4.1
+mụ	4.1
+ngứa	4.1
+rước	4.1
+rịa	4.1
+trướng	4.1
+vớt	4.1
+bén	4.1
+chùi	4.1
+chước	4.1
+chợt	4.1
+cừ	4.1
+hăng	4.1
+khép	4.1
+khốc	4.1
+kìm	4.1
+liêng	4.1
+mịn	4.1
+nản	4.1
+oai	4.1
+seo	4.1
+tho	4.1
+trượng	4.1
+tề	4.1
+tệp	4.1
+điếu	4.1
+bọt	4.1
+chuộc	4.1
+găng	4.1
+gắt	4.1
+lờ	4.1
+ngà	4.1
+ngó	4.1
+po	4.1
+ru	4.1
+tem	4.1
+chê	4.1
+gom	4.1
+kèn	4.1
+nhâm	4.1
+nãy	4.1
+nè	4.1
+rủ	4.1
+sào	4.1
+sủng	4.1
+tưới	4.1
+tỉa	4.1
+vắc	4.1
+đả	4.1
+bạ	4.1
+bồng	4.1
+cọc	4.1
+gioan	4.1
+giun	4.1
+hiên	4.1
+há	4.1
+liếm	4.1
+lon	4.1
+mài	4.1
+mạt	4.1
+ngòi	4.1
+ngọ	4.1
+nhàn	4.1
+nhóc	4.1
+nhưỡng	4.1
+rò	4.1
+thắp	4.1
+thẳm	4.1
+trác	4.1
+tua	4.1
+văng	4.1
+bừa	4.0
+chảo	4.0
+càn	4.0
+cào	4.0
+dang	4.0
+diêm	4.0
+dật	4.0
+dứa	4.0
+gào	4.0
+háo	4.0
+ngạt	4.0
+thản	4.0
+tấp	4.0
+xay	4.0
+đẽ	4.0
+ếch	4.0
+bới	4.0
+chốc	4.0
+chổi	4.0
+giêng	4.0
+giềng	4.0
+hoán	4.0
+mách	4.0
+mạ	4.0
+nhào	4.0
+nhét	4.0
+nhức	4.0
+quấn	4.0
+quật	4.0
+rang	4.0
+rêu	4.0
+sụt	4.0
+then	4.0
+thuyên	4.0
+té	4.0
+tẩm	4.0
+von	4.0
+vùi	4.0
+buồm	4.0
+bả	4.0
+cước	4.0
+gu	4.0
+hốt	4.0
+khâm	4.0
+kíp	4.0
+lồi	4.0
+nguội	4.0
+nhàm	4.0
+nhịn	4.0
+nấy	4.0
+quạ	4.0
+ram	4.0
+rậm	4.0
+siết	4.0
+sầu	4.0
+trút	4.0
+trặc	4.0
+tỳ	4.0
+vẫy	4.0
+đày	4.0
+đắng	4.0
+đọng	4.0
+chồn	4.0
+củi	4.0
+giầy	4.0
+gươm	4.0
+gặt	4.0
+hãnh	4.0
+lốp	4.0
+nhăn	4.0
+phả	4.0
+rên	4.0
+thạo	4.0
+trá	4.0
+tẻ	4.0
+vờ	4.0
+ầm	4.0
+bón	4.0
+chói	4.0
+gay	4.0
+gieo	4.0
+hạc	4.0
+lắk	4.0
+lốc	4.0
+muỗi	4.0
+ngẩn	4.0
+nhô	4.0
+oan	4.0
+sòng	4.0
+thoi	4.0
+vảy	4.0
+xắn	4.0
+đán	4.0
+bành	4.0
+chót	4.0
+cúm	4.0
+diễu	4.0
+dồi	4.0
+hươu	4.0
+lay	4.0
+nhá	4.0
+oán	4.0
+phao	4.0
+sỏi	4.0
+trâm	4.0
+vò	4.0
+xấp	4.0
+đu	4.0
+đẫm	4.0
+ất	4.0
+băn	4.0
+chao	4.0
+diễm	4.0
+hoằng	4.0
+khuếch	4.0
+lu	4.0
+lở	4.0
+lừng	4.0
+miến	4.0
+mùng	4.0
+nhậm	4.0
+nhủ	4.0
+nòng	4.0
+rưỡi	4.0
+rạng	4.0
+sầm	4.0
+thoa	4.0
+thềm	4.0
+tẩu	4.0
+vớ	4.0
+úp	4.0
+đốn	4.0
+duệ	4.0
+gáy	4.0
+góa	4.0
+lằn	4.0
+mắng	4.0
+mỉm	4.0
+nhậu	4.0
+sủa	4.0
+thét	4.0
+vóc	4.0
+ừ	4.0
+khỏa	4.0
+bít	4.0
+bú	4.0
+hoắc	4.0
+hột	4.0
+hức	4.0
+ip	4.0
+khoăn	4.0
+léo	4.0
+mía	4.0
+nguyền	4.0
+ngói	4.0
+nham	4.0
+nã	4.0
+phách	4.0
+phò	4.0
+quất	4.0
+rét	4.0
+suýt	4.0
+sưng	4.0
+ten	4.0
+tuất	4.0
+tụt	4.0
+tỵ	4.0
+vấp	4.0
+au	4.0
+chài	4.0
+chạp	4.0
+diều	4.0
+dậu	4.0
+khiếm	4.0
+kiêng	4.0
+mút	4.0
+qui	4.0
+thâu	4.0
+trọt	4.0
+uất	4.0
+vầy	4.0
+vụng	4.0
+xịn	4.0
+choàng	3.9
+giàn	3.9
+giục	3.9
+hé	3.9
+khiên	3.9
+khoát	3.9
+kè	3.9
+lóc	3.9
+mọt	3.9
+mỳ	3.9
+ngao	3.9
+ngạn	3.9
+năn	3.9
+nỉ	3.9
+reo	3.9
+sồi	3.9
+thìn	3.9
+tiệt	3.9
+tía	3.9
+vá	3.9
+vét	3.9
+vựng	3.9
+xui	3.9
+xẻ	3.9
+bu	3.9
+báng	3.9
+chòm	3.9
+gang	3.9
+gót	3.9
+gật	3.9
+hòm	3.9
+hợi	3.9
+kình	3.9
+luộc	3.9
+lăm	3.9
+ngửi	3.9
+phẫn	3.9
+quẩn	3.9
+rành	3.9
+rìa	3.9
+sấm	3.9
+te	3.9
+trèo	3.9
+tụy	3.9
+điểu	3.9
+địt	3.9
+ủ	3.9
+biếng	3.9
+bùa	3.9
+bửu	3.9
+chậu	3.9
+hủ	3.9
+kang	3.9
+kị	3.9
+liu	3.9
+ngoạn	3.9
+ngủi	3.9
+nhọc	3.9
+tưng	3.9
+tầu	3.9
+xoài	3.9
+điếm	3.9
+đăk	3.9
+bon	3.9
+chưng	3.9
+câm	3.9
+kai	3.9
+lít	3.9
+lõm	3.9
+lẽo	3.9
+phồn	3.9
+quỵ	3.9
+re	3.9
+thiến	3.9
+vạt	3.9
+xao	3.9
+xước	3.9
+đút	3.9
+đặn	3.9
+giê	3.9
+giỏ	3.9
+lim	3.9
+mấu	3.9
+mẩu	3.9
+nhẵn	3.9
+nể	3.9
+sẫm	3.9
+sửu	3.9
+trăn	3.9
+tuột	3.9
+xáo	3.9
+đươc	3.9
+bênh	3.9
+bưởi	3.9
+chèn	3.9
+chổ	3.9
+dào	3.9
+dột	3.9
+gán	3.9
+hoi	3.9
+mão	3.9
+ngơ	3.9
+phồng	3.9
+ròng	3.9
+soái	3.9
+thẹn	3.9
+thệ	3.9
+toan	3.9
+tỏi	3.9
+vắt	3.9
+xua	3.9
+xỉn	3.9
+ố	3.9
+ang	3.9
+cháo	3.9
+cáu	3.9
+cốp	3.9
+dơ	3.9
+lã	3.9
+mo	3.9
+mẹo	3.9
+mớ	3.9
+ngải	3.9
+sạc	3.9
+trãi	3.9
+võng	3.9
+vỹ	3.9
+xộn	3.9
+bầm	3.9
+bậy	3.9
+choi	3.9
+doãn	3.9
+lìa	3.9
+lửng	3.9
+ngửa	3.9
+rà	3.9
+rơm	3.9
+suôn	3.9
+thuột	3.9
+tiếu	3.9
+trỗi	3.9
+trứ	3.9
+tã	3.9
+vọt	3.9
+bô	3.9
+bún	3.9
+cau	3.9
+cằn	3.9
+dĩa	3.9
+giòn	3.9
+gặm	3.9
+gộp	3.9
+gớm	3.9
+hon	3.9
+lỵ	3.9
+ngoặt	3.9
+ngỗng	3.9
+phà	3.9
+phỉ	3.9
+tiệp	3.9
+tòng	3.9
+tạt	3.9
+xỉu	3.9
+đùng	3.9
+bai	3.8
+bộn	3.8
+chun	3.8
+cạp	3.8
+dằn	3.8
+huyệt	3.8
+khuấy	3.8
+loãng	3.8
+mân	3.8
+mồng	3.8
+mứt	3.8
+nanh	3.8
+ngoãn	3.8
+nhuyễn	3.8
+nặc	3.8
+quăng	3.8
+sò	3.8
+sảng	3.8
+thiều	3.8
+tơi	3.8
+át	3.8
+hun	3.8
+hốc	3.8
+kén	3.8
+mâm	3.8
+nọc	3.8
+oa	3.8
+thiêm	3.8
+thon	3.8
+xát	3.8
+điếc	3.8
+ải	3.8
+chầu	3.8
+hót	3.8
+húc	3.8
+hỡi	3.8
+hựu	3.8
+hỷ	3.8
+khảm	3.8
+kạn	3.8
+kền	3.8
+lì	3.8
+phất	3.8
+ren	3.8
+rèm	3.8
+thêu	3.8
+trơ	3.8
+bịch	3.8
+bừng	3.8
+den	3.8
+diêu	3.8
+dãi	3.8
+dạt	3.8
+dấy	3.8
+dẻ	3.8
+hanh	3.8
+kiệu	3.8
+lẩn	3.8
+lặc	3.8
+mốt	3.8
+ngượng	3.8
+nhích	3.8
+nhả	3.8
+nhằn	3.8
+nhộn	3.8
+náu	3.8
+nơ	3.8
+rap	3.8
+rùng	3.8
+rầy	3.8
+rẩy	3.8
+sim	3.8
+sành	3.8
+sục	3.8
+thằn	3.8
+trầy	3.8
+trỏ	3.8
+tít	3.8
+vy	3.8
+vằn	3.8
+đổng	3.8
+ổng	3.8
+bướu	3.8
+bỉnh	3.8
+chàm	3.8
+chóp	3.8
+khăng	3.8
+mít	3.8
+múi	3.8
+mễ	3.8
+ngáy	3.8
+ngả	3.8
+niệu	3.8
+núm	3.8
+nạt	3.8
+ran	3.8
+sum	3.8
+thừng	3.8
+trệ	3.8
+tốp	3.8
+vẩn	3.8
+xuồng	3.8
+đản	3.8
+ỷ	3.8
+cút	3.8
+gả	3.8
+hen	3.8
+huyên	3.8
+lụy	3.8
+ngẫm	3.8
+nhấp	3.8
+nhẹn	3.8
+rao	3.8
+thớt	3.8
+vung	3.8
+vãi	3.8
+đò	3.8
+ập	3.8
+cọp	3.8
+doi	3.8
+gập	3.8
+ke	3.8
+lùa	3.8
+lợp	3.8
+nghẹt	3.8
+nghẽn	3.8
+nhấm	3.8
+nom	3.8
+nới	3.8
+nực	3.8
+thoạt	3.8
+trát	3.8
+tròng	3.8
+tằm	3.8
+uẩn	3.8
+vẹt	3.8
+xiêm	3.8
+xổ	3.8
+cang	3.8
+chóc	3.8
+dốt	3.8
+gao	3.8
+giò	3.8
+hí	3.8
+kìa	3.8
+kẻo	3.8
+lẹ	3.8
+phộng	3.8
+phớt	3.8
+quậy	3.8
+rình	3.8
+thình	3.8
+toi	3.8
+tru	3.8
+ối	3.8
+bần	3.8
+bịa	3.8
+gam	3.8
+mon	3.8
+máng	3.8
+ngẩng	3.8
+quặng	3.8
+ráng	3.8
+ráo	3.8
+rợn	3.8
+trĩ	3.8
+uông	3.8
+bói	3.8
+băm	3.8
+bẩy	3.8
+cằm	3.8
+dùm	3.8
+dẫu	3.8
+khế	3.8
+ku	3.8
+loét	3.8
+nhớt	3.8
+phiện	3.8
+rộ	3.8
+sán	3.8
+thóc	3.8
+trẫm	3.8
+trọc	3.8
+vo	3.8
+vệt	3.8
+xào	3.8
+đúp	3.8
+dượng	3.8
+dực	3.8
+giở	3.8
+hu	3.8
+lin	3.8
+miệt	3.8
+mãng	3.8
+méo	3.8
+nhõm	3.8
+noi	3.8
+nịnh	3.8
+phông	3.8
+quáng	3.8
+rìu	3.8
+trừu	3.8
+tì	3.8
+xiên	3.8
+xẩy	3.8
+ách	3.8
+bot	3.7
+bời	3.7
+chần	3.7
+chập	3.7
+chắt	3.7
+cùi	3.7
+ganh	3.7
+giông	3.7
+hê	3.7
+hằn	3.7
+hời	3.7
+khét	3.7
+lút	3.7
+lẳng	3.7
+mương	3.7
+mủ	3.7
+ngán	3.7
+nong	3.7
+nôi	3.7
+nấp	3.7
+phai	3.7
+phình	3.7
+rồ	3.7
+rủa	3.7
+sắn	3.7
+sộ	3.7
+tuế	3.7
+uế	3.7
+vế	3.7
+đít	3.7
+dẫm	3.7
+giùm	3.7
+giấm	3.7
+hùm	3.7
+hăm	3.7
+hắt	3.7
+láo	3.7
+ngách	3.7
+ngỏ	3.7
+ngụm	3.7
+nín	3.7
+râm	3.7
+răn	3.7
+rốn	3.7
+thốt	3.7
+toái	3.7
+vơ	3.7
+xiếc	3.7
+xù	3.7
+xỏ	3.7
+ó	3.7
+chiểu	3.7
+dầm	3.7
+gàng	3.7
+hòng	3.7
+hóc	3.7
+hử	3.7
+ia	3.7
+khất	3.7
+luồn	3.7
+mượt	3.7
+mị	3.7
+ngầu	3.7
+nhạo	3.7
+nêm	3.7
+quai	3.7
+rẫy	3.7
+teo	3.7
+toại	3.7
+tuồng	3.7
+tày	3.7
+tánh	3.7
+tâu	3.7
+vẩy	3.7
+xo	3.7
+ắt	3.7
+cộ	3.7
+diệc	3.7
+hinh	3.7
+hú	3.7
+hỉ	3.7
+môt	3.7
+mướn	3.7
+ngóng	3.7
+núp	3.7
+thỏi	3.7
+thốn	3.7
+toản	3.7
+trảng	3.7
+vip	3.7
+xốp	3.7
+yếm	3.7
+áng	3.7
+chồi	3.7
+chừa	3.7
+còng	3.7
+dép	3.7
+dí	3.7
+gội	3.7
+líu	3.7
+lún	3.7
+mận	3.7
+mụn	3.7
+nhút	3.7
+rom	3.7
+sin	3.7
+sấy	3.7
+thong	3.7
+túm	3.7
+vít	3.7
+chôm	3.7
+dè	3.7
+dấn	3.7
+giỡn	3.7
+lép	3.7
+lóng	3.7
+lúng	3.7
+lượm	3.7
+mè	3.7
+nhe	3.7
+nhỡ	3.7
+noãn	3.7
+nít	3.7
+nấc	3.7
+nệm	3.7
+pi	3.7
+rọi	3.7
+rợ	3.7
+thò	3.7
+tong	3.7
+tràm	3.7
+vữa	3.7
+xẻo	3.7
+ỏi	3.7
+bịp	3.7
+gạc	3.7
+kun	3.7
+ky	3.7
+mọng	3.7
+nu	3.7
+nậm	3.7
+phích	3.7
+sám	3.7
+trầu	3.7
+tột	3.7
+tủa	3.7
+tửu	3.7
+chừ	3.7
+cỏi	3.7
+húng	3.7
+ka	3.7
+khóe	3.7
+khố	3.7
+lem	3.7
+lẻo	3.7
+lỏi	3.7
+nhoáng	3.7
+nhám	3.7
+nách	3.7
+phèn	3.7
+quẻ	3.7
+rê	3.7
+thây	3.7
+bân	3.7
+chắp	3.7
+gài	3.7
+hách	3.7
+mia	3.7
+mui	3.7
+muỗng	3.7
+mửa	3.7
+sá	3.7
+vồng	3.7
+ói	3.7
+ăng	3.7
+ạt	3.7
+chằng	3.7
+cồng	3.7
+gãi	3.7
+ic	3.7
+lả	3.7
+mó	3.7
+mền	3.7
+mỉ	3.7
+ngừ	3.7
+pu	3.7
+rai	3.7
+riềng	3.7
+tanh	3.7
+trổ	3.7
+í	3.7
+đuốc	3.7
+bung	3.6
+bàu	3.6
+bự	3.6
+cội	3.6
+ghim	3.6
+giương	3.6
+giời	3.6
+héo	3.6
+kham	3.6
+kiền	3.6
+lác	3.6
+mun	3.6
+nat	3.6
+nem	3.6
+nê	3.6
+phạn	3.6
+quýt	3.6
+sải	3.6
+sặc	3.6
+thiếc	3.6
+xúi	3.6
+đóa	3.6
+đụ	3.6
+giỗ	3.6
+khắt	3.6
+nhuệ	3.6
+nhừ	3.6
+níu	3.6
+oi	3.6
+sỡ	3.6
+sụn	3.6
+tráo	3.6
+trũng	3.6
+vỉa	3.6
+đơ	3.6
+bốt	3.6
+cún	3.6
+dom	3.6
+dùi	3.6
+giăng	3.6
+gấm	3.6
+lình	3.6
+lạch	3.6
+ngóc	3.6
+nhơ	3.6
+phiếm	3.6
+phết	3.6
+quàng	3.6
+quỉ	3.6
+rít	3.6
+sên	3.6
+sả	3.6
+thán	3.6
+thìa	3.6
+tấc	3.6
+tởm	3.6
+xéo	3.6
+đay	3.6
+đẩu	3.6
+đọa	3.6
+chíp	3.6
+cuốc	3.6
+khoanh	3.6
+khước	3.6
+liếc	3.6
+ngớ	3.6
+pô	3.6
+sẳn	3.6
+triền	3.6
+um	3.6
+váng	3.6
+vạc	3.6
+đọ	3.6
+ẩu	3.6
+bôn	3.6
+bướng	3.6
+bở	3.6
+bục	3.6
+chơn	3.6
+giằng	3.6
+hũ	3.6
+khay	3.6
+khuỷu	3.6
+khùng	3.6
+lố	3.6
+mõm	3.6
+ngan	3.6
+nhúc	3.6
+nhún	3.6
+nhảm	3.6
+nhọ	3.6
+nhờn	3.6
+nòi	3.6
+nạc	3.6
+rận	3.6
+sảy	3.6
+tiều	3.6
+trớ	3.6
+tuộc	3.6
+tợn	3.6
+ui	3.6
+vơi	3.6
+éo	3.6
+ổi	3.6
+bẹp	3.6
+chận	3.6
+chẵn	3.6
+gỉ	3.6
+hẻo	3.6
+kheo	3.6
+nao	3.6
+nhầy	3.6
+sệt	3.6
+them	3.6
+thuy	3.6
+thắm	3.6
+uổng	3.6
+xói	3.6
+bợ	3.6
+chiêng	3.6
+chệch	3.6
+cõng	3.6
+ghẻ	3.6
+hới	3.6
+hừ	3.6
+khong	3.6
+khẽ	3.6
+khờ	3.6
+lươn	3.6
+ngấm	3.6
+ngỡ	3.6
+ngợm	3.6
+nhoi	3.6
+nành	3.6
+rát	3.6
+rặng	3.6
+thố	3.6
+trợn	3.6
+trụi	3.6
+vượn	3.6
+đĩnh	3.6
+ĩ	3.6
+ảm	3.6
+boong	3.6
+chét	3.6
+dĩnh	3.6
+dỏm	3.6
+kan	3.6
+lẩm	3.6
+nghẹn	3.6
+nháp	3.6
+nài	3.6
+phở	3.6
+quyện	3.6
+rim	3.6
+truồng	3.6
+tuốt	3.6
+xâu	3.6
+cợt	3.6
+gio	3.6
+giũ	3.6
+giễu	3.6
+mề	3.6
+mỉa	3.6
+nhạn	3.6
+om	3.6
+rè	3.6
+rùi	3.6
+răm	3.6
+rượt	3.6
+thím	3.6
+thặng	3.6
+ú	3.6
+chong	3.5
+chĩa	3.5
+cảo	3.5
+cẳng	3.5
+diếp	3.5
+dền	3.5
+gôn	3.5
+hạp	3.5
+hổi	3.5
+khiêng	3.5
+kiếng	3.5
+luông	3.5
+mí	3.5
+nhím	3.5
+quẹt	3.5
+rằm	3.5
+vồ	3.5
+vừng	3.5
+đoái	3.5
+đểu	3.5
+ờ	3.5
+chử	3.5
+duẩn	3.5
+dạn	3.5
+dẹt	3.5
+dế	3.5
+ge	3.5
+hộc	3.5
+lòi	3.5
+ló	3.5
+nhác	3.5
+nhại	3.5
+niết	3.5
+nần	3.5
+phốt	3.5
+rắm	3.5
+thẫm	3.5
+toát	3.5
+tuông	3.5
+vãng	3.5
+ù	3.5
+đong	3.5
+đát	3.5
+dam	3.5
+gồ	3.5
+háng	3.5
+hấn	3.5
+koi	3.5
+mit	3.5
+mải	3.5
+mầu	3.5
+mống	3.5
+nghiến	3.5
+nghê	3.5
+ngo	3.5
+ngoặc	3.5
+nua	3.5
+nạo	3.5
+nỡ	3.5
+ria	3.5
+rái	3.5
+rạc	3.5
+rụi	3.5
+sớ	3.5
+thun	3.5
+vạ	3.5
+chẻ	3.5
+cầy	3.5
+gượng	3.5
+hất	3.5
+khấn	3.5
+kiết	3.5
+kềm	3.5
+lụi	3.5
+nhè	3.5
+rầm	3.5
+xiết	3.5
+xoang	3.5
+xóc	3.5
+đần	3.5
+ợ	3.5
+cheng	3.5
+chấu	3.5
+cật	3.5
+dẳng	3.5
+ec	3.5
+ghềnh	3.5
+giồng	3.5
+gẫy	3.5
+hờ	3.5
+iu	3.5
+kung	3.5
+lẫm	3.5
+lẻn	3.5
+ngùng	3.5
+ngời	3.5
+nheo	3.5
+nhọt	3.5
+nhữ	3.5
+sấp	3.5
+sứa	3.5
+tuýp	3.5
+tót	3.5
+tẫn	3.5
+vẹo	3.5
+xuyến	3.5
+đên	3.5
+đóm	3.5
+bống	3.5
+cỗi	3.5
+dể	3.5
+hóng	3.5
+lậy	3.5
+mòng	3.5
+mún	3.5
+mỗ	3.5
+nuối	3.5
+nắn	3.5
+nịt	3.5
+phiệt	3.5
+phào	3.5
+sảo	3.5
+thiển	3.5
+thỉu	3.5
+trau	3.5
+vê	3.5
+xén	3.5
+biếm	3.5
+boa	3.5
+bèo	3.5
+duỗi	3.5
+dỗi	3.5
+gờ	3.5
+hói	3.5
+lõng	3.5
+lảng	3.5
+quây	3.5
+rông	3.5
+rơ	3.5
+suông	3.5
+sưa	3.5
+tành	3.5
+chầm	3.5
+dìm	3.5
+dó	3.5
+gù	3.5
+kay	3.5
+lênh	3.5
+mọn	3.5
+nghé	3.5
+nhang	3.5
+nhói	3.5
+nhẽ	3.5
+nin	3.5
+quặc	3.5
+rệp	3.5
+rứt	3.5
+sẩy	3.5
+truật	3.5
+tép	3.5
+uc	3.5
+vic	3.5
+vàm	3.5
+vênh	3.5
+xoan	3.5
+yểu	3.5
+ươm	3.5
+chum	3.5
+chảnh	3.5
+cấn	3.5
+guốc	3.5
+hễ	3.5
+kiểng	3.5
+kỉnh	3.5
+luc	3.5
+lọi	3.5
+lự	3.5
+nứa	3.5
+thui	3.5
+vát	3.5
+xoăn	3.5
+xy	3.5
+bét	3.5
+bẹ	3.5
+chửa	3.5
+dông	3.5
+ghe	3.5
+giàng	3.5
+hàu	3.5
+hù	3.5
+lặt	3.5
+nghiễm	3.5
+nguôi	3.5
+nhòm	3.5
+nhẽo	3.5
+ná	3.5
+oải	3.5
+pao	3.5
+phung	3.5
+suyễn	3.5
+thọc	3.5
+ton	3.5
+tuôn	3.5
+tằng	3.5
+vụt	3.5
+bụt	3.5
+chòi	3.5
+cuội	3.5
+cặc	3.5
+cựa	3.5
+giẫm	3.5
+hổn	3.5
+lết	3.5
+lọng	3.5
+mat	3.5
+nhộng	3.5
+nhứt	3.5
+trảm	3.5
+trụy	3.5
+tè	3.5
+tùm	3.5
+víu	3.5
+xốt	3.5
+áy	3.5
+đoản	3.5
+ốp	3.5
+bứt	3.4
+chiền	3.4
+dà	3.4
+ghề	3.4
+gin	3.4
+giẻ	3.4
+khít	3.4
+liềm	3.4
+lăk	3.4
+lẩu	3.4
+múc	3.4
+ngông	3.4
+nấng	3.4
+oánh	3.4
+pe	3.4
+rầu	3.4
+thày	3.4
+thớ	3.4
+xòe	3.4
+ế	3.4
+dầy	3.4
+gióng	3.4
+giựt	3.4
+hớt	3.4
+khoét	3.4
+lip	3.4
+ming	3.4
+mùn	3.4
+mẩn	3.4
+mợ	3.4
+nhử	3.4
+nện	3.4
+phẩy	3.4
+quyệt	3.4
+truất	3.4
+tòan	3.4
+xuẩn	3.4
+xó	3.4
+chít	3.4
+cọng	3.4
+cộc	3.4
+ghẹo	3.4
+gút	3.4
+gọng	3.4
+hut	3.4
+hòe	3.4
+kat	3.4
+khuy	3.4
+loanh	3.4
+mói	3.4
+ngấy	3.4
+nhụy	3.4
+nái	3.4
+penh	3.4
+rụt	3.4
+thụt	3.4
+trệt	3.4
+vầng	3.4
+biền	3.4
+cữu	3.4
+găm	3.4
+hờn	3.4
+lức	3.4
+mả	3.4
+nghếch	3.4
+nhặn	3.4
+náy	3.4
+nùng	3.4
+phủi	3.4
+thom	3.4
+thuấn	3.4
+táp	3.4
+típ	3.4
+xới	3.4
+ắc	3.4
+ắng	3.4
+dem	3.4
+gỏi	3.4
+gợn	3.4
+loáng	3.4
+lài	3.4
+mênh	3.4
+ne	3.4
+nghiêu	3.4
+nhen	3.4
+nầy	3.4
+nộm	3.4
+phúng	3.4
+thau	3.4
+tịt	3.4
+vàn	3.4
+đước	3.4
+đờ	3.4
+bum	3.4
+chuốt	3.4
+cồ	3.4
+gon	3.4
+hên	3.4
+ké	3.4
+lèo	3.4
+lóe	3.4
+lổ	3.4
+mom	3.4
+mánh	3.4
+nãi	3.4
+trồi	3.4
+tễ	3.4
+vén	3.4
+vưu	3.4
+bảnh	3.4
+chộp	3.4
+hiềm	3.4
+hám	3.4
+lủng	3.4
+ngợp	3.4
+nỏ	3.4
+quẩy	3.4
+sậm	3.4
+tộ	3.4
+viêc	3.4
+vía	3.4
+đoài	3.4
+bịu	3.4
+cheo	3.4
+chuốc	3.4
+cáng	3.4
+dòm	3.4
+gắm	3.4
+hâu	3.4
+hường	3.4
+hấu	3.4
+lải	3.4
+lồn	3.4
+mầy	3.4
+nhăng	3.4
+nhếch	3.4
+nhợt	3.4
+rum	3.4
+rữa	3.4
+sái	3.4
+voa	3.4
+xở	3.4
+bach	3.4
+bing	3.4
+bờm	3.4
+duật	3.4
+dìu	3.4
+dụm	3.4
+gô	3.4
+hừng	3.4
+khuyển	3.4
+khóm	3.4
+kềnh	3.4
+lia	3.4
+lùm	3.4
+lạn	3.4
+ngoáy	3.4
+nhuế	3.4
+nhót	3.4
+quới	3.4
+ruy	3.4
+rú	3.4
+rương	3.4
+sạt	3.4
+thy	3.4
+trư	3.4
+tóe	3.4
+xỉa	3.4
+đễ	3.4
+đỗi	3.4
+ớn	3.4
+chình	3.3
+chùn	3.3
+cưu	3.3
+dot	3.3
+gien	3.3
+hớp	3.3
+ling	3.3
+mic	3.3
+quẹo	3.3
+đéc	3.3
+đĩ	3.3
+ụ	3.3
+ứ	3.3
+búng	3.3
+bặm	3.3
+bớ	3.3
+chịch	3.3
+dăm	3.3
+gui	3.3
+hoc	3.3
+khau	3.3
+lòe	3.3
+lị	3.3
+mướt	3.3
+mịt	3.3
+ngước	3.3
+ngạnh	3.3
+nhúm	3.3
+nhằng	3.3
+phen	3.3
+phèo	3.3
+quầng	3.3
+quẫn	3.3
+siêng	3.3
+sà	3.3
+sần	3.3
+sỏ	3.3
+vắn	3.3
+xức	3.3
+ă	3.3
+đỉa	3.3
+bưng	3.3
+chông	3.3
+cảu	3.3
+cở	3.3
+giếm	3.3
+gẫu	3.3
+hoe	3.3
+húy	3.3
+leng	3.3
+lõa	3.3
+meo	3.3
+mỏm	3.3
+nhuần	3.3
+quạnh	3.3
+sửng	3.3
+tâng	3.3
+vái	3.3
+én	3.3
+óng	3.3
+úng	3.3
+đom	3.3
+đạ	3.3
+bim	3.3
+chát	3.3
+chường	3.3
+giuộc	3.3
+giảo	3.3
+goi	3.3
+hơ	3.3
+hớn	3.3
+khuân	3.3
+khêu	3.3
+luẩn	3.3
+lôn	3.3
+mích	3.3
+mần	3.3
+nhão	3.3
+nhìu	3.3
+nhựt	3.3
+nặn	3.3
+phệ	3.3
+pia	3.3
+sính	3.3
+trám	3.3
+tèo	3.3
+tòi	3.3
+vó	3.3
+òa	3.3
+ẵm	3.3
+biêt	3.3
+cham	3.3
+chiềng	3.3
+chửng	3.3
+cũi	3.3
+cứa	3.3
+dua	3.3
+gọt	3.3
+lè	3.3
+lù	3.3
+lốt	3.3
+mơn	3.3
+mịch	3.3
+nộn	3.3
+oái	3.3
+rat	3.3
+rin	3.3
+sap	3.3
+tẹo	3.3
+vút	3.3
+ay	3.3
+bun	3.3
+chác	3.3
+cốm	3.3
+hòan	3.3
+kao	3.3
+khứa	3.3
+lóa	3.3
+lể	3.3
+mòi	3.3
+mĩm	3.3
+nhuốm	3.3
+què	3.3
+thẩn	3.3
+trê	3.3
+vè	3.3
+đéo	3.3
+buốt	3.3
+búi	3.3
+diếm	3.3
+hển	3.3
+liễn	3.3
+mú	3.3
+ngòai	3.3
+ngố	3.3
+nhàu	3.3
+phẩu	3.3
+sủi	3.3
+toang	3.3
+đanh	3.3
+đựơc	3.3
+ừm	3.3
+biếu	3.3
+boot	3.3
+chội	3.3
+cói	3.3
+dia	3.3
+dát	3.3
+hiu	3.3
+hớ	3.3
+keng	3.3
+khạc	3.3
+lú	3.3
+mé	3.3
+nhòa	3.3
+nức	3.3
+phang	3.3
+quắc	3.3
+riết	3.3
+sọt	3.3
+sởi	3.3
+tau	3.3
+trườn	3.3
+trớn	3.3
+tời	3.3
+viêng	3.3
+xắt	3.3
+xẻng	3.3
+ỉa	3.3
+bềnh	3.3
+cui	3.3
+cụp	3.3
+cứt	3.3
+duc	3.3
+gáp	3.3
+hẹ	3.3
+hến	3.3
+hống	3.3
+hủi	3.3
+khơ	3.3
+khản	3.3
+lòa	3.3
+mẫm	3.3
+ngoi	3.3
+ngọa	3.3
+nhẹt	3.3
+nuông	3.3
+ping	3.3
+quẳng	3.3
+ráy	3.3
+ròi	3.3
+rặn	3.3
+săm	3.3
+thiểm	3.3
+thuôn	3.3
+thào	3.3
+thòi	3.3
+trạc	3.3
+vin	3.3
+xiển	3.3
+đờn	3.3
+bằm	3.3
+chau	3.3
+dặt	3.3
+gờm	3.3
+hua	3.3
+lac	3.3
+lợ	3.3
+lủi	3.3
+mỵ	3.3
+nghè	3.3
+nớt	3.3
+rích	3.3
+soc	3.3
+síp	3.3
+vông	3.3
+ắp	3.3
+ủa	3.3
+biếc	3.3
+din	3.3
+dề	3.3
+gở	3.3
+khập	3.3
+loát	3.3
+miu	3.3
+nghêu	3.3
+ngáo	3.3
+nập	3.3
+pac	3.3
+phễu	3.3
+rúc	3.3
+rĩ	3.3
+rết	3.3
+thơi	3.3
+tăn	3.3
+vỏn	3.3
+xiềng	3.3
+xẹp	3.3
+bết	3.2
+cac	3.2
+chợp	3.2
+chực	3.2
+dậm	3.2
+huyễn	3.2
+hý	3.2
+lợm	3.2
+mõ	3.2
+nhông	3.2
+quệ	3.2
+thiu	3.2
+thóp	3.2
+trảo	3.2
+vỉ	3.2
+vờn	3.2
+xép	3.2
+xôn	3.2
+xơi	3.2
+xắc	3.2
+é	3.2
+đung	3.2
+ớ	3.2
+bịnh	3.2
+ich	3.2
+khứu	3.2
+moe	3.2
+ngoảnh	3.2
+nhẩy	3.2
+nhắt	3.2
+nứng	3.2
+poe	3.2
+rói	3.2
+rưởi	3.2
+rốc	3.2
+toanh	3.2
+trọi	3.2
+tủi	3.2
+vat	3.2
+xèo	3.2
+đẽo	3.2
+bập	3.2
+chững	3.2
+dãn	3.2
+huề	3.2
+khui	3.2
+lit	3.2
+nghinh	3.2
+nhó	3.2
+phay	3.2
+phăng	3.2
+phập	3.2
+rọ	3.2
+siu	3.2
+sến	3.2
+thòng	3.2
+trét	3.2
+vói	3.2
+bua	3.2
+bỉm	3.2
+chon	3.2
+cóng	3.2
+gắp	3.2
+hão	3.2
+hèm	3.2
+khuông	3.2
+kệch	3.2
+loẹt	3.2
+mướp	3.2
+nhãng	3.2
+nẹp	3.2
+rì	3.2
+rống	3.2
+rộp	3.2
+thưc	3.2
+truân	3.2
+trĩu	3.2
+túp	3.2
+vèo	3.2
+xán	3.2
+chin	3.2
+chườm	3.2
+dôi	3.2
+giãy	3.2
+hích	3.2
+khư	3.2
+liệm	3.2
+loi	3.2
+lỳ	3.2
+muống	3.2
+ngắc	3.2
+ngốn	3.2
+nán	3.2
+ruồng	3.2
+rọc	3.2
+sững	3.2
+tróc	3.2
+đui	3.2
+đớp	3.2
+bấn	3.2
+chột	3.2
+dũ	3.2
+loang	3.2
+lét	3.2
+toét	3.2
+xệ	3.2
+đềm	3.2
+bợm	3.2
+cùa	3.2
+doom	3.2
+dẽ	3.2
+huê	3.2
+muông	3.2
+nết	3.2
+phui	3.2
+pác	3.2
+pơ	3.2
+tac	3.2
+tiển	3.2
+tran	3.2
+tron	3.2
+trót	3.2
+trối	3.2
+xém	3.2
+chùng	3.2
+cùn	3.2
+gem	3.2
+gột	3.2
+hooc	3.2
+hẵn	3.2
+họat	3.2
+khưu	3.2
+mach	3.2
+mội	3.2
+ngát	3.2
+pham	3.2
+pong	3.2
+quại	3.2
+rât	3.2
+som	3.2
+sũng	3.2
+thít	3.2
+tráp	3.2
+vại	3.2
+vể	3.2
+xang	3.2
+xõa	3.2
+bím	3.2
+bĩnh	3.2
+chỏ	3.2
+ding	3.2
+dái	3.2
+gạ	3.2
+kin	3.2
+láp	3.2
+ngò	3.2
+nic	3.2
+pam	3.2
+phìn	3.2
+pic	3.2
+quằn	3.2
+quở	3.2
+rờ	3.2
+sup	3.2
+sậy	3.2
+thược	3.2
+triện	3.2
+trề	3.2
+trờ	3.2
+tươm	3.2
+vù	3.2
+đuống	3.2
+đùn	3.2
+bêu	3.2
+bẽ	3.2
+bỡn	3.2
+chọe	3.2
+cuông	3.2
+cuả	3.2
+cỡi	3.2
+deo	3.2
+dặc	3.2
+gông	3.2
+hiều	3.2
+khiễng	3.2
+luống	3.2
+nec	3.2
+niềng	3.2
+nẻo	3.2
+soán	3.2
+thăn	3.2
+trằn	3.2
+xị	3.2
+bụp	3.1
+chiu	3.1
+ghiền	3.1
+giăm	3.1
+gảy	3.1
+gầu	3.1
+ing	3.1
+lum	3.1
+lun	3.1
+lúp	3.1
+lơn	3.1
+mũm	3.1
+rạ	3.1
+thát	3.1
+trìu	3.1
+trôm	3.1
+tạnh	3.1
+vấy	3.1
+xúp	3.1
+bõ	3.1
+bấc	3.1
+chạc	3.1
+chờn	3.1
+giũa	3.1
+guồng	3.1
+gẫm	3.1
+hin	3.1
+hơp	3.1
+khăm	3.1
+luy	3.1
+lằng	3.1
+nghén	3.1
+nui	3.1
+quì	3.1
+quýnh	3.1
+ruổi	3.1
+sùi	3.1
+thinh	3.1
+trợt	3.1
+tuồn	3.1
+tút	3.1
+xẩm	3.1
+ì	3.1
+đủi	3.1
+beng	3.1
+chịt	3.1
+dấp	3.1
+gum	3.1
+kô	3.1
+lởm	3.1
+nhú	3.1
+sác	3.1
+sú	3.1
+tot	3.1
+véo	3.1
+bìm	3.1
+bện	3.1
+bửa	3.1
+bựa	3.1
+choang	3.1
+chúi	3.1
+chẩm	3.1
+gành	3.1
+hác	3.1
+héc	3.1
+khàn	3.1
+kháu	3.1
+lãn	3.1
+ngàm	3.1
+nhũn	3.1
+nhạ	3.1
+rám	3.1
+sàm	3.1
+sìn	3.1
+sướt	3.1
+sứt	3.1
+thửa	3.1
+triễn	3.1
+tàm	3.1
+viển	3.1
+xối	3.1
+đênh	3.1
+đười	3.1
+beo	3.1
+cùm	3.1
+gổ	3.1
+miễu	3.1
+mạp	3.1
+mảy	3.1
+nhom	3.1
+nhòe	3.1
+nạng	3.1
+nằng	3.1
+phũ	3.1
+rưới	3.1
+sac	3.1
+toe	3.1
+tấy	3.1
+xuy	3.1
+đẫn	3.1
+ỉ	3.1
+bau	3.1
+bặt	3.1
+chạng	3.1
+chặc	3.1
+chếch	3.1
+chỉa	3.1
+chọt	3.1
+cáy	3.1
+cạy	3.1
+det	3.1
+dến	3.1
+giãi	3.1
+khom	3.1
+khắn	3.1
+lán	3.1
+lơi	3.1
+ngàng	3.1
+ngấu	3.1
+ngộp	3.1
+niu	3.1
+nậu	3.1
+rươi	3.1
+sình	3.1
+thảnh	3.1
+triêu	3.1
+trịch	3.1
+tâp	3.1
+via	3.1
+vun	3.1
+vạng	3.1
+ùa	3.1
+ùn	3.1
+úa	3.1
+ị	3.1
+ốt	3.1
+buột	3.1
+chuôi	3.1
+chùy	3.1
+cót	3.1
+cắc	3.1
+ghì	3.1
+giầu	3.1
+gàn	3.1
+gáo	3.1
+hom	3.1
+hùa	3.1
+hĩnh	3.1
+khỏang	3.1
+kop	3.1
+mành	3.1
+nhài	3.1
+nhớp	3.1
+oc	3.1
+phin	3.1
+rây	3.1
+rởm	3.1
+sep	3.1
+sít	3.1
+thúi	3.1
+véc	3.1
+xú	3.1
+xạo	3.1
+xửa	3.1
+đờm	3.1
+ươi	3.1
+bec	3.1
+dúi	3.1
+dấm	3.1
+hỉnh	3.1
+lat	3.1
+lới	3.1
+nhành	3.1
+oem	3.1
+quơ	3.1
+rem	3.1
+rôn	3.1
+rúm	3.1
+rền	3.1
+rục	3.1
+thin	3.1
+tẩn	3.1
+vuột	3.1
+xuýt	3.1
+ây	3.1
+bấp	3.1
+bốp	3.1
+bủn	3.1
+còm	3.1
+cườm	3.1
+cạm	3.1
+hem	3.1
+hẵng	3.1
+ket	3.1
+khua	3.1
+khuây	3.1
+khè	3.1
+kiển	3.1
+lop	3.1
+lấm	3.1
+nghía	3.1
+nhac	3.1
+nhéo	3.1
+nhíp	3.1
+nuột	3.1
+núng	3.1
+nưa	3.1
+phia	3.1
+phờ	3.1
+pù	3.1
+rí	3.1
+rúp	3.1
+súy	3.1
+thúng	3.1
+trập	3.1
+tĩu	3.1
+vót	3.1
+bac	3.0
+báp	3.0
+chũi	3.0
+chẹn	3.0
+chổng	3.0
+doe	3.0
+gianh	3.0
+ruốc	3.0
+thốc	3.0
+trum	3.0
+trẻo	3.0
+đẫy	3.0
+bòn	3.0
+choạng	3.0
+chơ	3.0
+coop	3.0
+ghém	3.0
+het	3.0
+huýt	3.0
+kip	3.0
+koch	3.0
+láy	3.0
+lói	3.0
+miết	3.0
+ngoai	3.0
+ngót	3.0
+ngăm	3.0
+nhối	3.0
+pai	3.0
+queo	3.0
+sui	3.0
+sếu	3.0
+thàng	3.0
+trấu	3.0
+ut	3.0
+vịn	3.0
+xìu	3.0
+xổm	3.0
+đia	3.0
+bam	3.0
+buồi	3.0
+bòng	3.0
+cạch	3.0
+dượt	3.0
+gấc	3.0
+hiêu	3.0
+hắng	3.0
+hợt	3.0
+luyên	3.0
+lâng	3.0
+lạo	3.0
+lỉnh	3.0
+mut	3.0
+mủi	3.0
+ngùi	3.0
+nháo	3.0
+nẻ	3.0
+quắt	3.0
+riu	3.0
+rui	3.0
+thỉ	3.0
+vựa	3.0
+xín	3.0
+xốc	3.0
+bìu	3.0
+ching	3.0
+chạch	3.0
+chấy	3.0
+càu	3.0
+cụng	3.0
+dộng	3.0
+hóm	3.0
+lịm	3.0
+lọai	3.0
+nhép	3.0
+nhẹp	3.0
+nhột	3.0
+phàng	3.0
+phụt	3.0
+réo	3.0
+thếp	3.0
+trẽn	3.0
+uể	3.0
+xing	3.0
+xuể	3.0
+xẹt	3.0
+xộc	3.0
+đở	3.0
+chuy	3.0
+gừ	3.0
+hui	3.0
+lap	3.0
+rường	3.0
+sic	3.0
+toạc	3.0
+trạo	3.0
+vec	3.0
+vôn	3.0
+bĩ	1.0
+bũ	1.0
+bươm	1.0
+bậu	1.0
+bắng	1.0
+bặc	1.0
+bặn	1.0
+bển	1.0
+bệt	1.0
+bỗ	1.0
+bụ	1.0
+bủ	1.0
+bửng	1.0
+chá	1.0
+chã	1.0
+ché	1.0
+chõ	1.0
+chù	1.0
+chĩ	1.0
+chạ	1.0
+chạn	1.0
+chản	1.0
+chầy	1.0
+chề	1.0
+chọ	1.0
+chộn	1.0
+chới	1.0
+chời	1.0
+cón	1.0
+cóp	1.0
+cõ	1.0
+cạ	1.0
+cại	1.0
+cặt	1.0
+cọn	1.0
+cọt	1.0
+cợ	1.0
+cữ	1.0
+dá	1.0
+dé	1.0
+dóng	1.0
+dõ	1.0
+dú	1.0
+dăng	1.0
+dũa	1.0
+dũi	1.0
+dả	1.0
+dảnh	1.0
+dất	1.0
+dắc	1.0
+dằm	1.0
+dằng	1.0
+dọ	1.0
+dỏ	1.0
+dỏng	1.0
+dồng	1.0
+dớ	1.0
+dờ	1.0
+dợ	1.0
+dựt	1.0
+ghè	1.0
+ghí	1.0
+ghẹ	1.0
+ghẽ	1.0
+ghị	1.0
+giào	1.0
+giạ	1.0
+giạc	1.0
+giạn	1.0
+giạo	1.0
+giắt	1.0
+giọ	1.0
+giỡ	1.0
+gong	1.0
+gung	1.0
+gá	1.0
+gâm	1.0
+gâu	1.0
+gó	1.0
+góm	1.0
+gôm	1.0
+gùi	1.0
+gùn	1.0
+gú	1.0
+gĩ	1.0
+gũ	1.0
+gơ	1.0
+gại	1.0
+gạn	1.0
+gạnh	1.0
+gấn	1.0
+gất	1.0
+gẩy	1.0
+gậm	1.0
+gậu	1.0
+gắc	1.0
+gằm	1.0
+gằng	1.0
+gặc	1.0
+gặn	1.0
+gọ	1.0
+gỏ	1.0
+gố	1.0
+gốt	1.0
+gồng	1.0
+gộ	1.0
+gớ	1.0
+gợ	1.0
+gụ	1.0
+gủ	1.0
+gữ	1.0
+hum	1.0
+hày	1.0
+hây	1.0
+hã	1.0
+hèo	1.0
+hén	1.0
+hênh	1.0
+hì	1.0
+hó	1.0
+hón	1.0
+hóp	1.0
+hõ	1.0
+hùn	1.0
+húp	1.0
+hĩ	1.0
+hũng	1.0
+hạy	1.0
+hảm	1.0
+hản	1.0
+hảng	1.0
+hảnh	1.0
+hấm	1.0
+hần	1.0
+hầy	1.0
+hậm	1.0
+hập	1.0
+hật	1.0
+hắm	1.0
+hằm	1.0
+hẳng	1.0
+hặc	1.0
+hặt	1.0
+hẻ	1.0
+hẽ	1.0
+hể	1.0
+hỉu	1.0
+hị	1.0
+hịt	1.0
+họn	1.0
+hỏm	1.0
+hởi	1.0
+hỡ	1.0
+hợ	1.0
+hụ	1.0
+hứ	1.0
+hữa	1.0
+hững	1.0
+hự	1.0
+inh	1.0
+khia	1.0
+khiu	1.0
+khiền	1.0
+khoàn	1.0
+khoáy	1.0
+khum	1.0
+khun	1.0
+khà	1.0
+khàng	1.0
+khào	1.0
+kháy	1.0
+khân	1.0
+khây	1.0
+khèo	1.0
+khé	1.0
+khênh	1.0
+khì	1.0
+khò	1.0
+khòm	1.0
+khõ	1.0
+khù	1.0
+khú	1.0
+khúm	1.0
+khĩ	1.0
+khũ	1.0
+khạ	1.0
+khạt	1.0
+khảy	1.0
+khấm	1.0
+khấp	1.0
+khầm	1.0
+khầu	1.0
+khầy	1.0
+khật	1.0
+khậu	1.0
+khắm	1.0
+khằm	1.0
+khằn	1.0
+khằng	1.0
+khặc	1.0
+khặt	1.0
+khẹt	1.0
+khẻ	1.0
+khết	1.0
+khề	1.0
+khể	1.0
+khệnh	1.0
+khỉnh	1.0
+khịt	1.0
+khọ	1.0
+khọn	1.0
+khỏ	1.0
+khớ	1.0
+khới	1.0
+khở	1.0
+khợp	1.0
+khụ	1.0
+khục	1.0
+khủ	1.0
+khừ	1.0
+khựa	1.0
+khựng	1.0
+kiếu	1.0
+kiềng	1.0
+kìu	1.0
+kía	1.0
+kím	1.0
+kít	1.0
+kẽn	1.0
+kều	1.0
+kệt	1.0
+kỉa	1.0
+kỉm	1.0
+kịt	1.0
+liếng	1.0
+liếp	1.0
+liệp	1.0
+lom	1.0
+loàn	1.0
+loàng	1.0
+loán	1.0
+loạng	1.0
+lua	1.0
+làu	1.0
+lày	1.0
+lám	1.0
+láu	1.0
+lãy	1.0
+lèm	1.0
+lèn	1.0
+lèng	1.0
+lé	1.0
+lém	1.0
+lêu	1.0
+lìm	1.0
+lìu	1.0
+lía	1.0
+lín	1.0
+lòm	1.0
+lòn	1.0
+lóm	1.0
+lón	1.0
+lóp	1.0
+lôm	1.0
+lõ	1.0
+lùy	1.0
+lúi	1.0
+lúm	1.0
+lúy	1.0
+lĩ	1.0
+lũi	1.0
+lưa	1.0
+lướp	1.0
+lườn	1.0
+lượp	1.0
+lảm	1.0
+lản	1.0
+lảo	1.0
+lảy	1.0
+lất	1.0
+lấu	1.0
+lẩy	1.0
+lậm	1.0
+lắn	1.0
+lắt	1.0
+lằm	1.0
+lặm	1.0
+lẹm	1.0
+lẹn	1.0
+lẹo	1.0
+lẹp	1.0
+lẹt	1.0
+lếu	1.0
+lểu	1.0
+lễnh	1.0
+lệt	1.0
+lỉ	1.0
+lịnh	1.0
+lịt	1.0
+lịu	1.0
+lọa	1.0
+lọm	1.0
+lọn	1.0
+lọp	1.0
+lỏ	1.0
+lỏm	1.0
+lốm	1.0
+lốn	1.0
+lống	1.0
+lồm	1.0
+lổng	1.0
+lộm	1.0
+lộp	1.0
+lớ	1.0
+lớt	1.0
+lờn	1.0
+lợt	1.0
+lụ	1.0
+lụm	1.0
+lụn	1.0
+lụng	1.0
+lụp	1.0
+lủ	1.0
+lứ	1.0
+lứt	1.0
+lứu	1.0
+lừ	1.0
+lừu	1.0
+lử	1.0
+lững	1.0
+lựng	1.0
+lựt	1.0
+mem	1.0
+miều	1.0
+mung	1.0
+muôi	1.0
+muốt	1.0
+muồi	1.0
+muồn	1.0
+máo	1.0
+mèm	1.0
+mèn	1.0
+mén	1.0
+mìa	1.0
+mính	1.0
+mòm	1.0
+móm	1.0
+móp	1.0
+mót	1.0
+môm	1.0
+mõng	1.0
+múng	1.0
+múp	1.0
+măm	1.0
+mũng	1.0
+mơi	1.0
+mư	1.0
+mưng	1.0
+mướng	1.0
+mượp	1.0
+mạy	1.0
+mảu	1.0
+mấm	1.0
+mấn	1.0
+mấp	1.0
+mẩy	1.0
+mậm	1.0
+mậy	1.0
+mắp	1.0
+mằm	1.0
+mằn	1.0
+mằng	1.0
+mẳng	1.0
+mẹn	1.0
+mẹp	1.0
+mẹt	1.0
+mẻo	1.0
+mế	1.0
+mếu	1.0
+mể	1.0
+mệ	1.0
+mỉnh	1.0
+mỉu	1.0
+mọ	1.0
+mọm	1.0
+mọp	1.0
+mố	1.0
+mốn	1.0
+mồn	1.0
+mổng	1.0
+mộn	1.0
+mớm	1.0
+mớn	1.0
+mớp	1.0
+mớt	1.0
+mợn	1.0
+mợp	1.0
+mợt	1.0
+mụa	1.0
+mụi	1.0
+mụng	1.0
+mụp	1.0
+mụt	1.0
+mủn	1.0
+mủng	1.0
+mứ	1.0
+mứng	1.0
+mừ	1.0
+mử	1.0
+mự	1.0
+nen	1.0
+ngam	1.0
+nganh	1.0
+nghen	1.0
+nghia	1.0
+nghiu	1.0
+nghiếp	1.0
+nghiết	1.0
+nghiềm	1.0
+nghiềng	1.0
+nghiều	1.0
+nghiễng	1.0
+nghèn	1.0
+nghéo	1.0
+nghép	1.0
+nghét	1.0
+nghì	1.0
+nghình	1.0
+nghí	1.0
+nghính	1.0
+nghít	1.0
+nghẹ	1.0
+nghẹo	1.0
+nghẹp	1.0
+nghẻ	1.0
+nghẽ	1.0
+nghế	1.0
+nghết	1.0
+nghếu	1.0
+nghều	1.0
+nghể	1.0
+nghểu	1.0
+nghễ	1.0
+nghệnh	1.0
+nghệt	1.0
+nghịt	1.0
+ngoa	1.0
+ngom	1.0
+ngong	1.0
+ngoàn	1.0
+ngoán	1.0
+ngoèo	1.0
+ngoằn	1.0
+ngua	1.0
+ngui	1.0
+ngum	1.0
+ngun	1.0
+ngung	1.0
+nguyến	1.0
+nguôn	1.0
+nguối	1.0
+nguốn	1.0
+nguồi	1.0
+nguộn	1.0
+ngá	1.0
+ngái	1.0
+ngám	1.0
+ngáng	1.0
+ngánh	1.0
+ngâu	1.0
+ngão	1.0
+ngãy	1.0
+ngòa	1.0
+ngòm	1.0
+ngòn	1.0
+ngòng	1.0
+ngóa	1.0
+ngóm	1.0
+ngóp	1.0
+ngôm	1.0
+ngõi	1.0
+ngõng	1.0
+ngù	1.0
+ngùa	1.0
+ngùm	1.0
+ngùn	1.0
+ngùy	1.0
+ngú	1.0
+ngúa	1.0
+ngúc	1.0
+ngúi	1.0
+ngúm	1.0
+ngún	1.0
+ngúng	1.0
+ngúp	1.0
+ngút	1.0
+ngúy	1.0
+ngăng	1.0
+ngũi	1.0
+ngũng	1.0
+ngơm	1.0
+ngơn	1.0
+ngưa	1.0
+ngươn	1.0
+ngương	1.0
+ngườn	1.0
+ngường	1.0
+ngượn	1.0
+ngạ	1.0
+ngạm	1.0
+ngạng	1.0
+ngạy	1.0
+ngản	1.0
+ngảng	1.0
+ngảo	1.0
+ngảy	1.0
+ngấn	1.0
+ngấp	1.0
+ngầy	1.0
+ngẩu	1.0
+ngẩy	1.0
+ngẫn	1.0
+ngẫy	1.0
+ngận	1.0
+ngật	1.0
+ngậu	1.0
+ngậy	1.0
+ngắng	1.0
+ngằm	1.0
+ngằn	1.0
+ngằng	1.0
+ngặc	1.0
+ngặm	1.0
+ngặn	1.0
+ngặng	1.0
+ngọi	1.0
+ngọm	1.0
+ngọng	1.0
+ngọp	1.0
+ngỏi	1.0
+ngỏm	1.0
+ngỏng	1.0
+ngối	1.0
+ngốm	1.0
+ngống	1.0
+ngốt	1.0
+ngồ	1.0
+ngồm	1.0
+ngồn	1.0
+ngồng	1.0
+ngổ	1.0
+ngổng	1.0
+ngỗ	1.0
+ngội	1.0
+ngộm	1.0
+ngộn	1.0
+ngộng	1.0
+ngới	1.0
+ngớm	1.0
+ngớn	1.0
+ngớp	1.0
+ngớt	1.0
+ngờm	1.0
+ngờn	1.0
+ngở	1.0
+ngợ	1.0
+ngợn	1.0
+ngợt	1.0
+ngụa	1.0
+ngụi	1.0
+ngụn	1.0
+ngụng	1.0
+ngụp	1.0
+ngụt	1.0
+ngủng	1.0
+ngủy	1.0
+ngứ	1.0
+ngức	1.0
+ngứng	1.0
+ngứt	1.0
+ngử	1.0
+ngữa	1.0
+ngựng	1.0
+ngựt	1.0
+nhao	1.0
+nhay	1.0
+nhem	1.0
+nhia	1.0
+nhin	1.0
+nhiu	1.0
+nhiêm	1.0
+nhiếc	1.0
+nhiềm	1.0
+nhiền	1.0
+nhiễn	1.0
+nhiện	1.0
+nhiệu	1.0
+nhoai	1.0
+nhoang	1.0
+nhon	1.0
+nhong	1.0
+nhoài	1.0
+nhoàng	1.0
+nhua	1.0
+nhui	1.0
+nhum	1.0
+nhun	1.0
+nhuôi	1.0
+nhuôm	1.0
+nhuẩn	1.0
+nhuối	1.0
+nhuồi	1.0
+nhuồm	1.0
+nhuội	1.0
+nhày	1.0
+nhán	1.0
+nháng	1.0
+nháu	1.0
+nhâu	1.0
+nhây	1.0
+nhãi	1.0
+nhãy	1.0
+nhèm	1.0
+nhèn	1.0
+nhèo	1.0
+nhém	1.0
+nhén	1.0
+nhê	1.0
+nhên	1.0
+nhênh	1.0
+nhêu	1.0
+nhìm	1.0
+nhía	1.0
+nhín	1.0
+nhính	1.0
+nhít	1.0
+nhíu	1.0
+nhò	1.0
+nhòi	1.0
+nhòn	1.0
+nhòng	1.0
+nhóa	1.0
+nhón	1.0
+nhóng	1.0
+nhóp	1.0
+nhôi	1.0
+nhôn	1.0
+nhõ	1.0
+nhõi	1.0
+nhõng	1.0
+nhù	1.0
+nhùa	1.0
+nhùi	1.0
+nhùm	1.0
+nhùn	1.0
+nhùng	1.0
+nhúa	1.0
+nhúi	1.0
+nhúp	1.0
+nhăm	1.0
+nhũi	1.0
+nhơi	1.0
+nhơm	1.0
+nhương	1.0
+nhướng	1.0
+nhạm	1.0
+nhạng	1.0
+nhạnh	1.0
+nhải	1.0
+nhản	1.0
+nhảng	1.0
+nhảnh	1.0
+nhảo	1.0
+nhảu	1.0
+nhấu	1.0
+nhấy	1.0
+nhần	1.0
+nhầu	1.0
+nhẩn	1.0
+nhẩu	1.0
+nhẫm	1.0
+nhẫy	1.0
+nhậy	1.0
+nhắng	1.0
+nhắp	1.0
+nhẳng	1.0
+nhặc	1.0
+nhặm	1.0
+nhặng	1.0
+nhặp	1.0
+nhẹo	1.0
+nhẻ	1.0
+nhẻm	1.0
+nhẻo	1.0
+nhế	1.0
+nhến	1.0
+nhếnh	1.0
+nhếp	1.0
+nhết	1.0
+nhếu	1.0
+nhề	1.0
+nhền	1.0
+nhềnh	1.0
+nhều	1.0
+nhể	1.0
+nhễ	1.0
+nhệ	1.0
+nhệnh	1.0
+nhệp	1.0
+nhệt	1.0
+nhỉnh	1.0
+nhịch	1.0
+nhịm	1.0
+nhịnh	1.0
+nhịt	1.0
+nhịu	1.0
+nhọa	1.0
+nhọi	1.0
+nhọm	1.0
+nhọng	1.0
+nhọp	1.0
+nhỏi	1.0
+nhỏm	1.0
+nhỏng	1.0
+nhố	1.0
+nhốm	1.0
+nhốn	1.0
+nhống	1.0
+nhồ	1.0
+nhồm	1.0
+nhồn	1.0
+nhồng	1.0
+nhổng	1.0
+nhỗ	1.0
+nhộ	1.0
+nhội	1.0
+nhộm	1.0
+nhới	1.0
+nhớm	1.0
+nhớn	1.0
+nhời	1.0
+nhờm	1.0
+nhợi	1.0
+nhợm	1.0
+nhợn	1.0
+nhợp	1.0
+nhụ	1.0
+nhụa	1.0
+nhụi	1.0
+nhụm	1.0
+nhụn	1.0
+nhụng	1.0
+nhụp	1.0
+nhụt	1.0
+nhủi	1.0
+nhủng	1.0
+nhứ	1.0
+nhứa	1.0
+nhứng	1.0
+nhừa	1.0
+nhừng	1.0
+nhửa	1.0
+nhữa	1.0
+nhự	1.0
+nhực	1.0
+nhựng	1.0
+nhựu	1.0
+nia	1.0
+niêu	1.0
+niền	1.0
+niễn	1.0
+niệt	1.0
+num	1.0
+nun	1.0
+nàm	1.0
+nám	1.0
+náng	1.0
+nánh	1.0
+nâm	1.0
+nân	1.0
+nây	1.0
+nèm	1.0
+nèn	1.0
+nèo	1.0
+néo	1.0
+nép	1.0
+nênh	1.0
+nì	1.0
+nình	1.0
+nìu	1.0
+ní	1.0
+nía	1.0
+ních	1.0
+nính	1.0
+nò	1.0
+nòm	1.0
+nòn	1.0
+nóm	1.0
+nóp	1.0
+nót	1.0
+nõ	1.0
+nõi	1.0
+nù	1.0
+nùa	1.0
+nùi	1.0
+nùm	1.0
+nùn	1.0
+nú	1.0
+núa	1.0
+núc	1.0
+nún	1.0
+nĩ	1.0
+nũ	1.0
+nũi	1.0
+nũng	1.0
+nơm	1.0
+nư	1.0
+nưng	1.0
+nườm	1.0
+nượp	1.0
+nạm	1.0
+nạnh	1.0
+nạy	1.0
+nả	1.0
+nải	1.0
+nảng	1.0
+nấn	1.0
+nất	1.0
+nầm	1.0
+nầu	1.0
+nẩy	1.0
+nẫy	1.0
+nận	1.0
+nật	1.0
+nậy	1.0
+nắc	1.0
+nắt	1.0
+nằn	1.0
+nẳng	1.0
+nặm	1.0
+nặp	1.0
+nặt	1.0
+nẹ	1.0
+nẹn	1.0
+nẹo	1.0
+nẹt	1.0
+nẽ	1.0
+nế	1.0
+nều	1.0
+nễ	1.0
+nệ	1.0
+nệt	1.0
+nỉnh	1.0
+nị	1.0
+nịch	1.0
+nọi	1.0
+nọm	1.0
+nọn	1.0
+nọng	1.0
+nọp	1.0
+nọt	1.0
+nỏi	1.0
+nỏm	1.0
+nỏng	1.0
+nố	1.0
+nốm	1.0
+nốn	1.0
+nống	1.0
+nồ	1.0
+nồm	1.0
+nồn	1.0
+nổng	1.0
+nộng	1.0
+nột	1.0
+nớ	1.0
+nớp	1.0
+nờ	1.0
+nời	1.0
+nợi	1.0
+nợt	1.0
+nục	1.0
+nụi	1.0
+nụm	1.0
+nụn	1.0
+nụng	1.0
+nụp	1.0
+nụt	1.0
+nủ	1.0
+nủi	1.0
+nủng	1.0
+nứ	1.0
+nừ	1.0
+nừng	1.0
+nự	1.0
+nựa	1.0
+nựng	1.0
+nựt	1.0
+oang	1.0
+oat	1.0
+oe	1.0
+on	1.0
+oài	1.0
+oàn	1.0
+oàng	1.0
+oành	1.0
+oáng	1.0
+oát	1.0
+oãi	1.0
+oãn	1.0
+oại	1.0
+oạn	1.0
+oạng	1.0
+oạnh	1.0
+oạt	1.0
+oản	1.0
+phinh	1.0
+phiu	1.0
+phiêng	1.0
+phiếng	1.0
+phiếp	1.0
+phiểu	1.0
+phiệp	1.0
+phiệu	1.0
+phoi	1.0
+phom	1.0
+phon	1.0
+phua	1.0
+phum	1.0
+phuy	1.0
+phài	1.0
+phành	1.0
+phày	1.0
+phám	1.0
+pháng	1.0
+phánh	1.0
+pháy	1.0
+phâm	1.0
+phâu	1.0
+phây	1.0
+phã	1.0
+phãi	1.0
+phão	1.0
+phãy	1.0
+phè	1.0
+phé	1.0
+phén	1.0
+phéo	1.0
+phét	1.0
+phên	1.0
+phênh	1.0
+phêu	1.0
+phìm	1.0
+phìu	1.0
+phín	1.0
+phính	1.0
+phíp	1.0
+phít	1.0
+phíu	1.0
+phòi	1.0
+phòm	1.0
+phòn	1.0
+phóc	1.0
+phói	1.0
+phóm	1.0
+phón	1.0
+phóp	1.0
+phót	1.0
+phôm	1.0
+phôn	1.0
+phõ	1.0
+phõi	1.0
+phõng	1.0
+phùa	1.0
+phùi	1.0
+phùm	1.0
+phùn	1.0
+phùy	1.0
+phúa	1.0
+phúi	1.0
+phúm	1.0
+phún	1.0
+phúp	1.0
+phúy	1.0
+phăm	1.0
+phăn	1.0
+phĩ	1.0
+phũi	1.0
+phũng	1.0
+phơ	1.0
+phơn	1.0
+phư	1.0
+phưa	1.0
+phưng	1.0
+phươn	1.0
+phướng	1.0
+phườn	1.0
+phượn	1.0
+phạ	1.0
+phại	1.0
+phạng	1.0
+phạnh	1.0
+phạo	1.0
+phạy	1.0
+phảm	1.0
+phảng	1.0
+phảnh	1.0
+phảo	1.0
+phảy	1.0
+phấm	1.0
+phấp	1.0
+phấu	1.0
+phấy	1.0
+phầm	1.0
+phầu	1.0
+phầy	1.0
+phẩn	1.0
+phẫy	1.0
+phậm	1.0
+phậu	1.0
+phậy	1.0
+phắc	1.0
+phắm	1.0
+phắn	1.0
+phắng	1.0
+phắp	1.0
+phắt	1.0
+phằm	1.0
+phằn	1.0
+phằng	1.0
+phặc	1.0
+phặm	1.0
+phặn	1.0
+phặng	1.0
+phặp	1.0
+phặt	1.0
+phẹ	1.0
+phẹn	1.0
+phẹo	1.0
+phẹp	1.0
+phẹt	1.0
+phẻ	1.0
+phẻo	1.0
+phẽ	1.0
+phến	1.0
+phếnh	1.0
+phếu	1.0
+phề	1.0
+phền	1.0
+phềnh	1.0
+phều	1.0
+phể	1.0
+phễ	1.0
+phện	1.0
+phệnh	1.0
+phệt	1.0
+phệu	1.0
+phỉnh	1.0
+phị	1.0
+phịch	1.0
+phịm	1.0
+phịn	1.0
+phịnh	1.0
+phịp	1.0
+phịt	1.0
+phịu	1.0
+phọ	1.0
+phọc	1.0
+phọi	1.0
+phọm	1.0
+phọn	1.0
+phọng	1.0
+phọp	1.0
+phọt	1.0
+phỏ	1.0
+phỏi	1.0
+phỏm	1.0
+phốm	1.0
+phốn	1.0
+phống	1.0
+phồ	1.0
+phồi	1.0
+phồm	1.0
+phổng	1.0
+phỗ	1.0
+phỗi	1.0
+phộ	1.0
+phội	1.0
+phộm	1.0
+phộn	1.0
+phột	1.0
+phớ	1.0
+phới	1.0
+phớn	1.0
+phớp	1.0
+phời	1.0
+phờn	1.0
+phởn	1.0
+phỡ	1.0
+phợ	1.0
+phợi	1.0
+phợn	1.0
+phợp	1.0
+phợt	1.0
+phụa	1.0
+phụi	1.0
+phụm	1.0
+phụn	1.0
+phụp	1.0
+phụy	1.0
+phủng	1.0
+phủy	1.0
+phứ	1.0
+phứa	1.0
+phứng	1.0
+phứt	1.0
+phừ	1.0
+phừa	1.0
+phừng	1.0
+phử	1.0
+phửa	1.0
+phữ	1.0
+phữa	1.0
+phự	1.0
+phựa	1.0
+phực	1.0
+phựng	1.0
+phựt	1.0
+phựu	1.0
+quam	1.0
+quao	1.0
+quau	1.0
+quynh	1.0
+quài	1.0
+quàm	1.0
+quàn	1.0
+quành	1.0
+quào	1.0
+quày	1.0
+quám	1.0
+quánh	1.0
+quáo	1.0
+quáu	1.0
+quáy	1.0
+quâm	1.0
+quâu	1.0
+quã	1.0
+quãi	1.0
+quão	1.0
+quãy	1.0
+quèn	1.0
+quèo	1.0
+qué	1.0
+quén	1.0
+quéo	1.0
+quép	1.0
+quênh	1.0
+quêu	1.0
+quăm	1.0
+quăn	1.0
+quạm	1.0
+quạn	1.0
+quạng	1.0
+quạo	1.0
+quạu	1.0
+quạy	1.0
+quải	1.0
+quảnh	1.0
+quảo	1.0
+quảu	1.0
+quảy	1.0
+quấm	1.0
+quấp	1.0
+quấu	1.0
+quầm	1.0
+quầu	1.0
+quẫy	1.0
+quậm	1.0
+quập	1.0
+quậu	1.0
+quắm	1.0
+quắn	1.0
+quắng	1.0
+quắp	1.0
+quằm	1.0
+quằng	1.0
+quặm	1.0
+quặn	1.0
+quặp	1.0
+quặt	1.0
+quẹ	1.0
+quẹn	1.0
+quẹp	1.0
+quẻo	1.0
+quẽ	1.0
+quến	1.0
+quếnh	1.0
+quết	1.0
+quếu	1.0
+quề	1.0
+quền	1.0
+quềnh	1.0
+quều	1.0
+quể	1.0
+quễ	1.0
+quện	1.0
+quệnh	1.0
+quệt	1.0
+quệu	1.0
+quớ	1.0
+quờ	1.0
+quỡ	1.0
+quợ	1.0
+quỵnh	1.0
+quỵt	1.0
+quỷnh	1.0
+rinh	1.0
+riêu	1.0
+riếng	1.0
+riếu	1.0
+riều	1.0
+riệng	1.0
+riệt	1.0
+riệu	1.0
+rua	1.0
+ruôi	1.0
+ruôm	1.0
+ruôn	1.0
+ruông	1.0
+ruối	1.0
+ruốm	1.0
+ruốn	1.0
+ruống	1.0
+ruốt	1.0
+ruồm	1.0
+ruồn	1.0
+ruội	1.0
+ruộm	1.0
+ruộn	1.0
+rài	1.0
+ràm	1.0
+ràn	1.0
+ràu	1.0
+rày	1.0
+rá	1.0
+ránh	1.0
+ráu	1.0
+rân	1.0
+rão	1.0
+rãy	1.0
+rèo	1.0
+ré	1.0
+rém	1.0
+rén	1.0
+rép	1.0
+rênh	1.0
+rìm	1.0
+rìn	1.0
+ría	1.0
+rím	1.0
+rín	1.0
+rính	1.0
+ríp	1.0
+ríu	1.0
+ròm	1.0
+ròn	1.0
+ró	1.0
+róc	1.0
+róm	1.0
+rón	1.0
+róng	1.0
+róp	1.0
+rôi	1.0
+rôm	1.0
+rõi	1.0
+rõng	1.0
+rù	1.0
+rùm	1.0
+rùn	1.0
+rúa	1.0
+rúi	1.0
+rún	1.0
+rúng	1.0
+rĩa	1.0
+rũi	1.0
+rũng	1.0
+rơn	1.0
+rư	1.0
+rưa	1.0
+rưng	1.0
+rươm	1.0
+rươn	1.0
+rướm	1.0
+rướn	1.0
+rướng	1.0
+rướt	1.0
+rười	1.0
+rườm	1.0
+rườn	1.0
+rượi	1.0
+rượm	1.0
+rượn	1.0
+rượng	1.0
+rại	1.0
+rạm	1.0
+rạnh	1.0
+rạo	1.0
+rạt	1.0
+rạu	1.0
+rạy	1.0
+rả	1.0
+rảm	1.0
+rản	1.0
+rảng	1.0
+rảo	1.0
+rảu	1.0
+rảy	1.0
+rấm	1.0
+rấn	1.0
+rấp	1.0
+rấu	1.0
+rấy	1.0
+rần	1.0
+rẩn	1.0
+rẩu	1.0
+rẫm	1.0
+rẫn	1.0
+rật	1.0
+rậu	1.0
+rậy	1.0
+rắng	1.0
+rắp	1.0
+rắt	1.0
+rằn	1.0
+rẳng	1.0
+rặc	1.0
+rặm	1.0
+rặp	1.0
+rặt	1.0
+rẹ	1.0
+rẹm	1.0
+rẹn	1.0
+rẹo	1.0
+rẹp	1.0
+rẹt	1.0
+rẻo	1.0
+rế	1.0
+rến	1.0
+rếnh	1.0
+rếp	1.0
+rếu	1.0
+rề	1.0
+rềnh	1.0
+rều	1.0
+rệ	1.0
+rện	1.0
+rệnh	1.0
+rệu	1.0
+rỉa	1.0
+rỉnh	1.0
+rị	1.0
+rịch	1.0
+rịm	1.0
+rịn	1.0
+rịnh	1.0
+rịp	1.0
+rịt	1.0
+rịu	1.0
+rọm	1.0
+rọn	1.0
+rọng	1.0
+rọp	1.0
+rọt	1.0
+rỏ	1.0
+rỏi	1.0
+rỏm	1.0
+rỏng	1.0
+rố	1.0
+rốm	1.0
+rốp	1.0
+rồm	1.0
+rồn	1.0
+rổi	1.0
+rổng	1.0
+rỗ	1.0
+rội	1.0
+rộm	1.0
+rột	1.0
+rớ	1.0
+rới	1.0
+rớm	1.0
+rớn	1.0
+rớp	1.0
+rờm	1.0
+rờn	1.0
+rở	1.0
+rởi	1.0
+rỡi	1.0
+rợi	1.0
+rợm	1.0
+rợp	1.0
+rợt	1.0
+rụ	1.0
+rụa	1.0
+rụm	1.0
+rụn	1.0
+rụp	1.0
+rủng	1.0
+rứ	1.0
+rứa	1.0
+rức	1.0
+rứng	1.0
+rừ	1.0
+rừa	1.0
+rử	1.0
+rữ	1.0
+rự	1.0
+rựa	1.0
+rựng	1.0
+rựt	1.0
+rựu	1.0
+sem	1.0
+sia	1.0
+siêm	1.0
+siên	1.0
+siếm	1.0
+siến	1.0
+siếng	1.0
+siếp	1.0
+siếu	1.0
+siềm	1.0
+siền	1.0
+siềng	1.0
+siều	1.0
+siệm	1.0
+siện	1.0
+siệng	1.0
+siệp	1.0
+siệt	1.0
+siệu	1.0
+soa	1.0
+soan	1.0
+soang	1.0
+soài	1.0
+soàn	1.0
+soàng	1.0
+soáng	1.0
+soạng	1.0
+soạt	1.0
+soảng	1.0
+sua	1.0
+suân	1.0
+suôi	1.0
+suẩn	1.0
+suốn	1.0
+suống	1.0
+suồi	1.0
+suồn	1.0
+suồng	1.0
+suội	1.0
+suộn	1.0
+suộng	1.0
+suột	1.0
+suỵt	1.0
+sàu	1.0
+sày	1.0
+sáy	1.0
+sây	1.0
+sã	1.0
+sãi	1.0
+são	1.0
+sãy	1.0
+sè	1.0
+sèm	1.0
+sèn	1.0
+sèo	1.0
+sé	1.0
+sém	1.0
+sén	1.0
+séo	1.0
+sép	1.0
+sênh	1.0
+sêu	1.0
+sì	1.0
+sìa	1.0
+sìm	1.0
+sìu	1.0
+sí	1.0
+sía	1.0
+sích	1.0
+sím	1.0
+sín	1.0
+síu	1.0
+sòa	1.0
+sòi	1.0
+sòm	1.0
+sòn	1.0
+só	1.0
+sóa	1.0
+sóm	1.0
+són	1.0
+sóp	1.0
+sôm	1.0
+sôn	1.0
+sõ	1.0
+sõng	1.0
+sõì	1.0
+sù	1.0
+sùa	1.0
+sùm	1.0
+sùn	1.0
+sùy	1.0
+súa	1.0
+súi	1.0
+súm	1.0
+sún	1.0
+săng	1.0
+sĩa	1.0
+sũ	1.0
+sũi	1.0
+sơi	1.0
+sươi	1.0
+sươm	1.0
+sươn	1.0
+sước	1.0
+sưới	1.0
+sướm	1.0
+sướn	1.0
+sười	1.0
+sườm	1.0
+sường	1.0
+sượi	1.0
+sượm	1.0
+sượn	1.0
+sượng	1.0
+sượt	1.0
+sại	1.0
+sạm	1.0
+sạng	1.0
+sạnh	1.0
+sạo	1.0
+sạu	1.0
+sạy	1.0
+sảm	1.0
+sảu	1.0
+sấn	1.0
+sất	1.0
+sầy	1.0
+sẩn	1.0
+sẩu	1.0
+sẫn	1.0
+sẫy	1.0
+sận	1.0
+sật	1.0
+sậu	1.0
+sắng	1.0
+sằm	1.0
+sằn	1.0
+sằng	1.0
+sẳng	1.0
+sặm	1.0
+sặn	1.0
+sặng	1.0
+sặp	1.0
+sặt	1.0
+sẹ	1.0
+sẹm	1.0
+sẹn	1.0
+sẹp	1.0
+sẹt	1.0
+sẻo	1.0
+sế	1.0
+sếnh	1.0
+sết	1.0
+sề	1.0
+sền	1.0
+sềnh	1.0
+sều	1.0
+sể	1.0
+sễ	1.0
+sệ	1.0
+sện	1.0
+sệnh	1.0
+sệp	1.0
+sệu	1.0
+sỉa	1.0
+sỉnh	1.0
+sị	1.0
+sịa	1.0
+sịch	1.0
+sịm	1.0
+sịn	1.0
+sịnh	1.0
+sịp	1.0
+sịt	1.0
+sịu	1.0
+sọa	1.0
+sọi	1.0
+sọm	1.0
+sọn	1.0
+sọng	1.0
+sọp	1.0
+sỏm	1.0
+sỏng	1.0
+sối	1.0
+sốm	1.0
+sốn	1.0
+sốp	1.0
+sồ	1.0
+sồm	1.0
+sồn	1.0
+sồng	1.0
+sổi	1.0
+sổng	1.0
+sỗ	1.0
+sỗi	1.0
+sội	1.0
+sộm	1.0
+sộn	1.0
+sộng	1.0
+sộp	1.0
+sột	1.0
+sới	1.0
+sớn	1.0
+sớp	1.0
+sớt	1.0
+sời	1.0
+sờm	1.0
+sờn	1.0
+sỡi	1.0
+sỡm	1.0
+sợm	1.0
+sợn	1.0
+sợp	1.0
+sợt	1.0
+sụ	1.0
+sụa	1.0
+sụi	1.0
+sụm	1.0
+sụng	1.0
+sụy	1.0
+sủ	1.0
+sủy	1.0
+sứng	1.0
+sừ	1.0
+sữ	1.0
+sựa	1.0
+sực	1.0
+sựng	1.0
+sựt	1.0
+the	1.0
+thia	1.0
+thim	1.0
+thiếm	1.0
+thiếng	1.0
+thiềm	1.0
+thiềng	1.0
+thiễn	1.0
+thiệm	1.0
+thiệng	1.0
+thoai	1.0
+thoan	1.0
+thoang	1.0
+thoài	1.0
+thoàn	1.0
+thoàng	1.0
+thoạn	1.0
+thum	1.0
+thuyến	1.0
+thuyển	1.0
+thuyện	1.0
+thuân	1.0
+thuôi	1.0
+thuông	1.0
+thuẩn	1.0
+thuối	1.0
+thuốn	1.0
+thuống	1.0
+thuốt	1.0
+thuồi	1.0
+thuồn	1.0
+thuồng	1.0
+thuội	1.0
+thuộn	1.0
+thuộng	1.0
+thài	1.0
+thàm	1.0
+thàn	1.0
+thàu	1.0
+thá	1.0
+tháu	1.0
+tháy	1.0
+thã	1.0
+thãi	1.0
+thão	1.0
+thãy	1.0
+thè	1.0
+thèn	1.0
+thèo	1.0
+thé	1.0
+thém	1.0
+thén	1.0
+théo	1.0
+thên	1.0
+thênh	1.0
+thìm	1.0
+thìu	1.0
+thía	1.0
+thín	1.0
+thíp	1.0
+thíu	1.0
+thòa	1.0
+thòm	1.0
+thòn	1.0
+thó	1.0
+thóa	1.0
+thóm	1.0
+thón	1.0
+thóng	1.0
+thót	1.0
+thôm	1.0
+thõ	1.0
+thõi	1.0
+thõng	1.0
+thùa	1.0
+thùi	1.0
+thùm	1.0
+thùn	1.0
+thúa	1.0
+thúm	1.0
+thún	1.0
+thúp	1.0
+thút	1.0
+thĩ	1.0
+thĩa	1.0
+thũ	1.0
+thũi	1.0
+thũng	1.0
+thơn	1.0
+thưng	1.0
+thươi	1.0
+thươm	1.0
+thươn	1.0
+thưới	1.0
+thướm	1.0
+thướn	1.0
+thướt	1.0
+thười	1.0
+thườm	1.0
+thườn	1.0
+thượi	1.0
+thượm	1.0
+thượn	1.0
+thượt	1.0
+thạ	1.0
+thại	1.0
+thạm	1.0
+thạn	1.0
+thạng	1.0
+thạt	1.0
+thạu	1.0
+thạy	1.0
+thảng	1.0
+thảu	1.0
+thấn	1.0
+thẩu	1.0
+thẩy	1.0
+thẫn	1.0
+thẫy	1.0
+thậu	1.0
+thậy	1.0
+thằm	1.0
+thặc	1.0
+thặm	1.0
+thặn	1.0
+thặp	1.0
+thặt	1.0
+thẹ	1.0
+thẹm	1.0
+thẹo	1.0
+thẹp	1.0
+thẹt	1.0
+thẻo	1.0
+thẽ	1.0
+thến	1.0
+thếnh	1.0
+thết	1.0
+thếu	1.0
+thền	1.0
+thềnh	1.0
+thều	1.0
+thễ	1.0
+thện	1.0
+thệnh	1.0
+thệp	1.0
+thệt	1.0
+thệu	1.0
+thỉa	1.0
+thịa	1.0
+thịm	1.0
+thịn	1.0
+thịp	1.0
+thịu	1.0
+thọa	1.0
+thọi	1.0
+thọm	1.0
+thọn	1.0
+thọng	1.0
+thọp	1.0
+thọt	1.0
+thỏm	1.0
+thỏng	1.0
+thốm	1.0
+thốp	1.0
+thồ	1.0
+thồi	1.0
+thồm	1.0
+thồn	1.0
+thổng	1.0
+thỗ	1.0
+thỗi	1.0
+thộ	1.0
+thội	1.0
+thộm	1.0
+thộn	1.0
+thộng	1.0
+thộp	1.0
+thột	1.0
+thớm	1.0
+thớn	1.0
+thớp	1.0
+thờm	1.0
+thờn	1.0
+thởi	1.0
+thỡ	1.0
+thỡi	1.0
+thợi	1.0
+thợm	1.0
+thợn	1.0
+thợp	1.0
+thợt	1.0
+thụa	1.0
+thụi	1.0
+thụm	1.0
+thụn	1.0
+thụng	1.0
+thủi	1.0
+thứng	1.0
+thứt	1.0
+thừ	1.0
+thữ	1.0
+thữa	1.0
+thựng	1.0
+thựt	1.0
+tiu	1.0
+tiêng	1.0
+tiếm	1.0
+tiềng	1.0
+tiệu	1.0
+toai	1.0
+toài	1.0
+toàng	1.0
+toành	1.0
+toáng	1.0
+toánh	1.0
+toạn	1.0
+toạng	1.0
+toạnh	1.0
+toạt	1.0
+toải	1.0
+tram	1.0
+tray	1.0
+trem	1.0
+tren	1.0
+tria	1.0
+trim	1.0
+trin	1.0
+triu	1.0
+triêm	1.0
+triên	1.0
+triêng	1.0
+triếm	1.0
+triến	1.0
+triếng	1.0
+triếp	1.0
+triếu	1.0
+triềm	1.0
+triềng	1.0
+triểu	1.0
+triệm	1.0
+triệng	1.0
+triệp	1.0
+troa	1.0
+troi	1.0
+trom	1.0
+trua	1.0
+trui	1.0
+trun	1.0
+truyên	1.0
+truyến	1.0
+truyết	1.0
+truyển	1.0
+truôi	1.0
+truôn	1.0
+truông	1.0
+truối	1.0
+truốn	1.0
+truống	1.0
+truốt	1.0
+truồi	1.0
+truồn	1.0
+truội	1.0
+truộn	1.0
+truộng	1.0
+truột	1.0
+trài	1.0
+trành	1.0
+tràu	1.0
+trày	1.0
+tráu	1.0
+tráy	1.0
+trây	1.0
+trã	1.0
+trão	1.0
+trãy	1.0
+trè	1.0
+trèm	1.0
+trèn	1.0
+tré	1.0
+trém	1.0
+trén	1.0
+tréo	1.0
+trép	1.0
+trênh	1.0
+trìa	1.0
+trìm	1.0
+trìn	1.0
+tría	1.0
+trím	1.0
+trín	1.0
+trính	1.0
+tríp	1.0
+trít	1.0
+tríu	1.0
+tròi	1.0
+tròm	1.0
+tró	1.0
+tróm	1.0
+trón	1.0
+tróp	1.0
+trô	1.0
+trôn	1.0
+trõ	1.0
+trõi	1.0
+trõng	1.0
+trùa	1.0
+trùi	1.0
+trùn	1.0
+trùy	1.0
+trúa	1.0
+trúi	1.0
+trúm	1.0
+trún	1.0
+trúy	1.0
+trũ	1.0
+trũi	1.0
+trơi	1.0
+trơm	1.0
+trươi	1.0
+trươm	1.0
+trươn	1.0
+trưới	1.0
+trướm	1.0
+trướn	1.0
+trướt	1.0
+trười	1.0
+trườm	1.0
+trượi	1.0
+trượm	1.0
+trượn	1.0
+trạ	1.0
+trạn	1.0
+trạnh	1.0
+trạt	1.0
+trạu	1.0
+trạy	1.0
+trản	1.0
+trảnh	1.0
+trảu	1.0
+trảy	1.0
+trấm	1.0
+trấp	1.0
+trất	1.0
+trấy	1.0
+trẩn	1.0
+trẩu	1.0
+trẩy	1.0
+trẫn	1.0
+trẫy	1.0
+trậm	1.0
+trậu	1.0
+trậy	1.0
+trắm	1.0
+trắn	1.0
+trắp	1.0
+trắt	1.0
+trằm	1.0
+trằng	1.0
+trẳng	1.0
+trặm	1.0
+trặn	1.0
+trặng	1.0
+trặp	1.0
+trặt	1.0
+trẹ	1.0
+trẹm	1.0
+trẹn	1.0
+trẹo	1.0
+trẹp	1.0
+trẹt	1.0
+trẽ	1.0
+trế	1.0
+trến	1.0
+trếnh	1.0
+trếp	1.0
+trết	1.0
+trếu	1.0
+trền	1.0
+trềnh	1.0
+trều	1.0
+trể	1.0
+trện	1.0
+trệnh	1.0
+trệp	1.0
+trệu	1.0
+trỉ	1.0
+trỉnh	1.0
+trịm	1.0
+trịn	1.0
+trịp	1.0
+trịt	1.0
+trịu	1.0
+trọm	1.0
+trọp	1.0
+trỏi	1.0
+trỏm	1.0
+trỏng	1.0
+trố	1.0
+trốm	1.0
+trốp	1.0
+trốt	1.0
+trồ	1.0
+trồm	1.0
+trồn	1.0
+trổi	1.0
+trổng	1.0
+trỗ	1.0
+trộ	1.0
+trộng	1.0
+trộp	1.0
+trột	1.0
+trới	1.0
+trớm	1.0
+trớp	1.0
+trớt	1.0
+trờm	1.0
+trờn	1.0
+trởi	1.0
+trỡ	1.0
+trỡi	1.0
+trợi	1.0
+trợm	1.0
+trợp	1.0
+trụa	1.0
+trụm	1.0
+trụn	1.0
+trụt	1.0
+trủ	1.0
+trủi	1.0
+trủng	1.0
+trủy	1.0
+trứa	1.0
+trức	1.0
+trứt	1.0
+trừa	1.0
+trử	1.0
+trửa	1.0
+trữa	1.0
+trự	1.0
+trựa	1.0
+trựng	1.0
+trựt	1.0
+trựu	1.0
+tun	1.0
+tuyện	1.0
+tuôi	1.0
+tuýt	1.0
+tuẩn	1.0
+tuẫn	1.0
+tuận	1.0
+tuối	1.0
+tuốn	1.0
+tuống	1.0
+tuồi	1.0
+tuội	1.0
+tuộn	1.0
+tuộng	1.0
+táu	1.0
+táy	1.0
+tãi	1.0
+tão	1.0
+tãy	1.0
+tèm	1.0
+tèn	1.0
+tém	1.0
+tén	1.0
+téo	1.0
+tét	1.0
+tênh	1.0
+têu	1.0
+tìa	1.0
+tìn	1.0
+tìu	1.0
+tíu	1.0
+tòm	1.0
+tòn	1.0
+tó	1.0
+tóa	1.0
+tói	1.0
+tón	1.0
+tóng	1.0
+tóp	1.0
+tõ	1.0
+tõi	1.0
+tõng	1.0
+tùi	1.0
+tùn	1.0
+túa	1.0
+tún	1.0
+tĩ	1.0
+tĩa	1.0
+tũ	1.0
+tũi	1.0
+tũng	1.0
+tơm	1.0
+tơn	1.0
+tươn	1.0
+tướm	1.0
+tướn	1.0
+tướt	1.0
+tười	1.0
+tườm	1.0
+tườn	1.0
+tượi	1.0
+tượm	1.0
+tượn	1.0
+tượt	1.0
+tạn	1.0
+tạu	1.0
+tạy	1.0
+tảm	1.0
+tảnh	1.0
+tảu	1.0
+tảy	1.0
+tầy	1.0
+tẫm	1.0
+tẫy	1.0
+tậm	1.0
+tậu	1.0
+tậy	1.0
+tắn	1.0
+tắng	1.0
+tắp	1.0
+tằn	1.0
+tặm	1.0
+tặn	1.0
+tặp	1.0
+tặt	1.0
+tẹ	1.0
+tẹm	1.0
+tẹn	1.0
+tẹp	1.0
+tẹt	1.0
+tẻo	1.0
+tẽ	1.0
+tếnh	1.0
+tếp	1.0
+tếu	1.0
+tền	1.0
+tềnh	1.0
+tều	1.0
+tệnh	1.0
+tệt	1.0
+tệu	1.0
+tịa	1.0
+tịm	1.0
+tịn	1.0
+tịp	1.0
+tịu	1.0
+tọ	1.0
+tọc	1.0
+tọi	1.0
+tọm	1.0
+tọn	1.0
+tọng	1.0
+tọp	1.0
+tọt	1.0
+tỏng	1.0
+tốm	1.0
+tồ	1.0
+tồm	1.0
+tồng	1.0
+tổi	1.0
+tỗ	1.0
+tỗi	1.0
+tộm	1.0
+tộn	1.0
+tộng	1.0
+tộp	1.0
+tớm	1.0
+tớn	1.0
+tớp	1.0
+tớt	1.0
+tờm	1.0
+tờn	1.0
+tở	1.0
+tởi	1.0
+tỡ	1.0
+tỡi	1.0
+tợ	1.0
+tợi	1.0
+tợm	1.0
+tợp	1.0
+tợt	1.0
+tụa	1.0
+tụm	1.0
+tụn	1.0
+tủng	1.0
+tứa	1.0
+tứng	1.0
+tứu	1.0
+từa	1.0
+tửa	1.0
+tữ	1.0
+tực	1.0
+ua	1.0
+uyến	1.0
+uyết	1.0
+uyền	1.0
+uyễn	1.0
+uyện	1.0
+uân	1.0
+uýnh	1.0
+uấn	1.0
+uần	1.0
+uẫn	1.0
+uận	1.0
+uỳnh	1.0
+uỵch	1.0
+vam	1.0
+vanh	1.0
+vao	1.0
+vau	1.0
+vem	1.0
+veo	1.0
+vim	1.0
+viu	1.0
+viêu	1.0
+viếm	1.0
+viến	1.0
+viếp	1.0
+viếu	1.0
+viềm	1.0
+viềng	1.0
+viều	1.0
+việm	1.0
+việng	1.0
+việp	1.0
+việu	1.0
+vom	1.0
+vum	1.0
+vuôi	1.0
+vuôn	1.0
+vuối	1.0
+vuốn	1.0
+vuống	1.0
+vuồi	1.0
+vuồn	1.0
+vuồng	1.0
+vuội	1.0
+vuộn	1.0
+vuộng	1.0
+vàu	1.0
+vày	1.0
+vám	1.0
+vánh	1.0
+váo	1.0
+váu	1.0
+vâm	1.0
+vâu	1.0
+vão	1.0
+vãy	1.0
+vèm	1.0
+vèn	1.0
+vém	1.0
+vép	1.0
+vên	1.0
+vêu	1.0
+vìa	1.0
+vìm	1.0
+vìn	1.0
+vình	1.0
+vìu	1.0
+vích	1.0
+vím	1.0
+vín	1.0
+vính	1.0
+víp	1.0
+vòn	1.0
+vóm	1.0
+vón	1.0
+vóng	1.0
+vóp	1.0
+vôm	1.0
+või	1.0
+vùa	1.0
+vùm	1.0
+vùn	1.0
+vúa	1.0
+vúc	1.0
+vúi	1.0
+vúm	1.0
+vún	1.0
+vúng	1.0
+vúp	1.0
+văm	1.0
+vĩa	1.0
+vũi	1.0
+vơm	1.0
+vơn	1.0
+vư	1.0
+vưa	1.0
+vưng	1.0
+vươi	1.0
+vươm	1.0
+vước	1.0
+vưới	1.0
+vướm	1.0
+vướn	1.0
+vướt	1.0
+vười	1.0
+vườm	1.0
+vường	1.0
+vượi	1.0
+vượm	1.0
+vạm	1.0
+vạnh	1.0
+vạo	1.0
+vạu	1.0
+vạy	1.0
+vảm	1.0
+vản	1.0
+vảng	1.0
+vảnh	1.0
+vảo	1.0
+vảu	1.0
+vấm	1.0
+vấu	1.0
+vầm	1.0
+vầu	1.0
+vẩu	1.0
+vậm	1.0
+vập	1.0
+vậu	1.0
+vắm	1.0
+vắp	1.0
+vằm	1.0
+vằng	1.0
+vẳng	1.0
+vặc	1.0
+vặm	1.0
+vặng	1.0
+vặp	1.0
+vẹ	1.0
+vẹm	1.0
+vẹp	1.0
+vẻo	1.0
+vến	1.0
+vếnh	1.0
+vếp	1.0
+vếu	1.0
+vền	1.0
+vềnh	1.0
+vều	1.0
+vệnh	1.0
+vệp	1.0
+vệu	1.0
+vỉnh	1.0
+vịa	1.0
+vịch	1.0
+vịm	1.0
+vịp	1.0
+vịu	1.0
+vọ	1.0
+vọc	1.0
+vọi	1.0
+vọm	1.0
+vọn	1.0
+vọp	1.0
+vỏi	1.0
+vỏm	1.0
+vỏng	1.0
+vố	1.0
+vối	1.0
+vốm	1.0
+vống	1.0
+vốp	1.0
+vốt	1.0
+vồi	1.0
+vồm	1.0
+vồn	1.0
+vổ	1.0
+vổi	1.0
+vổng	1.0
+vỗi	1.0
+vộ	1.0
+vộm	1.0
+vộn	1.0
+vộng	1.0
+vộp	1.0
+vột	1.0
+vớm	1.0
+vớn	1.0
+vớp	1.0
+vờm	1.0
+vởi	1.0
+vỡi	1.0
+vợi	1.0
+vợm	1.0
+vợn	1.0
+vợp	1.0
+vụa	1.0
+vục	1.0
+vụi	1.0
+vụm	1.0
+vủ	1.0
+vủi	1.0
+vủng	1.0
+vứ	1.0
+vứa	1.0
+vức	1.0
+vừ	1.0
+vử	1.0
+vửa	1.0
+vữ	1.0
+vự	1.0
+vựt	1.0
+xai	1.0
+xam	1.0
+xan	1.0
+xau	1.0
+xeo	1.0
+xia	1.0
+xim	1.0
+xiu	1.0
+xiêng	1.0
+xiêu	1.0
+xiếm	1.0
+xiếng	1.0
+xiếp	1.0
+xiếu	1.0
+xiềm	1.0
+xiền	1.0
+xiều	1.0
+xiệm	1.0
+xiện	1.0
+xiệng	1.0
+xiệp	1.0
+xiệt	1.0
+xiệu	1.0
+xoai	1.0
+xoanh	1.0
+xoi	1.0
+xom	1.0
+xon	1.0
+xoàn	1.0
+xoàng	1.0
+xoành	1.0
+xoày	1.0
+xoái	1.0
+xoán	1.0
+xoáng	1.0
+xoánh	1.0
+xoát	1.0
+xoãi	1.0
+xoãy	1.0
+xoại	1.0
+xoạn	1.0
+xoạng	1.0
+xoạnh	1.0
+xoạt	1.0
+xoạy	1.0
+xoải	1.0
+xoản	1.0
+xoảy	1.0
+xum	1.0
+xun	1.0
+xuyết	1.0
+xuyền	1.0
+xuyển	1.0
+xuyện	1.0
+xuôn	1.0
+xuông	1.0
+xuấn	1.0
+xuần	1.0
+xuẫn	1.0
+xuận	1.0
+xuối	1.0
+xuốn	1.0
+xuốt	1.0
+xuồi	1.0
+xuồn	1.0
+xuội	1.0
+xuộn	1.0
+xuộng	1.0
+xuột	1.0
+xàm	1.0
+xàn	1.0
+xàng	1.0
+xành	1.0
+xàu	1.0
+xày	1.0
+xái	1.0
+xáng	1.0
+xánh	1.0
+xáu	1.0
+xáy	1.0
+xân	1.0
+xãi	1.0
+xão	1.0
+xãy	1.0
+xè	1.0
+xèm	1.0
+xèn	1.0
+xên	1.0
+xênh	1.0
+xêu	1.0
+xìa	1.0
+xìm	1.0
+xìn	1.0
+xình	1.0
+xía	1.0
+xím	1.0
+xính	1.0
+xíp	1.0
+xò	1.0
+xòa	1.0
+xòi	1.0
+xòm	1.0
+xòn	1.0
+xòng	1.0
+xón	1.0
+xóng	1.0
+xóp	1.0
+xôm	1.0
+xõ	1.0
+xõi	1.0
+xõng	1.0
+xùa	1.0
+xùi	1.0
+xùm	1.0
+xùn	1.0
+xùng	1.0
+xùy	1.0
+xúa	1.0
+xúm	1.0
+xún	1.0
+xúng	1.0
+xút	1.0
+xúy	1.0
+xăn	1.0
+xĩ	1.0
+xĩa	1.0
+xũ	1.0
+xũi	1.0
+xũng	1.0
+xơm	1.0
+xơn	1.0
+xư	1.0
+xươi	1.0
+xươm	1.0
+xươn	1.0
+xưới	1.0
+xướm	1.0
+xướn	1.0
+xướt	1.0
+xười	1.0
+xườm	1.0
+xườn	1.0
+xường	1.0
+xượi	1.0
+xượm	1.0
+xượn	1.0
+xượng	1.0
+xượt	1.0
+xại	1.0
+xạm	1.0
+xạn	1.0
+xạng	1.0
+xạnh	1.0
+xạt	1.0
+xạu	1.0
+xạy	1.0
+xải	1.0
+xảm	1.0
+xản	1.0
+xảng	1.0
+xảnh	1.0
+xảu	1.0
+xấm	1.0
+xấn	1.0
+xất	1.0
+xấy	1.0
+xầm	1.0
+xần	1.0
+xầu	1.0
+xầy	1.0
+xẩn	1.0
+xẩu	1.0
+xẫm	1.0
+xẫn	1.0
+xẫy	1.0
+xậm	1.0
+xận	1.0
+xập	1.0
+xật	1.0
+xậu	1.0
+xậy	1.0
+xắm	1.0
+xắng	1.0
+xắp	1.0
+xằm	1.0
+xằn	1.0
+xằng	1.0
+xẳng	1.0
+xặc	1.0
+xặm	1.0
+xặn	1.0
+xặng	1.0
+xặp	1.0
+xặt	1.0
+xẹ	1.0
+xẹm	1.0
+xẹn	1.0
+xẹo	1.0
+xẽ	1.0
+xến	1.0
+xếnh	1.0
+xết	1.0
+xếu	1.0
+xề	1.0
+xền	1.0
+xềnh	1.0
+xều	1.0
+xể	1.0
+xễ	1.0
+xện	1.0
+xệnh	1.0
+xệp	1.0
+xệt	1.0
+xệu	1.0
+xỉnh	1.0
+xịa	1.0
+xịch	1.0
+xịm	1.0
+xịnh	1.0
+xịp	1.0
+xịu	1.0
+xọ	1.0
+xọa	1.0
+xọc	1.0
+xọi	1.0
+xọm	1.0
+xọn	1.0
+xọng	1.0
+xọp	1.0
+xọt	1.0
+xỏi	1.0
+xỏm	1.0
+xỏng	1.0
+xố	1.0
+xốm	1.0
+xốn	1.0
+xống	1.0
+xồ	1.0
+xồi	1.0
+xồm	1.0
+xồn	1.0
+xồng	1.0
+xổi	1.0
+xổng	1.0
+xỗ	1.0
+xỗi	1.0
+xộ	1.0
+xội	1.0
+xộm	1.0
+xộng	1.0
+xộp	1.0
+xột	1.0
+xớ	1.0
+xớm	1.0
+xớn	1.0
+xớp	1.0
+xớt	1.0
+xờ	1.0
+xời	1.0
+xờm	1.0
+xờn	1.0
+xởi	1.0
+xỡ	1.0
+xỡi	1.0
+xợ	1.0
+xợi	1.0
+xợm	1.0
+xợn	1.0
+xợp	1.0
+xợt	1.0
+xụ	1.0
+xụa	1.0
+xục	1.0
+xụi	1.0
+xụm	1.0
+xụn	1.0
+xụng	1.0
+xụp	1.0
+xụt	1.0
+xụy	1.0
+xủ	1.0
+xủi	1.0
+xủng	1.0
+xủy	1.0
+xứa	1.0
+xứt	1.0
+xừ	1.0
+xừa	1.0
+xừng	1.0
+xữ	1.0
+xữa	1.0
+xự	1.0
+xựa	1.0
+xực	1.0
+xựng	1.0
+xựt	1.0
+yêm	1.0
+yềm	1.0
+yền	1.0
+yều	1.0
+yển	1.0
+yễng	1.0
+yệm	1.0
+yện	1.0
+yệt	1.0
+yệu	1.0
+ã	1.0
+è	1.0
+èo	1.0
+ém	1.0
+ênh	1.0
+ìn	1.0
+ình	1.0
+ím	1.0
+ín	1.0
+ính	1.0
+íu	1.0
+ò	1.0
+òe	1.0
+òi	1.0
+òm	1.0
+òn	1.0
+òng	1.0
+óa	1.0
+óe	1.0
+óm	1.0
+ón	1.0
+óp	1.0
+ót	1.0
+õ	1.0
+õa	1.0
+õe	1.0
+õi	1.0
+õm	1.0
+õn	1.0
+õng	1.0
+ùi	1.0
+ùm	1.0
+ùng	1.0
+ùy	1.0
+úi	1.0
+úm	1.0
+ún	1.0
+ăm	1.0
+điếng	1.0
+điếp	1.0
+đèm	1.0
+đé	1.0
+đét	1.0
+đì	1.0
+đí	1.0
+đía	1.0
+đõ	1.0
+đù	1.0
+đú	1.0
+đún	1.0
+đăm	1.0
+đũi	1.0
+đũng	1.0
+đượm	1.0
+đấp	1.0
+đận	1.0
+đật	1.0
+đằm	1.0
+đẹ	1.0
+đẹt	1.0
+đệp	1.0
+đị	1.0
+đọi	1.0
+đọn	1.0
+đọt	1.0
+đụn	1.0
+đừa	1.0
+đựa	1.0
+ũ	1.0
+ũa	1.0
+ũi	1.0
+ũm	1.0
+ũn	1.0
+ũng	1.0
+ũy	1.0
+ơm	1.0
+ươc	1.0
+ươn	1.0
+ưới	1.0
+ướm	1.0
+ướn	1.0
+ướng	1.0
+ười	1.0
+ườm	1.0
+ườn	1.0
+ường	1.0
+ưởi	1.0
+ưởng	1.0
+ưỡi	1.0
+ược	1.0
+ượi	1.0
+ượm	1.0
+ượn	1.0
+ượng	1.0
+ượt	1.0
+ần	1.0
+ẫm	1.0
+ẫn	1.0
+ậm	1.0
+ận	1.0
+ẹ	1.0
+ẹo	1.0
+ẹp	1.0
+ẻ	1.0
+ẽ	1.0
+ếm	1.0
+ếp	1.0
+ết	1.0
+ề	1.0
+ềm	1.0
+ể	1.0
+ển	1.0
+ễ	1.0
+ệ	1.0
+ệnh	1.0
+ệt	1.0
+ỉm	1.0
+ỉu	1.0
+ịch	1.0
+ịn	1.0
+ịnh	1.0
+ịt	1.0
+ịu	1.0
+ọ	1.0
+ọa	1.0
+ọc	1.0
+ọe	1.0
+ọi	1.0
+ọm	1.0
+ọn	1.0
+ọng	1.0
+ọp	1.0
+ọt	1.0
+ỏ	1.0
+ỏa	1.0
+ỏe	1.0
+ỏm	1.0
+ỏn	1.0
+ỏng	1.0
+ốn	1.0
+ồi	1.0
+ồm	1.0
+ồng	1.0
+ỗ	1.0
+ỗi	1.0
+ỗn	1.0
+ỗng	1.0
+ộ	1.0
+ội	1.0
+ộm	1.0
+ộn	1.0
+ộng	1.0
+ộp	1.0
+ột	1.0
+ới	1.0
+ớm	1.0
+ớp	1.0
+ời	1.0
+ờm	1.0
+ờn	1.0
+ởi	1.0
+ởm	1.0
+ởn	1.0
+ỡ	1.0
+ỡi	1.0
+ỡm	1.0
+ỡn	1.0
+ợi	1.0
+ợm	1.0
+ợn	1.0
+ợp	1.0
+ợt	1.0
+ụa	1.0
+ục	1.0
+ụi	1.0
+ụm	1.0
+ụn	1.0
+ụng	1.0
+ụp	1.0
+ụt	1.0
+ụy	1.0
+ủm	1.0
+ủn	1.0
+ứa	1.0
+ứt	1.0
+ứu	1.0
+ừa	1.0
+ừng	1.0
+ừu	1.0
+ử	1.0
+ửa	1.0
+ửng	1.0
+ữ	1.0
+ữa	1.0
+ững	1.0
+ự	1.0
+ựa	1.0
+ực	1.0
+ựng	1.0
+ựt	1.0
+ựu	1.0
+ỳ	1.0
+ỵ	1.0
+ỹ	1.0

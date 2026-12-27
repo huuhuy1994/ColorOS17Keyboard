@@ -4,6 +4,8 @@ import android.media.AudioAttributes
 import android.media.AudioFormat
 import android.media.AudioTrack
 import java.util.concurrent.Executors
+import java.util.concurrent.RejectedExecutionException
+import java.util.concurrent.atomic.AtomicInteger
 import kotlin.math.PI
 import kotlin.math.exp
 import kotlin.math.sin
@@ -13,6 +15,7 @@ class GlassSoundEngine {
     enum class ToneType { LETTER, SPECIAL, SPACE, DELETE }
 
     private val executor = Executors.newSingleThreadExecutor()
+    private val queued = AtomicInteger(0)
     private val sampleRate = 24000
 
     private val letterPcm: ShortArray by lazy { synthesizeGlassDrop(baseFreq = 1180.0, overtone = 2360.0, durationMs = 15, decay = 9.0) }
@@ -29,7 +32,20 @@ class GlassSoundEngine {
             ToneType.SPACE -> spacePcm
             ToneType.DELETE -> deletePcm
         }
-        executor.execute { playPcm(pcm, gain) }
+        // Typing faster than the clicks can play must drop clicks, not play them late
+        if (queued.get() >= 2) return
+        try {
+            queued.incrementAndGet()
+            executor.execute {
+                try {
+                    playPcm(pcm, gain)
+                } finally {
+                    queued.decrementAndGet()
+                }
+            }
+        } catch (_: RejectedExecutionException) {
+            queued.decrementAndGet()
+        }
     }
 
     private fun playPcm(samples: ShortArray, gain: Float) {

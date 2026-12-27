@@ -75,6 +75,29 @@ class KeyboardPrefs(context: Context) {
         get() = prefs.getInt("input_mode", 0)
         set(value) = prefs.edit().putInt("input_mode", value.coerceIn(0, 2)).apply()
 
+    /** The Vietnamese method (Telex or VNI) to return to when switching back from English. */
+    var vietnameseMethod: Int
+        get() = prefs.getInt("vietnamese_method", if (inputMode == 1) 1 else 0).coerceIn(0, 1)
+        set(value) = prefs.edit().putInt("vietnamese_method", value.coerceIn(0, 1)).apply()
+
+    /** Keeps the panel solid whenever the phone does not really blur the app behind it. */
+    var legibilityGuard: Boolean
+        get() = prefs.getBoolean("legibility_guard", true)
+        set(value) = prefs.edit().putBoolean("legibility_guard", value).apply()
+
+    /** Largest share of the screen height the keyboard may take when the phone is held sideways. */
+    var landscapeHeightPct: Int
+        get() = prefs.getInt("landscape_height_pct", 55).coerceIn(40, 65)
+        set(value) = prefs.edit().putInt("landscape_height_pct", value.coerceIn(40, 65)).apply()
+
+    var landscapeNumberRow: Boolean
+        get() = prefs.getBoolean("landscape_number_row", false)
+        set(value) = prefs.edit().putBoolean("landscape_number_row", value).apply()
+
+    var landscapeSplit: Boolean
+        get() = prefs.getBoolean("landscape_split", false)
+        set(value) = prefs.edit().putBoolean("landscape_split", value).apply()
+
     // 0: Auto System, 1: Light Frosted Glass, 2: Dark Frosted Glass
     var themeMode: Int
         get() = prefs.getInt("theme_mode", 0)
@@ -259,7 +282,7 @@ class KeyboardPrefs(context: Context) {
 
     // Updater & Optional AI Cloud Key
     var githubUpdateRepo: String
-        get() = prefs.getString("github_update_repo", "") ?: ""
+        get() = prefs.getString("github_update_repo", "").orEmpty().ifBlank { DEFAULT_UPDATE_REPO }
         set(value) = prefs.edit().putString("github_update_repo", value.trim()).apply()
 
     var geminiApiKey: String
@@ -337,9 +360,21 @@ class KeyboardPrefs(context: Context) {
         prefs.edit().putInt("app_lang_$packageName", mode.coerceIn(0, 2)).apply()
     }
 
+    // These three are read on every key press; parse the stored text only when it has changed.
+    private class Parsed<T>(val raw: String, val value: T)
+    @Volatile private var shortcutCache: Parsed<Map<String, String>>? = null
+    @Volatile private var wordCache: Parsed<Map<String, Int>>? = null
+    @Volatile private var bigramCache: Parsed<Map<String, Map<String, Int>>>? = null
+
     fun getShortcutMap(): Map<String, String> {
+        val raw = shortcutsRaw
+        shortcutCache?.let { if (it.raw == raw) return it.value }
+        return parseShortcuts(raw).also { shortcutCache = Parsed(raw, it) }
+    }
+
+    private fun parseShortcuts(raw: String): Map<String, String> {
         val map = LinkedHashMap<String, String>()
-        shortcutsRaw.lines().forEach { line ->
+        raw.lines().forEach { line ->
             val idx = line.indexOf('=')
             if (idx > 0) {
                 val key = line.substring(0, idx).trim().lowercase()
@@ -353,6 +388,7 @@ class KeyboardPrefs(context: Context) {
     fun getLearnedWordWeights(): Map<String, Int> {
         val raw = prefs.getString("learned_words_v2", "").orEmpty()
         if (raw.isEmpty()) return emptyMap()
+        wordCache?.let { if (it.raw == raw) return it.value }
         val result = LinkedHashMap<String, Int>()
         raw.lines().forEach { line ->
             val parts = line.split('\t')
@@ -360,6 +396,7 @@ class KeyboardPrefs(context: Context) {
             val count = parts.getOrNull(1)?.toIntOrNull() ?: 1
             if (word.isNotEmpty()) result[word] = count
         }
+        wordCache = Parsed(raw, result)
         return result
     }
 
@@ -374,6 +411,7 @@ class KeyboardPrefs(context: Context) {
     fun getLearnedBigrams(): Map<String, Map<String, Int>> {
         val raw = prefs.getString("learned_bigrams_v1", "").orEmpty()
         if (raw.isEmpty()) return emptyMap()
+        bigramCache?.let { if (it.raw == raw) return it.value }
         val out = LinkedHashMap<String, MutableMap<String, Int>>()
         raw.lines().forEach { line ->
             val p = line.split('\t')
@@ -386,6 +424,7 @@ class KeyboardPrefs(context: Context) {
                 }
             }
         }
+        bigramCache = Parsed(raw, out)
         return out
     }
 
@@ -450,5 +489,18 @@ class KeyboardPrefs(context: Context) {
     companion object {
         // Permanent stable filename — NEVER change in future updates so user data always survives upgrades!
         const val PREFS_NAME = "coloros17_ime_prefs_stable"
+        const val DEFAULT_UPDATE_REPO = "huuhuy1994/ColorOS17Keyboard"
+
+        /** Data written while typing. None of it changes how the keyboard looks. */
+        fun affectsAppearance(key: String?): Boolean = when {
+            key == null -> true
+            key in setOf(
+                "last_ime_hw_blur_active", "learned_words_v2", "learned_bigrams_v1", "recent_emojis",
+                "pinned_clips", "quick_phrases_raw", "shortcuts_raw", "floating_offset_x", "vietnamese_method",
+                "github_update_repo", "gemini_api_key", "_migrated_to_stable"
+            ) -> false
+            key.startsWith("stat_") || key.startsWith("app_lang_") -> false
+            else -> true
+        }
     }
 }

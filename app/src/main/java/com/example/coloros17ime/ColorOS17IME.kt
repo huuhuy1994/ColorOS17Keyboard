@@ -18,6 +18,7 @@ import android.view.Gravity
 import android.view.KeyEvent
 import android.view.View
 import android.view.WindowManager
+import java.text.BreakIterator
 import java.util.function.Consumer
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputConnection
@@ -39,7 +40,11 @@ import com.example.coloros17ime.core.stats.TypingStatsTracker
 import com.example.coloros17ime.core.haptic.HapticFeedbackEngine
 import com.example.coloros17ime.core.sound.GlassSoundEngine
 import com.example.coloros17ime.core.voice.VoiceInputController
+import com.example.coloros17ime.ui.keyboard.EmojiSearchController
+import com.example.coloros17ime.ui.keyboard.FieldKind
+import com.example.coloros17ime.ui.keyboard.KeyboardMetrics
 import com.example.coloros17ime.ui.keyboard.KeyboardMode
+import com.example.coloros17ime.ui.keyboard.KeyboardViewState
 import com.example.coloros17ime.ui.keyboard.LiquidGlassKeyboardView
 import com.example.coloros17ime.ui.keyboard.OverlayPanelController
 import com.example.coloros17ime.ui.keyboard.SuggestionStripController
@@ -47,6 +52,7 @@ import com.example.coloros17ime.ui.keyboard.ToolbarController
 import com.example.coloros17ime.ui.settings.SettingsActivity
 import com.example.coloros17ime.ui.theme.FrostedGlassDrawable
 import com.example.coloros17ime.ui.theme.LiquidGlassBackdropDrawable
+import com.example.coloros17ime.ui.theme.GlassPalette
 import com.example.coloros17ime.ui.theme.GlassThemeEngine
 import com.example.coloros17ime.ui.theme.WallpaperFrostManager
 
@@ -74,13 +80,30 @@ class ColorOS17IME : InputMethodService(),
     private lateinit var toolbar: ToolbarController
     private lateinit var suggestions: SuggestionStripController
     private lateinit var overlayPanel: OverlayPanelController
+    private lateinit var emojiSearch: EmojiSearchController
+    private lateinit var stripRow: View
+    private lateinit var emojiSearchRow: View
+
+    private var metrics: KeyboardMetrics? = null
+    private var palette: GlassPalette? = null
 
     private var keyboardMode: KeyboardMode = KeyboardMode.QWERTY
     private var isShifted = false
     private var isCapsLock = false
+    private var isShiftHeld = false
     private var isPasswordField = false
     private var isEditorIncognito = false
+    private var fieldKind = FieldKind.TEXT
+    /** Editor without text support of its own (terminals, some games): it only understands key events. */
+    private var isRawKeyField = false
+    private var editorInputType = 0
     private var currentImeAction = EditorInfo.IME_ACTION_NONE
+    private var customActionId = 0
+    /** A suggestion was just inserted with a trailing space; punctuation typed next takes its place. */
+    private var suggestionSpacePending = false
+    /** Where the space-bar trackpad has moved the cursor, ahead of the editor's own reports. */
+    private var trackpadPosition = -1
+    private var trackpadLastMs = 0L
     private var currentAppPackage: String? = null
     private var lastSpaceTapTime = 0L
     private var lastShiftTapTime = 0L
@@ -97,6 +120,8 @@ class ColorOS17IME : InputMethodService(),
     private var currentSelEnd: Int = -1
     private var lastComposingMutationMs: Long = 0L
     private var editorHasComposingSpan: Boolean = false
+    /** This editor was caught dropping the composing span; never rely on the span in it again. */
+    private var editorDropsSpans: Boolean = false
     private var activeVoicePartial: String = ""
     private var voiceNeedsLeadingSpace: Boolean = false
 
@@ -106,10 +131,6 @@ class ColorOS17IME : InputMethodService(),
     private val t9DigitBuffer = StringBuilder()
     private val clipboardHistory = ArrayList<String>(14)
 
-    private val otpRegex = Regex("\\b\\d{4,8}\\b")
-    private val urlRegex = Regex("https?://\\S+", RegexOption.IGNORE_CASE)
-    private val emailRegex = Regex("[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}")
-    private val phoneRegex = Regex("(?:\\+84|0)[35789]\\d{8}\\b")
 
     private val isIncognitoEffective: Boolean
         get() = prefs.incognitoMode || isEditorIncognito
@@ -120,6 +141,20 @@ class ColorOS17IME : InputMethodService(),
             try {
                 refreshAllUi()
             } catch (_: Throwable) {
+            }
+        }
+    }
+
+    /** The user tapped elsewhere right after a letter: let go of the word that was being typed. */
+    private val verifyComposingRunnable = Runnable {
+        val ic = currentInputConnection
+        if (ic != null && composingWord.isNotEmpty() && SystemClock.uptimeMillis() - lastComposingMutationMs >= 200L) {
+            val before = ic.getTextBeforeCursor(composingWord.length, 0)?.toString()
+            if (before != null && before != composingWord.toString()) {
+                ic.finishComposingText()
+                editorHasComposingSpan = false
+                clearComposingState()
+                if (::suggestions.isInitialized && suggestions.isShowingWords) suggestions.hide()
             }
         }
     }
@@ -142,7 +177,8 @@ class ColorOS17IME : InputMethodService(),
     }
 
     private val prefListener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
-        if (key == "last_ime_hw_blur_active") return@OnSharedPreferenceChangeListener
+        // Learned words, statistics and recent emoji are saved while typing; redrawing for them caused hitches
+        if (!KeyboardPrefs.affectsAppearance(key)) return@OnSharedPreferenceChangeListener
         uiHandler.removeCallbacks(refreshUiRunnable)
         uiHandler.post(refreshUiRunnable)
     }
@@ -170,7 +206,7 @@ class ColorOS17IME : InputMethodService(),
     }
 
     override fun onDestroy() {
-        uiHandler.removeCallbacks(refreshUiRunnable)
+        uiHandler.removeCallbacksAndMessages(null)
         prefs.unregisterListener(prefListener)
         try {
             clipboardManagerRef?.removePrimaryClipChangedListener(primaryClipChangedListener)
@@ -190,6 +226,14 @@ class ColorOS17IME : InputMethodService(),
         super.onDestroy()
     }
 
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        if (::keyboardView.isInitialized) keyboardView.cancelAllTouches()
+        super.onConfigurationChanged(newConfig)
+        // The framework may keep the old view after a rotation; its sizes must follow the new window
+        uiHandler.removeCallbacks(refreshUiRunnable)
+        uiHandler.post(refreshUiRunnable)
+    }
+
     override fun onEvaluateFullscreenMode(): Boolean = false
 
     override fun onEvaluateInputViewShown(): Boolean {
@@ -206,12 +250,15 @@ class ColorOS17IME : InputMethodService(),
         bottomNavSpacer = root.findViewById(R.id.bottom_nav_spacer)
         keyboardView = root.findViewById(R.id.liquid_glass_keyboard_view)
         keyboardView.callback = this
+        keyboardView.popupHost = root
+        stripRow = root.findViewById(R.id.toolbar_row)
+        emojiSearchRow = root.findViewById(R.id.emoji_search_row)
 
         GlassThemeEngine.initImeWindowForBlur(window?.window)
         installBottomNavInsetGuards(root)
         root.addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
             override fun onViewAttachedToWindow(v: View) {
-                v.post { applyWindowFrostedBlurNow() }
+                v.post { applyWindowFrostedBlurNow(force = true) }
             }
             override fun onViewDetachedFromWindow(v: View) {}
         })
@@ -243,21 +290,41 @@ class ColorOS17IME : InputMethodService(),
             onGrabContextText = { grabContextTextForTool() },
             onReplaceContextText = { newText, wasSel, origLen -> replaceContextTextFromTool(newText, wasSel, origLen) },
             onGrabClipboardText = { grabLatestClipboardText() },
-            onCopyText = { text -> copyTextToClipboard(text) }
+            onCopyText = { text -> copyTextToClipboard(text) },
+            onSearchEmoji = { emojiSearch.open() }
+        )
+
+        emojiSearch = EmojiSearchController(
+            context = this,
+            rootView = root,
+            prefs = prefs,
+            engineConfig = { currentEngineConfig() },
+            onPick = { emoji ->
+                onHaptic(HapticFeedbackEngine.Intensity.LETTER)
+                if (!isIncognitoEffective) prefs.recordRecentEmoji(emoji)
+                currentInputConnection?.commitText(emoji, 1)
+            },
+            onOpenChanged = { open ->
+                // The search needs letters, even when the user normally types on the T9 pad
+                keyboardMode = if (open) KeyboardMode.QWERTY else baseKeyboardMode(fieldKind)
+                isShifted = false
+                refreshKeys()
+                if (!open) updateAutoCapitalization()
+            }
         )
 
         toolbar = ToolbarController(
             context = this,
             rootView = root,
             prefs = prefs,
-            onCycleInputMode = {
-                onHaptic(HapticFeedbackEngine.Intensity.SPECIAL)
-                voiceController.stopListening()
-                commitComposing()
-                val nextMode = (prefs.inputMode + 1) % 3
-                prefs.inputMode = nextMode
-                if (prefs.perAppLanguage) prefs.setAppInputMode(currentAppPackage, nextMode)
-                refreshAllUi()
+            onToggleLanguage = {
+                switchInputMode(if (prefs.inputMode == 2) prefs.vietnameseMethod else 2)
+            },
+            onCycleTypingMethod = {
+                val next = if (prefs.inputMode == 2) prefs.vietnameseMethod else 1 - prefs.vietnameseMethod
+                prefs.vietnameseMethod = next
+                switchInputMode(next)
+                Toast.makeText(this, if (next == 1) "Tiếng Việt kiểu VNI" else "Tiếng Việt kiểu Telex", Toast.LENGTH_SHORT).show()
             },
             onToggleEmoji = {
                 onHaptic(HapticFeedbackEngine.Intensity.SPECIAL)
@@ -291,8 +358,14 @@ class ColorOS17IME : InputMethodService(),
             onCycleLayoutMode = {
                 onHaptic(HapticFeedbackEngine.Intensity.SPECIAL)
                 commitComposing()
-                prefs.layoutMode = (prefs.layoutMode + 1) % 6
-                keyboardMode = if (prefs.layoutMode == 5) KeyboardMode.T9 else KeyboardMode.QWERTY
+                if (isLandscape) {
+                    prefs.landscapeSplit = !prefs.landscapeSplit
+                } else {
+                    prefs.layoutMode = (prefs.layoutMode + 1) % 6
+                }
+                if (keyboardMode == KeyboardMode.QWERTY || keyboardMode == KeyboardMode.T9) {
+                    keyboardMode = baseKeyboardMode(fieldKind)
+                }
                 refreshAllUi()
             },
             onToggleIncognito = {
@@ -324,7 +397,8 @@ class ColorOS17IME : InputMethodService(),
             onHideKeyboard = {
                 voiceController.stopListening()
                 overlayPanel.close()
-                keyboardView.dismissPopup()
+                emojiSearch.close()
+                keyboardView.cancelAllTouches()
                 requestHideSelf(0)
             },
             onQuickCommand = { action -> handleQuickAction(action) },
@@ -344,6 +418,7 @@ class ColorOS17IME : InputMethodService(),
                 val ic = currentInputConnection
                 if (ic != null) {
                     replaceComposingWithCommittedText(ic, "$chosen ", composingWord.toString())
+                    suggestionSpacePending = true
                 }
                 recordCommittedContext(chosen)
                 DictionaryManager.recordLearnedWordDebounced(chosen, prev, prefs, isPasswordField || isIncognitoEffective)
@@ -391,16 +466,60 @@ class ColorOS17IME : InputMethodService(),
         ViewCompat.requestApplyInsets(root)
     }
 
+    private val isLandscape: Boolean
+        get() = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+
+    private fun baseKeyboardMode(kind: FieldKind): KeyboardMode = when {
+        kind == FieldKind.NUMBER || kind == FieldKind.PHONE || kind == FieldKind.DATE_TIME -> KeyboardMode.NUMPAD
+        prefs.layoutMode == 5 && !isLandscape -> KeyboardMode.T9
+        else -> KeyboardMode.QWERTY
+    }
+
+    private fun switchInputMode(mode: Int) {
+        onHaptic(HapticFeedbackEngine.Intensity.SPECIAL)
+        voiceController.stopListening()
+        commitComposing()
+        prefs.inputMode = mode
+        if (mode != 2) prefs.vietnameseMethod = mode
+        if (prefs.perAppLanguage) prefs.setAppInputMode(currentAppPackage, mode)
+        refreshAllUi()
+    }
+
+    private fun computeMetrics(): KeyboardMetrics {
+        val density = resources.displayMetrics.density
+        return KeyboardMetrics.compute(
+            windowHeightDp = getWindowHeightPx() / density,
+            isLandscape = isLandscape,
+            preferredKeyHeightDp = prefs.keyHeightDp,
+            preferredBottomSpacerDp = prefs.bottomSpacerDp,
+            // VNI types its accents with digits, so it always needs them within reach
+            wantNumberRow = prefs.showNumberRow || prefs.inputMode == 1,
+            wantNumberRowLandscape = prefs.landscapeNumberRow || prefs.inputMode == 1,
+            wantQuickRow = prefs.showQuickActionRow && !isPasswordField,
+            landscapeSharePct = prefs.landscapeHeightPct,
+            navigationBarDp = navigationButtonsPx() / density
+        )
+    }
+
+    /** Height of a real button bar at the bottom; 0 with gesture navigation. */
+    private fun navigationButtonsPx(): Int = try {
+        ViewCompat.getRootWindowInsets(rootView)
+            ?.getInsets(WindowInsetsCompat.Type.tappableElement())?.bottom ?: 0
+    } catch (_: Throwable) {
+        0
+    }
+
+    private fun setHeight(view: View, heightPx: Int) {
+        val lp = view.layoutParams ?: return
+        if (lp.height != heightPx) {
+            lp.height = heightPx
+            view.layoutParams = lp
+        }
+    }
+
     private fun applyBottomSafeSpacer() {
         if (!::bottomNavSpacer.isInitialized) return
-        val isLandscape = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
-        val targetDp = if (isLandscape) (prefs.bottomSpacerDp * 0.5f).coerceAtLeast(10f) else prefs.bottomSpacerDp.toFloat()
-        val resolvedPx = dpToPx(targetDp)
-        val lp = bottomNavSpacer.layoutParams
-        if (lp.height != resolvedPx) {
-            lp.height = resolvedPx
-            bottomNavSpacer.layoutParams = lp
-        }
+        setHeight(bottomNavSpacer, dpToPx(computeMetrics().bottomSpacerDp))
     }
 
     override fun onUpdateSelection(
@@ -436,7 +555,11 @@ class ColorOS17IME : InputMethodService(),
 
         if (candidatesStart >= 0 && candidatesEnd > candidatesStart) {
             editorHasComposingSpan = true
-        } else if (candidatesStart == -1 && candidatesEnd == -1 && elapsedSinceEdit >= 120L) {
+            editorDropsSpans = false
+        } else if (candidatesStart == -1 && candidatesEnd == -1 &&
+            (elapsedSinceEdit >= 120L || (editorHasComposingSpan && composingWord.isNotEmpty() && isCurrentCursor(newSelEnd)))
+        ) {
+            if (composingWord.isNotEmpty() && editorHasComposingSpan) editorDropsSpans = true
             editorHasComposingSpan = false
         }
 
@@ -460,8 +583,12 @@ class ColorOS17IME : InputMethodService(),
 
         if (!composingDroppedByEditor && !cursorOutsideComposing) return
 
-        // Ignore transient in-flight Binder callbacks during rapid multi-touch typing
-        if (elapsedSinceEdit < 160L) return
+        // A report this soon may describe an earlier keystroke. Look again once the editor has settled.
+        if (elapsedSinceEdit < 160L) {
+            uiHandler.removeCallbacks(verifyComposingRunnable)
+            uiHandler.postDelayed(verifyComposingRunnable, 220L)
+            return
+        }
 
         val before = currentInputConnection?.getTextBeforeCursor(composingWord.length, 0)?.toString()
         // If editor (e.g. ColorOS Settings Search COUIEditText) dropped the composing span while
@@ -486,6 +613,17 @@ class ColorOS17IME : InputMethodService(),
         }
     }
 
+    /**
+     * Tells a late report about an earlier edit from a current one. Some ColorOS search fields drop the
+     * composing span the moment text is set; missing that doubled the letters when typing fast.
+     */
+    private fun isCurrentCursor(reportedEnd: Int): Boolean = try {
+        val text = currentInputConnection?.getExtractedText(android.view.inputmethod.ExtractedTextRequest(), 0)
+        text != null && text.startOffset + text.selectionEnd == reportedEnd
+    } catch (_: Throwable) {
+        false
+    }
+
     override fun onStartInputView(info: EditorInfo?, restarting: Boolean) {
         super.onStartInputView(info, restarting)
         currentSelStart = info?.initialSelStart ?: -1
@@ -495,6 +633,10 @@ class ColorOS17IME : InputMethodService(),
         clearComposingState()
         clearUndoAndGlide()
         voiceController.stopListening()
+        suggestionSpacePending = false
+        trackpadPosition = -1
+        isShiftHeld = false
+        editorDropsSpans = false
         if (::overlayPanel.isInitialized) overlayPanel.close()
 
         currentAppPackage = info?.packageName
@@ -508,22 +650,49 @@ class ColorOS17IME : InputMethodService(),
         val inputClass = inputType and InputType.TYPE_MASK_CLASS
         val variation = inputType and InputType.TYPE_MASK_VARIATION
 
-        isPasswordField = variation in setOf(
-            InputType.TYPE_TEXT_VARIATION_PASSWORD,
-            InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD,
-            InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD
-        )
-        isEditorIncognito = ((info?.imeOptions ?: 0) and EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING) != 0
-        currentImeAction = (info?.imeOptions ?: 0) and EditorInfo.IME_MASK_ACTION
-
-        keyboardMode = when {
-            inputClass == InputType.TYPE_CLASS_NUMBER || inputClass == InputType.TYPE_CLASS_PHONE -> KeyboardMode.NUMPAD
-            prefs.layoutMode == 5 -> KeyboardMode.T9
-            else -> KeyboardMode.QWERTY
+        editorInputType = inputType
+        // The variation bits mean different things per class: 0x10 is "URI" for text but "PIN" for numbers
+        isPasswordField = when (inputClass) {
+            InputType.TYPE_CLASS_TEXT -> variation in setOf(
+                InputType.TYPE_TEXT_VARIATION_PASSWORD,
+                InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD,
+                InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD
+            )
+            InputType.TYPE_CLASS_NUMBER -> variation == InputType.TYPE_NUMBER_VARIATION_PASSWORD
+            else -> false
         }
+        fieldKind = when (inputClass) {
+            InputType.TYPE_CLASS_NUMBER -> FieldKind.NUMBER
+            InputType.TYPE_CLASS_PHONE -> FieldKind.PHONE
+            InputType.TYPE_CLASS_DATETIME -> FieldKind.DATE_TIME
+            InputType.TYPE_CLASS_TEXT -> when (variation) {
+                InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS,
+                InputType.TYPE_TEXT_VARIATION_WEB_EMAIL_ADDRESS -> FieldKind.EMAIL
+                InputType.TYPE_TEXT_VARIATION_URI -> FieldKind.URL
+                else -> FieldKind.TEXT
+            }
+            else -> FieldKind.TEXT
+        }
+        isRawKeyField = inputType == InputType.TYPE_NULL
+
+        val imeOptions = info?.imeOptions ?: 0
+        isEditorIncognito = (imeOptions and EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING) != 0
+        // A chat box may declare "Send" and still want Enter to start a new line. Ignoring that flag
+        // made Enter send half-written messages.
+        currentImeAction = if ((imeOptions and EditorInfo.IME_FLAG_NO_ENTER_ACTION) != 0) {
+            EditorInfo.IME_ACTION_NONE
+        } else {
+            imeOptions and EditorInfo.IME_MASK_ACTION
+        }
+        customActionId = if (info?.actionLabel != null && (imeOptions and EditorInfo.IME_FLAG_NO_ENTER_ACTION) == 0) info.actionId else 0
+
+        if (::emojiSearch.isInitialized) emojiSearch.close()
+        keyboardMode = baseKeyboardMode(fieldKind)
 
         if (::rootView.isInitialized) {
             refreshAllUi()
+            // Suggestions and Undo belong to the previous field
+            suggestions.hide()
             if (isIncognitoEffective) {
                 suggestions.showIncognitoBanner()
             } else {
@@ -544,14 +713,15 @@ class ColorOS17IME : InputMethodService(),
         super.onFinishInputView(finishingInput)
         finalizeVoicePartialIfAny()
         voiceController.stopListening()
-        if (::keyboardView.isInitialized) keyboardView.dismissPopup()
+        if (::keyboardView.isInitialized) keyboardView.cancelAllTouches()
         if (::overlayPanel.isInitialized) overlayPanel.close()
+        if (::emojiSearch.isInitialized) emojiSearch.close()
         commitComposing()
         DictionaryManager.flushLearnedWords(prefs)
         TypingStatsTracker.flushToPrefs(prefs)
     }
 
-    private fun applyWindowFrostedBlurNow() {
+    private fun applyWindowFrostedBlurNow(force: Boolean = false) {
         if (!::rootView.isInitialized) return
         val wallpaper = WallpaperFrostManager.loadWallpaper(this)
         val prevHw = prefs.lastImeHwBlurActive
@@ -560,7 +730,8 @@ class ColorOS17IME : InputMethodService(),
             prefs = prefs,
             incognitoActive = isIncognitoEffective,
             hasWallpaper = wallpaper != null,
-            hardwareBlurActive = prevHw
+            hardwareBlurActive = prevHw,
+            isLandscape = isLandscape
         )
         val topCorner = dpToPx(26f).toFloat()
         val hwActive = GlassThemeEngine.configureFrostedImeWindow(
@@ -569,7 +740,8 @@ class ColorOS17IME : InputMethodService(),
             keyboardRoot = rootView,
             palette = provisionalPalette,
             topCornerPx = topCorner,
-            blurStrength = prefs.glassBlurRadius
+            blurStrength = prefs.glassBlurRadius,
+            force = force
         )
         if (prefs.lastImeHwBlurActive != hwActive) {
             prefs.lastImeHwBlurActive = hwActive
@@ -582,7 +754,7 @@ class ColorOS17IME : InputMethodService(),
     private fun refreshAllUi() {
         val wallpaper = WallpaperFrostManager.loadWallpaper(this)
         val topCorner = dpToPx(26f).toFloat()
-        val isFloating = prefs.layoutMode == 4
+        val isFloating = prefs.layoutMode == 4 && !isLandscape
         val botCorner = if (isFloating) topCorner else 0f
         val blurStrength = prefs.glassBlurRadius
 
@@ -591,7 +763,8 @@ class ColorOS17IME : InputMethodService(),
             prefs = prefs,
             incognitoActive = isIncognitoEffective,
             hasWallpaper = wallpaper != null,
-            hardwareBlurActive = prefs.lastImeHwBlurActive
+            hardwareBlurActive = prefs.lastImeHwBlurActive,
+            isLandscape = isLandscape
         )
         val hwActive = GlassThemeEngine.configureFrostedImeWindow(
             context = this,
@@ -609,8 +782,12 @@ class ColorOS17IME : InputMethodService(),
             prefs = prefs,
             incognitoActive = isIncognitoEffective,
             hasWallpaper = wallpaper != null,
-            hardwareBlurActive = hwActive
+            hardwareBlurActive = hwActive,
+            isLandscape = isLandscape
         )
+        this.palette = palette
+        val m = computeMetrics()
+        metrics = m
         rootView.post { applyWindowFrostedBlurNow() }
 
         // Layer 0: Translucent Liquid Glass refraction + frosted scatter + optional user wallpaper
@@ -637,40 +814,63 @@ class ColorOS17IME : InputMethodService(),
         )
         keyboardContent.invalidate()
 
-        toolbar.updateLabels()
-        toolbar.applyTheme(palette, isPasswordField, isIncognitoEffective)
+        toolbar.updateLabels(isLandscape)
+        toolbar.applyTheme(palette, m.showQuickRow, isIncognitoEffective)
         suggestions.applyTheme(palette, resources.displayMetrics.density)
+        suggestions.setWide(getWindowWidthPx() / resources.displayMetrics.density >= 640f)
         overlayPanel.applyTheme(palette, isIncognitoEffective)
-        applyLayoutGeometry()
-        applyBottomSafeSpacer()
+        emojiSearch.applyTheme(palette)
 
+        val padH = dpToPx(5f)
+        keyboardContent.setPadding(padH, dpToPx(m.topPaddingDp), padH, dpToPx(m.bottomPaddingDp))
+        setHeight(stripRow, dpToPx(m.stripHeightDp))
+        setHeight(emojiSearchRow, dpToPx(m.stripHeightDp))
+        setHeight(bottomNavSpacer, dpToPx(m.bottomSpacerDp))
+        applyLayoutGeometry()
+        refreshKeys()
+    }
+
+    /** Redraws only the keys. Enough after ?123, a language switch or a new Enter action. */
+    private fun refreshKeys() {
+        val p = palette ?: return
+        val m = metrics ?: return
+        keyboardView.updateShiftState(isShifted, isCapsLock)
         keyboardView.configure(
-            palette = palette,
-            keyboardMode = keyboardMode,
-            showNumberRow = prefs.showNumberRow,
-            showSubHints = prefs.showSubHints,
-            flickUpSubHintEnabled = prefs.flickUpSubHintEnabled,
-            glideTypingEnabled = prefs.glideTypingEnabled,
-            isSplitMode = prefs.layoutMode == 3,
-            isShifted = isShifted,
-            isCapsLock = isCapsLock,
-            showKeyPreview = prefs.showKeyPreview,
-            isPasswordField = isPasswordField,
-            inputMode = prefs.inputMode,
-            imeAction = currentImeAction,
-            keyHeightDp = prefs.keyHeightDp,
-            keyCornerDp = prefs.keyCornerDp,
-            keyFontSp = prefs.keyFontSp,
-            keyFontStyle = prefs.keyFontStyle,
-            longPressDelayMs = prefs.longPressDelayMs
+            KeyboardViewState(
+                palette = p,
+                metrics = m,
+                mode = keyboardMode,
+                field = if (emojiSearch.isOpen) FieldKind.TEXT else fieldKind,
+                showSubHints = prefs.showSubHints,
+                flickUpSubHintEnabled = prefs.flickUpSubHintEnabled,
+                glideTypingEnabled = prefs.glideTypingEnabled,
+                isSplit = if (isLandscape) prefs.landscapeSplit else prefs.layoutMode == 3,
+                showKeyPreview = prefs.showKeyPreview,
+                isPasswordField = isPasswordField,
+                spaceLabel = spaceBarLabel(),
+                imeAction = if (emojiSearch.isOpen) EditorInfo.IME_ACTION_DONE else currentImeAction,
+                keyCornerDp = prefs.keyCornerDp,
+                keyFontSp = prefs.keyFontSp,
+                keyFontStyle = prefs.keyFontStyle,
+                longPressDelayMs = prefs.longPressDelayMs
+            )
         )
+    }
+
+    private fun spaceBarLabel(): String {
+        val language = when (prefs.inputMode) {
+            0 -> "Tiếng Việt · Telex"
+            1 -> "Tiếng Việt · VNI"
+            else -> "English"
+        }
+        return if (isIncognitoEffective) "Ẩn danh · $language" else language
     }
 
     private fun applyLayoutGeometry() {
         val screenWidth = getWindowWidthPx()
         val lp = (keysWrapper.layoutParams as? LinearLayout.LayoutParams) ?: return
         rootView.translationX = 0f
-        when (prefs.layoutMode) {
+        when (if (isLandscape) 0 else prefs.layoutMode) {
             1 -> { lp.width = (screenWidth * 0.84f).toInt(); lp.gravity = Gravity.START }
             2 -> { lp.width = (screenWidth * 0.84f).toInt(); lp.gravity = Gravity.END }
             4 -> {
@@ -689,6 +889,15 @@ class ColorOS17IME : InputMethodService(),
             wm.currentWindowMetrics.bounds.width()
         } else {
             resources.displayMetrics.widthPixels
+        }
+    }
+
+    private fun getWindowHeightPx(): Int {
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            val wm = getSystemService(Context.WINDOW_SERVICE) as WindowManager
+            wm.currentWindowMetrics.bounds.height()
+        } else {
+            resources.displayMetrics.heightPixels
         }
     }
 
@@ -811,7 +1020,7 @@ class ColorOS17IME : InputMethodService(),
         keyUnitWidth: Float
     ) {
         val ic = currentInputConnection ?: return
-        commitComposing()
+        if (!emojiSearch.isOpen) commitComposing()
         val includeEn = prefs.dualLanguageSuggestions || prefs.inputMode == 2
         val candidates = GlideTypingDecoder.decode(
             visitedKeys = visitedKeys,
@@ -819,9 +1028,15 @@ class ColorOS17IME : InputMethodService(),
             keyCenters = keyCenters,
             candidatesPlainToWord = DictionaryManager.getGlideCandidateSnapshot(includeEnglish = includeEn),
             keyUnitWidth = keyUnitWidth,
-            limit = 3
-        )
+            limit = 3,
+            frequencyOf = DictionaryManager::wordFrequency,
+            contextWords = DictionaryManager.contextWordsAfter(lastCommittedWord, prefs.getLearnedBigrams())
+        ).map { VietnameseInputEngine.applyToneStyle(it, prefs.newStyleTone) }.distinct()
         if (candidates.isEmpty()) return
+        if (emojiSearch.isOpen) {
+            emojiSearch.appendWord(candidates.first())
+            return
+        }
 
         val topRaw = candidates.first()
         val topWord = if (isShifted || isCapsLock) {
@@ -829,12 +1044,13 @@ class ColorOS17IME : InputMethodService(),
         } else topRaw
 
         val before = ic.getTextBeforeCursor(2, 0)?.toString().orEmpty()
-        val prefix = if (before.isNotEmpty() && !before.last().isWhitespace()) " " else ""
+        val prefix = if (before.isNotEmpty() && !before.last().isWhitespace() && before.last() !in OPENING_CHARS) " " else ""
         val inserted = prefix + topWord
         ic.commitText(inserted, 1)
 
         val prev = lastCommittedWord
-        lastCommittedWord = topWord
+        recordCommittedContext(topWord)
+        suggestionSpacePending = false
         lastGlideCommittedWord = topWord
         lastGlideTotalLen = inserted.length
         pendingUndo = UndoState.GlideCommitted(inserted.length, topWord)
@@ -867,43 +1083,142 @@ class ColorOS17IME : InputMethodService(),
         }
     }
 
-    override fun onSpaceTrackpadStep(direction: Int) {
+    override fun onSpaceTrackpadStep(steps: Int) {
+        if (emojiSearch.isOpen) return
         clearUndoAndGlide()
         commitComposing()
-        sendDownUpKeyEvents(if (direction > 0) KeyEvent.KEYCODE_DPAD_RIGHT else KeyEvent.KEYCODE_DPAD_LEFT)
+        moveCursorBy(steps)
     }
 
+    /**
+     * Moves the cursor by whole visible characters (an emoji or a letter with accents is one step).
+     * Arrow keys are only a fallback: at the ends of the text they move the focus out of the field.
+     */
+    private fun moveCursorBy(steps: Int) {
+        val ic = currentInputConnection ?: return
+        if (steps == 0) return
+        val now = SystemClock.uptimeMillis()
+        val count = kotlin.math.abs(steps)
+        val nearby = (if (steps < 0) ic.getTextBeforeCursor(count * 12, 0) else ic.getTextAfterCursor(count * 12, 0))?.toString()
+        if (nearby != null && nearby.isEmpty()) return
+
+        // The editor reports positions late; while dragging, trust our own count instead
+        val known = if (trackpadPosition >= 0 && now - trackpadLastMs < 700L) {
+            trackpadPosition
+        } else if (currentSelStart >= 0 && currentSelEnd >= 0) {
+            if (steps < 0) minOf(currentSelStart, currentSelEnd) else maxOf(currentSelStart, currentSelEnd)
+        } else -1
+
+        if (known < 0 || nearby == null) {
+            val key = if (steps < 0) KeyEvent.KEYCODE_DPAD_LEFT else KeyEvent.KEYCODE_DPAD_RIGHT
+            repeat(if (nearby != null) minOf(count, nearby.length) else count) { sendDownUpKeyEvents(key) }
+            return
+        }
+        val target = known + if (steps < 0) -charsInGraphemes(nearby, count, fromEnd = true) else charsInGraphemes(nearby, count, fromEnd = false)
+        trackpadPosition = target.coerceAtLeast(0)
+        trackpadLastMs = now
+        ic.setSelection(trackpadPosition, trackpadPosition)
+        currentSelStart = trackpadPosition
+        currentSelEnd = trackpadPosition
+    }
+
+    /** Length in chars of [count] visible characters at one end of [text]. */
+    private fun charsInGraphemes(text: String, count: Int, fromEnd: Boolean): Int {
+        val boundary = BreakIterator.getCharacterInstance()
+        boundary.setText(text)
+        if (fromEnd) {
+            var pos = boundary.last()
+            repeat(count) {
+                val previous = boundary.previous()
+                if (previous == BreakIterator.DONE) return text.length
+                pos = previous
+            }
+            return text.length - pos
+        }
+        var pos = boundary.first()
+        repeat(count) {
+            val next = boundary.next()
+            if (next == BreakIterator.DONE) return text.length
+            pos = next
+        }
+        return pos
+    }
+
+    override fun onSpaceLongPress() {
+        try {
+            (getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager).showInputMethodPicker()
+        } catch (_: Throwable) {
+        }
+    }
+
+    override fun onShiftHold(active: Boolean) {
+        isShiftHeld = active
+        isShifted = active || isCapsLock
+        keyboardView.updateShiftState(isShifted, isCapsLock)
+    }
+
+    /** One-shot Shift ends after one letter, unless Shift is still being held down. */
+    private fun consumeOneShotShift() {
+        if (isShifted && !isCapsLock && !isShiftHeld && !isAllCapsField) {
+            isShifted = false
+            keyboardView.updateShiftState(false, false)
+        }
+    }
+
+    private val isAllCapsField: Boolean
+        get() = prefs.autoCap && (editorInputType and InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS) != 0 &&
+            (editorInputType and InputType.TYPE_MASK_CLASS) == InputType.TYPE_CLASS_TEXT
+
     override fun onBackspaceSwipeDelete(wholeWord: Boolean) {
+        if (emojiSearch.handleKey("DEL")) return
         if (wholeWord) deleteWholeWord() else deleteOneUnit()
     }
 
-    override fun onBackspaceRepeatDelete() = deleteOneUnit()
+    override fun onBackspaceRepeatDelete(repeatCount: Int) {
+        if (emojiSearch.handleKey("DEL")) return
+        if (repeatCount > LiquidGlassKeyboardView.WORD_DELETE_AFTER) deleteWholeWord() else deleteOneUnit()
+    }
 
     override fun onFlickUpSubHint(text: String) {
+        if (emojiSearch.isOpen) return
         clearUndoAndGlide()
         commitComposing()
+        takeBackSuggestionSpace(text.firstOrNull())
         currentInputConnection?.commitText(text, 1)
         TypingStatsTracker.recordKeystroke(isPasswordField || isIncognitoEffective)
         if (text == "=") checkInlineCalculator()
-        if (isShifted && !isCapsLock) {
-            isShifted = false
-            keyboardView.updateShiftState(false, false)
-        }
+        consumeOneShotShift()
     }
 
     override fun onLongPressVariantSelected(text: String) {
+        if (emojiSearch.isOpen) return
         clearUndoAndGlide()
-        commitComposing()
-        currentInputConnection?.commitText(text, 1)
-        if (text == "=") checkInlineCalculator()
-        DictionaryManager.recordLearnedWordDebounced(text, lastCommittedWord, prefs, isPasswordField || isIncognitoEffective)
-        if (isShifted && !isCapsLock) {
-            isShifted = false
-            keyboardView.updateShiftState(false, false)
+        val ic = currentInputConnection
+        val continuesWord = text.length == 1 && (text[0].isLetter() || (text == "'" && prefs.inputMode == 2 && composingWord.isNotEmpty()))
+        if (text.length == 1 && text[0].isDigit() && prefs.inputMode == 1 && composingWord.isNotEmpty()) {
+            // VNI: a digit is a tone key wherever it is typed from
+            handleCharacterKey(text)
+            return
         }
+        if (ic != null && continuesWord && usesComposing) {
+            // "ti" + long press "ế" + "ng" is one word, so it keeps its suggestions and later tone keys
+            appendToComposing(ic, composingWord.toString() + text, text[0])
+        } else {
+            commitComposing()
+            takeBackSuggestionSpace(text.firstOrNull())
+            ic?.commitText(text, 1)
+            if (text == "=") checkInlineCalculator()
+            if (text in setOf(".", "!", "?")) updateAutoCapitalization()
+        }
+        consumeOneShotShift()
     }
 
     override fun onKeyTap(code: String) {
+        if (emojiSearch.isOpen && code != "SHIFT" && !code.startsWith("SYM") && code != "ABC") {
+            if (emojiSearch.handleKey(code)) consumeOneShotShift()
+            return
+        }
+        trackpadPosition = -1
         if (voiceController.isListening) {
             finalizeVoicePartialIfAny()
             voiceController.stopListening()
@@ -931,7 +1246,7 @@ class ColorOS17IME : InputMethodService(),
                     return
                 }
 
-                val now = System.currentTimeMillis()
+                val now = SystemClock.uptimeMillis()
                 if (now - lastShiftTapTime < 300L) {
                     isCapsLock = !isCapsLock
                     isShifted = isCapsLock
@@ -944,33 +1259,48 @@ class ColorOS17IME : InputMethodService(),
             }
             "SYM" -> {
                 clearUndoAndGlide()
-                commitComposing()
+                commitComposing(allowAutoRestore = true)
                 keyboardMode = KeyboardMode.SYMBOLS
-                refreshAllUi()
+                refreshKeys()
             }
             "SYM2" -> {
                 clearUndoAndGlide()
                 commitComposing()
                 keyboardMode = KeyboardMode.SYMBOLS_EXTRA
-                refreshAllUi()
+                refreshKeys()
             }
             "ABC" -> {
                 clearUndoAndGlide()
                 commitComposing()
-                if (prefs.layoutMode == 5) prefs.layoutMode = 0
-                keyboardMode = KeyboardMode.QWERTY
+                // ABC on the T9 pad leaves T9; ABC on the symbol pages goes back to whichever pad was in use
+                if (keyboardMode == KeyboardMode.T9) prefs.layoutMode = 0
+                keyboardMode = if (keyboardMode == KeyboardMode.NUMPAD || emojiSearch.isOpen) {
+                    KeyboardMode.QWERTY
+                } else {
+                    baseKeyboardMode(FieldKind.TEXT)
+                }
                 refreshAllUi()
+                updateAutoCapitalization()
             }
             "DEL" -> deleteOneUnit()
             "SPACE" -> {
-                val now = System.currentTimeMillis()
+                val now = SystemClock.uptimeMillis()
                 val restoredOriginal = if (!expandShortcutIfMatched()) {
                     commitComposing(allowAutoRestore = true)
                 } else null
 
-                if (prefs.doubleSpacePeriod && now - lastSpaceTapTime < 300L && keyboardMode == KeyboardMode.QWERTY) {
+                val beforeSpace = ic.getTextBeforeCursor(2, 0)?.toString().orEmpty()
+                if (suggestionSpacePending && beforeSpace.endsWith(" ")) {
+                    // The suggestion already added this space
+                    suggestionSpacePending = false
+                } else if (prefs.doubleSpacePeriod && now - lastSpaceTapTime < 350L && keyboardMode == KeyboardMode.QWERTY &&
+                    fieldKind == FieldKind.TEXT && !isPasswordField &&
+                    beforeSpace.length == 2 && beforeSpace[1] == ' ' && beforeSpace[0].isLetterOrDigit()
+                ) {
+                    ic.beginBatchEdit()
                     ic.deleteSurroundingText(1, 0)
                     ic.commitText(". ", 1)
+                    ic.endBatchEdit()
                 } else {
                     ic.commitText(" ", 1)
                 }
@@ -979,8 +1309,8 @@ class ColorOS17IME : InputMethodService(),
                 if (prefs.autoSwitchAbcOnSpace &&
                     (keyboardMode == KeyboardMode.SYMBOLS || keyboardMode == KeyboardMode.SYMBOLS_EXTRA)
                 ) {
-                    keyboardMode = KeyboardMode.QWERTY
-                    refreshAllUi()
+                    keyboardMode = baseKeyboardMode(FieldKind.TEXT)
+                    refreshKeys()
                 }
                 updateAutoCapitalization()
 
@@ -999,10 +1329,14 @@ class ColorOS17IME : InputMethodService(),
                 if (prefs.autoSwitchAbcOnSpace &&
                     (keyboardMode == KeyboardMode.SYMBOLS || keyboardMode == KeyboardMode.SYMBOLS_EXTRA)
                 ) {
-                    keyboardMode = KeyboardMode.QWERTY
-                    refreshAllUi()
+                    keyboardMode = baseKeyboardMode(FieldKind.TEXT)
+                    refreshKeys()
                 }
-                if (currentImeAction != EditorInfo.IME_ACTION_NONE &&
+                if (isRawKeyField) {
+                    sendDownUpKeyEvents(KeyEvent.KEYCODE_ENTER)
+                } else if (customActionId != 0) {
+                    ic.performEditorAction(customActionId)
+                } else if (currentImeAction != EditorInfo.IME_ACTION_NONE &&
                     currentImeAction != EditorInfo.IME_ACTION_UNSPECIFIED
                 ) {
                     ic.performEditorAction(currentImeAction)
@@ -1017,6 +1351,7 @@ class ColorOS17IME : InputMethodService(),
 
     private fun handleCharacterKey(code: String) {
         val ic = currentInputConnection ?: return
+        val followsGlide = lastGlideCommittedWord != null
         clearUndoAndGlide()
         TypingStatsTracker.recordKeystroke(isPasswordField || isIncognitoEffective)
 
@@ -1037,6 +1372,7 @@ class ColorOS17IME : InputMethodService(),
                 limit = 4
             )
             val topRaw = candidates.firstOrNull() ?: t9DigitBuffer.toString()
+            suggestionSpacePending = false
             val top = if (isCapsLock) topRaw.uppercase() else if (isShifted) topRaw.replaceFirstChar { it.uppercase() } else topRaw
             val prevComp = composingWord.toString()
             wordHistoryStack.addLast(prevComp)
@@ -1056,52 +1392,42 @@ class ColorOS17IME : InputMethodService(),
         }
         val upper = isShifted || isCapsLock
         val rawChar = if (upper && code.length == 1 && code[0].isLetter()) code.uppercase()[0] else code[0]
+        takeBackSuggestionSpace(rawChar)
+        // A letter tapped right after a glided word starts a new word
+        if (followsGlide && rawChar.isLetter() && usesComposing &&
+            ic.getTextBeforeCursor(1, 0)?.lastOrNull()?.isLetterOrDigit() == true
+        ) {
+            ic.commitText(" ", 1)
+        }
 
         val isViMode = prefs.inputMode == 0 || prefs.inputMode == 1
         val engineMode = if (prefs.inputMode == 1) VietnameseInputEngine.Mode.VNI else VietnameseInputEngine.Mode.TELEX
-        val canComposeVi = isViMode && keyboardMode == KeyboardMode.QWERTY && !isPasswordField &&
+        val canComposeVi = isViMode && keyboardMode == KeyboardMode.QWERTY && usesComposing &&
             (rawChar.isLetter() ||
                 (engineMode == VietnameseInputEngine.Mode.VNI && rawChar in '0'..'9' && composingWord.isNotEmpty()) ||
                 (engineMode == VietnameseInputEngine.Mode.TELEX && prefs.telexExtended && rawChar in setOf('[', ']', '{', '}')))
 
         if (canComposeVi) {
             syncComposingWithEditorIfStale(ic)
-            val prevComp = composingWord.toString()
-            val startingNewWord = prevComp.isEmpty()
-            wordHistoryStack.addLast(prevComp)
-            rawComposingWord.append(rawChar)
             val updated = VietnameseInputEngine.processWord(
-                currentWord = prevComp,
+                currentWord = composingWord.toString(),
                 inputChar = rawChar,
                 config = currentEngineConfig()
             )
-            composingWord.clear()
-            composingWord.append(updated)
-            applyComposingText(ic, composingWord.toString(), previousComposing = prevComp, finishOrphanFirst = startingNewWord)
-            updateDynamicHitbox()
-            updateSuggestionBar()
-        } else if (prefs.inputMode == 2 && keyboardMode == KeyboardMode.QWERTY && !isPasswordField && rawChar.isLetter()) {
+            appendToComposing(ic, updated, rawChar)
+        } else if (prefs.inputMode == 2 && keyboardMode == KeyboardMode.QWERTY && usesComposing &&
+            (rawChar.isLetter() || (rawChar == '\'' && composingWord.isNotEmpty()))
+        ) {
             // English QWERTY composing for live suggestions & fuzzy correction
             syncComposingWithEditorIfStale(ic)
-            val prevComp = composingWord.toString()
-            val startingNewWord = prevComp.isEmpty()
-            wordHistoryStack.addLast(prevComp)
-            composingWord.append(rawChar)
-            rawComposingWord.append(rawChar)
-            applyComposingText(ic, composingWord.toString(), previousComposing = prevComp, finishOrphanFirst = startingNewWord)
-            updateDynamicHitbox()
-            updateSuggestionBar()
-        } else if (!isPasswordField && rawChar in setOf('@', '#', '/')) {
+            appendToComposing(ic, composingWord.toString() + rawChar, rawChar)
+        } else if (usesComposing && rawChar in SHORTCUT_CHARS && composingWord.all { it in SHORTCUT_CHARS }) {
+            // Shortcuts may start with a symbol ("@@"); inside a word the symbol simply ends the word
             syncComposingWithEditorIfStale(ic)
-            val prevComp = composingWord.toString()
-            val startingNewWord = prevComp.isEmpty()
-            wordHistoryStack.addLast(prevComp)
-            composingWord.append(rawChar)
-            rawComposingWord.append(rawChar)
-            applyComposingText(ic, composingWord.toString(), previousComposing = prevComp, finishOrphanFirst = startingNewWord)
-            updateSuggestionBar()
+            appendToComposing(ic, composingWord.toString() + rawChar, rawChar)
         } else {
             commitComposing(allowAutoRestore = true)
+            if (suggestions.isShowingWords) suggestions.hide()
             ic.beginBatchEdit()
             try {
                 if (editorHasComposingSpan) {
@@ -1119,10 +1445,31 @@ class ColorOS17IME : InputMethodService(),
             }
         }
 
-        if (isShifted && !isCapsLock) {
-            isShifted = false
-            keyboardView.updateShiftState(false, false)
-        }
+        consumeOneShotShift()
+    }
+
+    /** Fields where words are built up before they are committed. */
+    private val usesComposing: Boolean
+        get() = !isPasswordField && !isRawKeyField && fieldKind != FieldKind.EMAIL
+
+    private fun appendToComposing(ic: InputConnection, updated: String, typed: Char) {
+        val prevComp = composingWord.toString()
+        wordHistoryStack.addLast(prevComp)
+        rawComposingWord.append(typed)
+        composingWord.clear()
+        composingWord.append(updated)
+        applyComposingText(ic, updated, previousComposing = prevComp, finishOrphanFirst = prevComp.isEmpty())
+        updateDynamicHitbox()
+        updateSuggestionBar()
+    }
+
+    /** "word " + "," -> "word,": punctuation takes the place of the space a suggestion added. */
+    private fun takeBackSuggestionSpace(next: Char?) {
+        if (!suggestionSpacePending) return
+        suggestionSpacePending = false
+        if (next == null || next !in CLOSING_PUNCTUATION) return
+        val ic = currentInputConnection ?: return
+        if (ic.getTextBeforeCursor(1, 0)?.toString() == " ") ic.deleteSurroundingText(1, 0)
     }
 
     /**
@@ -1150,7 +1497,7 @@ class ColorOS17IME : InputMethodService(),
                 }
             }
             ic.setComposingText(text, 1)
-            editorHasComposingSpan = text.isNotEmpty()
+            editorHasComposingSpan = text.isNotEmpty() && !editorDropsSpans
         } finally {
             ic.endBatchEdit()
         }
@@ -1193,6 +1540,7 @@ class ColorOS17IME : InputMethodService(),
         val before = ic.getTextBeforeCursor(composingWord.length, 0)?.toString()
         if (before != null && before != composingWord.toString()) {
             ic.finishComposingText()
+            editorHasComposingSpan = false
             clearComposingState()
         }
     }
@@ -1229,13 +1577,14 @@ class ColorOS17IME : InputMethodService(),
         onHaptic(HapticFeedbackEngine.Intensity.LETTER)
         onKeySound(GlassSoundEngine.ToneType.LETTER)
         when (action) {
-            "CURSOR_LEFT" -> { commitComposing(); sendDownUpKeyEvents(KeyEvent.KEYCODE_DPAD_LEFT) }
-            "CURSOR_RIGHT" -> { commitComposing(); sendDownUpKeyEvents(KeyEvent.KEYCODE_DPAD_RIGHT) }
+            "CURSOR_LEFT" -> { commitComposing(); moveCursorBy(-1) }
+            "CURSOR_RIGHT" -> { commitComposing(); moveCursorBy(1) }
             "CMD_SELECT_ALL" -> { commitComposing(); ic.performContextMenuAction(android.R.id.selectAll) }
             "CMD_COPY" -> { commitComposing(); ic.performContextMenuAction(android.R.id.copy) }
             else -> if (action.startsWith("SYM:")) {
                 commitComposing()
                 val sym = action.removePrefix("SYM:")
+                takeBackSuggestionSpace(sym.firstOrNull())
                 ic.commitText(sym, 1)
                 if (sym == "=") checkInlineCalculator()
             }
@@ -1244,15 +1593,34 @@ class ColorOS17IME : InputMethodService(),
 
     private fun handleTextEditCommand(cmd: String, selecting: Boolean) {
         val ic = currentInputConnection ?: return
+        trackpadPosition = -1
         clearUndoAndGlide()
         onHaptic(HapticFeedbackEngine.Intensity.SPECIAL)
         onKeySound(GlassSoundEngine.ToneType.SPECIAL)
-        val meta = if (selecting) KeyEvent.META_SHIFT_ON else 0
+        val meta = if (selecting) KeyEvent.META_SHIFT_ON or KeyEvent.META_SHIFT_LEFT_ON else 0
+        // An arrow key pressed at the very start or end of the text would jump to another field
+        val atStart = ic.getTextBeforeCursor(1, 0)?.isEmpty() == true
+        val atEnd = ic.getTextAfterCursor(1, 0)?.isEmpty() == true
         when (cmd) {
-            "LEFT" -> sendKeyWithMeta(KeyEvent.KEYCODE_DPAD_LEFT, meta)
-            "RIGHT" -> sendKeyWithMeta(KeyEvent.KEYCODE_DPAD_RIGHT, meta)
-            "UP" -> sendKeyWithMeta(KeyEvent.KEYCODE_DPAD_UP, meta)
-            "DOWN" -> sendKeyWithMeta(KeyEvent.KEYCODE_DPAD_DOWN, meta)
+            "LEFT" -> if (selecting) { if (!atStart) sendKeyWithMeta(KeyEvent.KEYCODE_DPAD_LEFT, meta) } else moveCursorBy(-1)
+            "RIGHT" -> if (selecting) { if (!atEnd) sendKeyWithMeta(KeyEvent.KEYCODE_DPAD_RIGHT, meta) } else moveCursorBy(1)
+            "UP" -> if (!atStart) sendKeyWithMeta(KeyEvent.KEYCODE_DPAD_UP, meta)
+            "DOWN" -> if (!atEnd) sendKeyWithMeta(KeyEvent.KEYCODE_DPAD_DOWN, meta)
+            "UNDO" -> {
+                commitComposing()
+                if (!ic.performContextMenuAction(android.R.id.undo)) {
+                    sendKeyWithMeta(KeyEvent.KEYCODE_Z, KeyEvent.META_CTRL_ON or KeyEvent.META_CTRL_LEFT_ON)
+                }
+            }
+            "REDO" -> {
+                commitComposing()
+                if (!ic.performContextMenuAction(android.R.id.redo)) {
+                    sendKeyWithMeta(
+                        KeyEvent.KEYCODE_Z,
+                        KeyEvent.META_CTRL_ON or KeyEvent.META_CTRL_LEFT_ON or KeyEvent.META_SHIFT_ON or KeyEvent.META_SHIFT_LEFT_ON
+                    )
+                }
+            }
             "HOME" -> sendKeyWithMeta(KeyEvent.KEYCODE_MOVE_HOME, meta)
             "END" -> sendKeyWithMeta(KeyEvent.KEYCODE_MOVE_END, meta)
             "DEL_WORD" -> deleteWholeWord()
@@ -1265,7 +1633,7 @@ class ColorOS17IME : InputMethodService(),
 
     private fun sendKeyWithMeta(keyCode: Int, metaState: Int) {
         val ic = currentInputConnection ?: return
-        val now = System.currentTimeMillis()
+        val now = SystemClock.uptimeMillis()
         ic.sendKeyEvent(KeyEvent(now, now, KeyEvent.ACTION_DOWN, keyCode, 0, metaState))
         ic.sendKeyEvent(KeyEvent(now, now, KeyEvent.ACTION_UP, keyCode, 0, metaState))
     }
@@ -1319,6 +1687,12 @@ class ColorOS17IME : InputMethodService(),
 
     private fun deleteOneUnit() {
         val ic = currentInputConnection ?: return
+        trackpadPosition = -1
+        suggestionSpacePending = false
+        if (isRawKeyField) {
+            sendDownUpKeyEvents(KeyEvent.KEYCODE_DEL)
+            return
+        }
 
         // Always delete highlighted text / Select All first!
         if (deleteSelectedTextIfAny(ic)) return
@@ -1342,6 +1716,7 @@ class ColorOS17IME : InputMethodService(),
             else -> Unit
         }
 
+        syncComposingWithEditorIfStale(ic)
         if (composingWord.isNotEmpty()) {
             val prevBeforeDel = composingWord.toString()
             if (wordHistoryStack.isNotEmpty()) {
@@ -1378,7 +1753,7 @@ class ColorOS17IME : InputMethodService(),
         } else {
             clearUndoAndGlide()
             val shouldRecompose = prefs.recomposeOnBackspace &&
-                !isPasswordField &&
+                usesComposing &&
                 keyboardMode == KeyboardMode.QWERTY &&
                 (prefs.inputMode == 0 || prefs.inputMode == 1)
             val beforeDel = if (shouldRecompose) ic.getTextBeforeCursor(26, 0)?.toString().orEmpty() else ""
@@ -1404,16 +1779,19 @@ class ColorOS17IME : InputMethodService(),
 
     private fun deleteWholeWord() {
         val ic = currentInputConnection ?: return
+        trackpadPosition = -1
+        suggestionSpacePending = false
+        // Several words swiped away in a row come back together with one Undo
+        val alreadyErased = (pendingUndo as? UndoState.DeletedText)?.restoredText.orEmpty()
 
         // If user selected text (e.g. Select All) and swiped Backspace, delete the entire selection!
         if (deleteSelectedTextIfAny(ic)) return
 
         if (composingWord.isNotEmpty()) {
             val erased = composingWord.toString()
-            ic.setComposingText("", 1)
+            replaceComposingWithCommittedText(ic, "", erased)
             clearComposingState()
-            pendingUndo = UndoState.DeletedText(erased)
-            suggestions.showUndoBanner(erased)
+            offerUndoOfDeletion(erased + alreadyErased)
             return
         }
         val before = ic.getTextBeforeCursor(40, 0)?.toString().orEmpty()
@@ -1424,9 +1802,15 @@ class ColorOS17IME : InputMethodService(),
         if (count > 0) {
             val erased = before.substring(before.length - count)
             ic.deleteSurroundingText(count, 0)
-            pendingUndo = UndoState.DeletedText(erased)
-            suggestions.showUndoBanner(erased.trim())
+            offerUndoOfDeletion(erased + alreadyErased)
+            updateAutoCapitalization()
         }
+    }
+
+    private fun offerUndoOfDeletion(erased: String) {
+        if (isPasswordField || erased.isBlank()) return
+        pendingUndo = UndoState.DeletedText(erased)
+        suggestions.showUndoBanner(erased.trim().replace('\n', ' '))
     }
 
     private fun performPendingUndo() {
@@ -1493,12 +1877,18 @@ class ColorOS17IME : InputMethodService(),
             }
             val prev = lastCommittedWord
             recordCommittedContext(finalWord)
-            DictionaryManager.recordLearnedWordDebounced(finalWord, prev, prefs, isPasswordField || isIncognitoEffective)
+            // These candidates completed the word that was just finished; tapping one now would add it twice
+            if (::suggestions.isInitialized && suggestions.isShowingWords) suggestions.hide()
+            DictionaryManager.recordLearnedWordDebounced(learnableForm(finalWord), prev, prefs, isPasswordField || isIncognitoEffective)
             TypingStatsTracker.recordCommittedWord(finalWord, isGlide = false, disabled = isPasswordField || isIncognitoEffective)
         }
         clearComposingState()
         return autoRestorePair
     }
+
+    /** Caps Lock says nothing about how a word is normally written. */
+    private fun learnableForm(word: String): String =
+        if ((isCapsLock || isAllCapsField) && word.length > 1) word.lowercase() else word
 
     private fun clearComposingState() {
         composingWord.clear()
@@ -1509,7 +1899,7 @@ class ColorOS17IME : InputMethodService(),
     }
 
     private fun updateSuggestionBar() {
-        if (isPasswordField || composingWord.isEmpty()) {
+        if (!usesComposing || composingWord.isEmpty()) {
             if (isIncognitoEffective) suggestions.showIncognitoBanner() else suggestions.hide()
             return
         }
@@ -1525,7 +1915,8 @@ class ColorOS17IME : InputMethodService(),
             englishOnly = prefs.inputMode == 2,
             previousWord = lastCommittedWord,
             twoWordsAgo = secondLastCommittedWord,
-            storedBigrams = prefs.getLearnedBigrams()
+            storedBigrams = prefs.getLearnedBigrams(),
+            newStyleTone = prefs.newStyleTone
         )
 
         val unique = LinkedHashSet<String>()
@@ -1540,7 +1931,13 @@ class ColorOS17IME : InputMethodService(),
             raw.length <= 10 &&
             (VietnameseInputEngine.isValidVietnameseStructureSoFar(raw) || autoRestored != null)
         val left = ordered.getOrNull(1) ?: if (showRawLeft) "\"$raw\"" else ""
-        val right = ordered.getOrNull(2) ?: ""
+        var right = ordered.getOrNull(2) ?: ""
+        // "this" typed in Telex reads "thí". Keep the English reading one tap away.
+        if (raw.length >= 2 && !raw.equals(current, ignoreCase = true) && raw !in ordered.take(3) &&
+            DictionaryManager.isKnownEnglishWord(raw)
+        ) {
+            right = "\"$raw\""
+        }
         suggestions.showSuggestions(left, center, right)
     }
 
@@ -1639,16 +2036,29 @@ class ColorOS17IME : InputMethodService(),
     }
 
     private fun updateAutoCapitalization() {
-        if (!prefs.autoCap || isPasswordField || keyboardMode != KeyboardMode.QWERTY || isCapsLock) return
-        val before = currentInputConnection?.getTextBeforeCursor(20, 0)?.toString().orEmpty()
-        val trimmed = before.trimEnd()
-        val shouldCap = before.isEmpty() ||
-            before.endsWith("\n") ||
-            (trimmed.isNotEmpty() && trimmed.last() in setOf('.', '!', '?') && before.last().isWhitespace())
+        if (keyboardMode != KeyboardMode.QWERTY || isCapsLock || isShiftHeld) return
+        if (::emojiSearch.isInitialized && emojiSearch.isOpen) return
+        val shouldCap = shouldAutoCapitalize()
         if (isShifted != shouldCap) {
             isShifted = shouldCap
             if (::keyboardView.isInitialized) keyboardView.updateShiftState(isShifted, isCapsLock)
         }
+    }
+
+    private fun shouldAutoCapitalize(): Boolean {
+        if (!prefs.autoCap || isPasswordField || isRawKeyField) return false
+        // User names, addresses and links are written in lower case
+        if (fieldKind == FieldKind.EMAIL || fieldKind == FieldKind.URL) return false
+        val asksForCaps = editorInputType and (
+            InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS or InputType.TYPE_TEXT_FLAG_CAP_WORDS or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
+            )
+        if (asksForCaps == 0 && (editorInputType and InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS) != 0) return false
+        if ((asksForCaps and InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS) != 0) return true
+        val before = currentInputConnection?.getTextBeforeCursor(20, 0)?.toString().orEmpty()
+        if (before.isEmpty() || before.endsWith("\n")) return true
+        if ((asksForCaps and InputType.TYPE_TEXT_FLAG_CAP_WORDS) != 0) return before.last().isWhitespace()
+        val trimmed = before.trimEnd()
+        return trimmed.isNotEmpty() && trimmed.last() in setOf('.', '!', '?') && before.last().isWhitespace()
     }
 
     private fun recordCommittedContext(word: String) {
@@ -1712,4 +2122,10 @@ class ColorOS17IME : InputMethodService(),
 
     private fun dpToPx(dp: Float): Int =
         TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, dp, resources.displayMetrics).toInt()
+
+    private companion object {
+        const val SHORTCUT_CHARS = "@#/"
+        const val OPENING_CHARS = "([{\"“‘/@#"
+        const val CLOSING_PUNCTUATION = ".,!?;:)]}…"
+    }
 }

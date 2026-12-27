@@ -19,6 +19,7 @@ import android.view.WindowManager
 import androidx.core.content.ContextCompat
 import androidx.core.view.WindowCompat
 import com.example.coloros17ime.KeyboardPrefs
+import java.lang.ref.WeakReference
 import kotlin.math.roundToInt
 
 data class AccentSwatch(
@@ -97,6 +98,9 @@ object GlassColorMath {
 
 object GlassThemeEngine {
 
+    private var appliedWindow: WeakReference<Window>? = null
+    private var appliedRequest: List<Any>? = null
+
     val accentSwatches = listOf(
         AccentSwatch("Tối Graphite", "#2E3A4E", "#1F2838", "#161D2B"),
         AccentSwatch("Đen Obsidian", "#222733", "#151922", "#0E1118"),
@@ -144,14 +148,42 @@ object GlassThemeEngine {
         }
     }
 
+    /**
+     * Lowest panel alpha that keeps the app behind from showing through as readable text.
+     * Without real blur a translucent panel mixes two layers of letters (the bug in the landscape video),
+     * so the panel turns solid; the glass look then comes from the sheen, grain and light orbs alone.
+     */
+    fun panelAlphaFloor(
+        prefs: KeyboardPrefs,
+        hardwareBlurActive: Boolean,
+        hasWallpaper: Boolean,
+        isLandscape: Boolean
+    ): Int = panelAlphaFloor(prefs.legibilityGuard, prefs.glassBlurRadius, hardwareBlurActive, hasWallpaper, isLandscape)
+
+    internal fun panelAlphaFloor(
+        guard: Boolean,
+        blurRadius: Int,
+        hardwareBlurActive: Boolean,
+        hasWallpaper: Boolean,
+        isLandscape: Boolean
+    ): Int = when {
+        !guard || hasWallpaper -> 0
+        !hardwareBlurActive -> 255
+        isLandscape -> 246
+        blurRadius < 20 -> 214
+        else -> 0
+    }
+
     fun buildPalette(
         context: Context,
         prefs: KeyboardPrefs,
         incognitoActive: Boolean = false,
         hasWallpaper: Boolean = false,
-        hardwareBlurActive: Boolean = isHardwareWindowBlurSupported(context) && prefs.lastImeHwBlurActive
+        hardwareBlurActive: Boolean = isHardwareWindowBlurSupported(context) && prefs.lastImeHwBlurActive,
+        isLandscape: Boolean = false
     ): GlassPalette {
         val dark = isDarkEffective(context, prefs) || incognitoActive
+        val panelFloor = panelAlphaFloor(prefs, hardwareBlurActive, hasWallpaper, isLandscape)
 
         val panelNorm = ((prefs.panelOpacityPct.coerceIn(10, 95) - 10f) / 85f).coerceIn(0f, 1f)
         val keyNorm = ((prefs.keyOpacityPct.coerceIn(15, 95) - 15f) / 80f).coerceIn(0f, 1f)
@@ -170,8 +202,8 @@ object GlassThemeEngine {
         val onAccentText = if (GlassColorMath.isLightColor(accentStart)) Color.parseColor("#111928") else Color.WHITE
 
         return if (dark) {
-            val panelTopAlpha = (32 + panelNorm * 196 + acrylicPanelBoost + wpOffset).roundToInt().coerceIn(26, 244)
-            val panelBotAlpha = (46 + panelNorm * 194 + acrylicPanelBoost + wpOffset).roundToInt().coerceIn(36, 250)
+            val panelTopAlpha = (32 + panelNorm * 196 + acrylicPanelBoost + wpOffset).roundToInt().coerceIn(26, 244).coerceAtLeast(panelFloor)
+            val panelBotAlpha = (46 + panelNorm * 194 + acrylicPanelBoost + wpOffset).roundToInt().coerceIn(36, 250).coerceAtLeast(panelFloor)
             val normalTopAlpha = (54 + keyNorm * 176 + acrylicKeyBoost).roundToInt().coerceIn(48, 240)
             val normalBotAlpha = (38 + keyNorm * 160 + (acrylicKeyBoost * 0.85f).roundToInt()).roundToInt().coerceIn(32, 214)
             val specialAlpha = (46 + keyNorm * 166 + (acrylicKeyBoost * 0.85f).roundToInt()).roundToInt().coerceIn(40, 222)
@@ -259,8 +291,8 @@ object GlassThemeEngine {
                 activeShiftFill = accentStart
             )
         } else {
-            val panelTopAlpha = (42 + panelNorm * 196 + acrylicPanelBoost + wpOffset).roundToInt().coerceIn(34, 246)
-            val panelBotAlpha = (58 + panelNorm * 188 + acrylicPanelBoost + wpOffset).roundToInt().coerceIn(46, 250)
+            val panelTopAlpha = (42 + panelNorm * 196 + acrylicPanelBoost + wpOffset).roundToInt().coerceIn(34, 246).coerceAtLeast(panelFloor)
+            val panelBotAlpha = (58 + panelNorm * 188 + acrylicPanelBoost + wpOffset).roundToInt().coerceIn(46, 250).coerceAtLeast(panelFloor)
             val normalTopAlpha = (64 + keyNorm * 180 + acrylicKeyBoost).roundToInt().coerceIn(54, 248)
             val normalBotAlpha = (48 + keyNorm * 182 + (acrylicKeyBoost * 0.85f).roundToInt()).roundToInt().coerceIn(40, 238)
             val specialAlpha = (56 + keyNorm * 172 + (acrylicKeyBoost * 0.85f).roundToInt()).roundToInt().coerceIn(46, 234)
@@ -444,18 +476,12 @@ object GlassThemeEngine {
         keyboardRoot: View?,
         palette: GlassPalette,
         topCornerPx: Float,
-        blurStrength: Int
+        blurStrength: Int,
+        force: Boolean = false
     ): Boolean {
         if (window == null) return false
         var hwBlurApplied = false
         try {
-            window.setFormat(PixelFormat.TRANSLUCENT)
-            window.clearFlags(
-                WindowManager.LayoutParams.FLAG_BLUR_BEHIND or
-                    WindowManager.LayoutParams.FLAG_DIM_BEHIND
-            )
-            window.setDimAmount(0f)
-
             val wm = context.getSystemService(Context.WINDOW_SERVICE) as? WindowManager
             val hardwareBlurSupported = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
                 wm?.isCrossWindowBlurEnabled == true
@@ -471,6 +497,20 @@ object GlassThemeEngine {
             // Safe bounded check: SoftInputWindow is NOT full-screen (occupies < 78% of screen height).
             // Never enables blur if decorH is full-screen, guaranteeing the app above is NEVER blurred!
             val isWindowBounded = rootH > 0 && decorH > 0 && decorH < (screenH * 0.78f).toInt()
+
+            // Setting window attributes forces a relayout of the window; skip it when nothing changed
+            val wantsBlur = hardwareBlurSupported && isWindowBounded && blurStrength > 0
+            val request = listOf(wantsBlur, blurStrength, palette.panelTopColor, palette.isDark, topCornerPx)
+            if (!force && appliedWindow?.get() === window && appliedRequest == request) return wantsBlur
+            appliedWindow = WeakReference(window)
+            appliedRequest = request
+
+            window.setFormat(PixelFormat.TRANSLUCENT)
+            window.clearFlags(
+                WindowManager.LayoutParams.FLAG_BLUR_BEHIND or
+                    WindowManager.LayoutParams.FLAG_DIM_BEHIND
+            )
+            window.setDimAmount(0f)
 
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && hardwareBlurSupported && isWindowBounded && blurStrength > 0) {
                 // Map user slider 1..80 -> 3..150px real SurfaceFlinger Gaussian frosted blur

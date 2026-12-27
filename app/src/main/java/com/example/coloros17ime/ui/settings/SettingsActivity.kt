@@ -447,6 +447,11 @@ class SettingsActivity : AppCompatActivity() {
             prefs.bottomSpacerDp = v
             "Đệm đáy: $v dp"
         }
+        bindSeekBar(R.id.sb_landscape_height, R.id.tv_landscape_height_label, prefs.landscapeHeightPct - 40) { p, _ ->
+            val v = 40 + p
+            prefs.landscapeHeightPct = v
+            "Khi xoay ngang: cao tối đa $v% màn hình"
+        }
         bindSeekBar(R.id.sb_longpress_delay, R.id.tv_longpress_label, (prefs.longPressDelayMs - 180) / 10) { p, _ ->
             val v = 180 + p * 10
             prefs.longPressDelayMs = v
@@ -492,6 +497,12 @@ class SettingsActivity : AppCompatActivity() {
             } catch (_: Throwable) {
             }
         }
+        bindSwitch(R.id.sw_legibility_guard, prefs.legibilityGuard) {
+            prefs.legibilityGuard = it
+            updateGlassLivePreview()
+        }
+        bindSwitch(R.id.sw_landscape_number_row, prefs.landscapeNumberRow) { prefs.landscapeNumberRow = it }
+        bindSwitch(R.id.sw_landscape_split, prefs.landscapeSplit) { prefs.landscapeSplit = it }
         bindSwitch(R.id.sw_glide_typing, prefs.glideTypingEnabled) { prefs.glideTypingEnabled = it }
         bindSwitch(R.id.sw_dual_language, prefs.dualLanguageSuggestions) { prefs.dualLanguageSuggestions = it }
         bindSwitch(R.id.sw_inline_calc, prefs.inlineCalculatorEnabled) { prefs.inlineCalculatorEnabled = it }
@@ -536,7 +547,7 @@ class SettingsActivity : AppCompatActivity() {
             Toast.makeText(this, "Đã lưu gõ tắt & Mẫu câu nhanh", Toast.LENGTH_SHORT).show()
         }
         findViewById<Button>(R.id.btn_export_json).setOnClickListener {
-            exportJsonLauncher.launch("ColorOS17Keyboard-v17-backup.json")
+            exportJsonLauncher.launch("ColorOS17Keyboard-backup.json")
         }
         findViewById<Button>(R.id.btn_import_json).setOnClickListener {
             importJsonLauncher.launch(arrayOf("application/json", "text/plain"))
@@ -556,8 +567,9 @@ class SettingsActivity : AppCompatActivity() {
         etGemini.setText(prefs.geminiApiKey)
 
         findViewById<Button>(R.id.btn_check_github_update).setOnClickListener {
-            val repo = etRepo.text.toString().trim()
-            prefs.githubUpdateRepo = repo
+            prefs.githubUpdateRepo = etRepo.text.toString().trim()
+            val repo = prefs.githubUpdateRepo
+            etRepo.setText(repo)
             if (!InAppUpdateManager.canRequestPackageInstalls(this)) {
                 Toast.makeText(this, "Vui lòng bật 'Cho phép từ nguồn này' để tự cài cập nhật", Toast.LENGTH_LONG).show()
                 InAppUpdateManager.openInstallPermissionSettings(this)
@@ -688,7 +700,7 @@ class SettingsActivity : AppCompatActivity() {
             R.id.tv_top_bar_title, R.id.tv_sandbox_label, R.id.tv_insights_title, R.id.tv_insights_summary,
             R.id.tv_theme_title, R.id.tv_preset_label, R.id.tv_font_style_label, R.id.tv_sliders_title,
             R.id.tv_accent_picker_label, R.id.tv_panel_opacity_label, R.id.tv_opacity_label, R.id.tv_blur_label, R.id.tv_border_glow_label, R.id.tv_height_label, R.id.tv_corner_label, R.id.tv_font_label,
-            R.id.tv_bottom_spacer_label, R.id.tv_vibrate_label, R.id.tv_sound_label,
+            R.id.tv_bottom_spacer_label, R.id.tv_landscape_height_label, R.id.tv_vibrate_label, R.id.tv_sound_label,
             R.id.tv_smart_typing_title, R.id.tv_gestures_title, R.id.tv_longpress_label,
             R.id.tv_updater_title, R.id.tv_shortcuts_title, R.id.tv_quick_phrases_label, R.id.tv_gemini_key_label
         ).forEach { findViewById<TextView>(it).setTextColor(primaryText) }
@@ -699,6 +711,7 @@ class SettingsActivity : AppCompatActivity() {
         listOf(
             R.id.sw_dynamic_color, R.id.sw_glide_typing, R.id.sw_dual_language,
             R.id.sw_inline_calc, R.id.sw_per_app_lang, R.id.sw_sub_hints, R.id.sw_flick_up_hint,
+            R.id.sw_legibility_guard, R.id.sw_landscape_number_row, R.id.sw_landscape_split,
             R.id.sw_number_row, R.id.sw_quick_action_row, R.id.sw_auto_cap,
             R.id.sw_double_space, R.id.sw_auto_abc_space, R.id.sw_key_preview,
             R.id.sw_new_style_tone, R.id.sw_telex_extended, R.id.sw_auto_restore_en,
@@ -855,6 +868,8 @@ class SettingsActivity : AppCompatActivity() {
             statusBadge.text = when {
                 hwActive && blurStrength > 0 ->
                     "● Kính mờ xuyên app (GPU Blur): Đang hoạt động — Xem trước khớp 1:1 với bàn phím"
+                prefs.legibilityGuard && wallpaper == null ->
+                    "● Máy đang không làm mờ được ứng dụng phía sau → nền tự chuyển sang đặc để chữ không bị lẫn"
                 powerSave ->
                     "● Đang bật Tiết kiệm pin (Android tự tắt Blur xuyên app) → Dùng Kính mờ Acrylic chống rối chữ"
                 !hwSupported ->

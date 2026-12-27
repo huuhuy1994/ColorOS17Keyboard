@@ -8,7 +8,7 @@ object SettingsBackupManager {
 
     fun exportToJson(prefs: KeyboardPrefs): String {
         val root = JSONObject()
-        root.put("version", 17)
+        root.put("version", 18)
         root.put("app", "ColorOS17LiquidGlassKeyboard")
 
         val settings = JSONObject().apply {
@@ -22,6 +22,11 @@ object SettingsBackupManager {
             put("showNumberRow", prefs.showNumberRow)
             put("showQuickActionRow", prefs.showQuickActionRow)
             put("showSubHints", prefs.showSubHints)
+            put("legibilityGuard", prefs.legibilityGuard)
+            put("landscapeHeightPct", prefs.landscapeHeightPct)
+            put("landscapeNumberRow", prefs.landscapeNumberRow)
+            put("landscapeSplit", prefs.landscapeSplit)
+            put("vietnameseMethod", prefs.vietnameseMethod)
             put("autoCap", prefs.autoCap)
             put("doubleSpacePeriod", prefs.doubleSpacePeriod)
             put("autoSwitchAbcOnSpace", prefs.autoSwitchAbcOnSpace)
@@ -85,6 +90,11 @@ object SettingsBackupManager {
                 if (s.has("showNumberRow")) prefs.showNumberRow = s.getBoolean("showNumberRow")
                 if (s.has("showQuickActionRow")) prefs.showQuickActionRow = s.getBoolean("showQuickActionRow")
                 if (s.has("showSubHints")) prefs.showSubHints = s.getBoolean("showSubHints")
+                if (s.has("legibilityGuard")) prefs.legibilityGuard = s.getBoolean("legibilityGuard")
+                if (s.has("landscapeHeightPct")) prefs.landscapeHeightPct = s.getInt("landscapeHeightPct")
+                if (s.has("landscapeNumberRow")) prefs.landscapeNumberRow = s.getBoolean("landscapeNumberRow")
+                if (s.has("landscapeSplit")) prefs.landscapeSplit = s.getBoolean("landscapeSplit")
+                if (s.has("vietnameseMethod")) prefs.vietnameseMethod = s.getInt("vietnameseMethod")
                 if (s.has("autoCap")) prefs.autoCap = s.getBoolean("autoCap")
                 if (s.has("doubleSpacePeriod")) prefs.doubleSpacePeriod = s.getBoolean("doubleSpacePeriod")
                 if (s.has("autoSwitchAbcOnSpace")) prefs.autoSwitchAbcOnSpace = s.getBoolean("autoSwitchAbcOnSpace")

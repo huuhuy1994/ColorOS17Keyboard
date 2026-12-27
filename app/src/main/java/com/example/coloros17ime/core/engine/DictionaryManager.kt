@@ -11,8 +11,9 @@ import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicInteger
 
 /**
- * Smart Vietnamese Prediction & Correction Engine v12.0:
- * - Frequency-weighted ranking of 6,500+ Vietnamese syllables
+ * Smart Vietnamese Prediction & Correction Engine v18.0:
+ * - Real corpus frequencies for every Vietnamese syllable and English word (assets: "word<TAB>frequency"),
+ *   so prefix completion, glide typing and typo fixes offer the common word first
  * - 140+ curated Vietnamese conversational & workplace bigrams
  * - Personal Bigram Learning (learns your own 2-word habits in RAM, debounced flush)
  * - Fast QWERTY-neighbor fuzzy typo correction (khonh -> không, dupc -> được, ngupi -> người)
@@ -29,9 +30,25 @@ object DictionaryManager {
     private val loaderExecutor = Executors.newSingleThreadExecutor()
     private val plainTrieRoot = TrieNode()
     private val exactPlainMap = HashMap<String, MutableList<String>>(8192)
+
+    // word (lowercase) -> log10 occurrences per billion words
+    private val viFrequencyMap = HashMap<String, Float>(8192)
+    private val enFrequencyMap = HashMap<String, Float>(8192)
+
+    // Words sorted by accent-free spelling, so a prefix is one contiguous slice
+    private class PrefixIndex(val plains: Array<String>, val words: Array<String>, val freqs: FloatArray)
+    @Volatile
+    private var viPrefixIndex: PrefixIndex? = null
+    @Volatile
+    private var enPrefixIndex: PrefixIndex? = null
     private val englishTrieRoot = TrieNode()
     private val englishWordSet = LinkedHashSet<String>(1200)
     private val glideCandidateIndex = HashMap<String, MutableList<String>>(4096)
+    private val glideViOnlyIndex = HashMap<String, MutableList<String>>(4096)
+    @Volatile
+    private var glideSnapshotAll: Map<String, List<String>> = emptyMap()
+    @Volatile
+    private var glideSnapshotVi: Map<String, List<String>> = emptyMap()
     private val combiningMarksRegex = Regex("\\p{InCombiningDiacriticalMarks}+")
 
     private val pendingLearnedDelta = ConcurrentHashMap<String, Int>()
@@ -486,26 +503,33 @@ object DictionaryManager {
             if (initialized) return@execute
             try {
                 appContext.assets.open("vi_words.txt").bufferedReader().useLines { lines ->
-                    loadWords(lines.map { it.trim() }.filter { it.isNotEmpty() }.toList())
+                    loadWords(lines.filter { it.isNotBlank() }.toList(), rebuildIndex = false)
                 }
             } catch (_: Exception) {
                 loadWords(priorityCorrections.values.flatten())
             }
             try {
                 appContext.assets.open("en_words.txt").bufferedReader().useLines { lines ->
-                    loadEnglishWords(lines.map { it.trim().lowercase() }.filter { it.isNotEmpty() }.toList())
+                    loadEnglishWords(lines.filter { it.isNotBlank() }.toList())
                 }
             } catch (_: Exception) {
+                synchronized(this) { rebuildGlideIndex() }
             }
             initialized = true
         }
     }
 
-    internal fun loadWords(words: Collection<String>) {
+    /** Accepts plain words or "word<TAB>frequency" lines. */
+    internal fun loadWords(words: Collection<String>, rebuildIndex: Boolean = true) {
         synchronized(this) {
-            for (word in words) {
+            for (line in words) {
+                val tab = line.indexOf('\t')
+                val word = (if (tab > 0) line.substring(0, tab) else line).trim()
+                val freq = if (tab > 0) line.substring(tab + 1).trim().toFloatOrNull() ?: DEFAULT_FREQUENCY else DEFAULT_FREQUENCY
                 val plain = stripAccents(word)
                 if (plain.isEmpty()) continue
+                val lower = word.lowercase()
+                viFrequencyMap[lower] = maxOf(viFrequencyMap[lower] ?: 0f, freq)
                 exactPlainMap.getOrPut(plain) { ArrayList(3) }.let { list ->
                     if (word !in list) list.add(word)
                 }
@@ -517,37 +541,117 @@ object DictionaryManager {
                     node.words.add(word)
                 }
             }
-            priorityCorrections.forEach { (plain, variants) ->
-                if (plain.length >= 2) {
-                    val dest = glideCandidateIndex.getOrPut(plain) { ArrayList(3) }
-                    variants.take(2).forEach { if (it !in dest) dest.add(it) }
-                }
+            exactPlainMap.values.forEach { list ->
+                if (list.size > 1) list.sortByDescending { viFrequencyMap[it.lowercase()] ?: 0f }
             }
-            exactPlainMap.forEach { (plain, variants) ->
-                if (plain.length in 2..8 && !glideCandidateIndex.containsKey(plain)) {
-                    glideCandidateIndex[plain] = variants.take(2).toMutableList()
-                }
-            }
+            viPrefixIndex = buildPrefixIndex(viFrequencyMap)
+            if (rebuildIndex) rebuildGlideIndex()
         }
     }
 
     internal fun loadEnglishWords(words: Collection<String>) {
         synchronized(this) {
-            for (raw in words) {
-                val w = raw.trim().lowercase()
+            for (line in words) {
+                val tab = line.indexOf('\t')
+                val w = (if (tab > 0) line.substring(0, tab) else line).trim().lowercase()
                 if (w.length < 2) continue
+                val freq = if (tab > 0) line.substring(tab + 1).trim().toFloatOrNull() ?: DEFAULT_FREQUENCY else DEFAULT_FREQUENCY
                 englishWordSet.add(w)
+                enFrequencyMap[w] = maxOf(enFrequencyMap[w] ?: 0f, freq)
                 var node = englishTrieRoot
                 for (ch in w) {
                     node = node.children.getOrPut(ch) { TrieNode() }
                 }
-                if (w !in node.words && node.words.size < 4) {
-                    node.words.add(w)
-                }
-                val dest = glideCandidateIndex.getOrPut(w) { ArrayList(2) }
-                if (w !in dest) dest.add(w)
+            }
+            enPrefixIndex = buildPrefixIndex(enFrequencyMap)
+            rebuildGlideIndex()
+        }
+    }
+
+    private const val DEFAULT_FREQUENCY = 2f
+
+    private fun buildPrefixIndex(source: Map<String, Float>): PrefixIndex {
+        val entries = source.entries.map { Triple(stripAccents(it.key), it.key, it.value) }.sortedBy { it.first }
+        return PrefixIndex(
+            plains = Array(entries.size) { entries[it].first },
+            words = Array(entries.size) { entries[it].second },
+            freqs = FloatArray(entries.size) { entries[it].third }
+        )
+    }
+
+    /** Accent-free spelling -> at most 4 display words, most likely first. */
+    private fun rebuildGlideIndex() {
+        glideCandidateIndex.clear()
+        glideViOnlyIndex.clear()
+        for ((plain, variants) in exactPlainMap) {
+            if (plain.length !in 2..8) continue
+            glideViOnlyIndex[plain] = mergeVariants(priorityCorrections[plain].orEmpty(), variants)
+        }
+        for ((plain, variants) in priorityCorrections) {
+            if (plain.length >= 2 && plain !in glideViOnlyIndex) glideViOnlyIndex[plain] = variants.take(4).toMutableList()
+        }
+        glideCandidateIndex.putAll(glideViOnlyIndex)
+        for (w in englishWordSet) {
+            val existing = glideCandidateIndex[w]
+            if (existing == null) {
+                glideCandidateIndex[w] = mutableListOf(w)
+            } else if (w !in existing) {
+                glideCandidateIndex[w] = (existing + w).toMutableList()
             }
         }
+        glideSnapshotAll = HashMap(glideCandidateIndex)
+        glideSnapshotVi = HashMap(glideViOnlyIndex)
+    }
+
+    private fun mergeVariants(curated: List<String>, all: List<String>): MutableList<String> {
+        val out = LinkedHashSet<String>(6)
+        curated.forEach { if (stripAccents(it) == stripAccents(all.first())) out.add(it) }
+        all.forEach { out.add(it) }
+        return out.sortedByDescending { viFrequencyMap[it.lowercase()] ?: 0f }.take(4).toMutableList()
+    }
+
+    /** 0 when the syllable is unknown. Both tone styles (hòa / hoà) give the same answer. */
+    fun vietnameseFrequency(word: String): Float {
+        val lower = word.trim().lowercase()
+        synchronized(this) {
+            return viFrequencyMap[lower]
+                ?: viFrequencyMap[VietnameseInputEngine.applyToneStyle(lower, newStyleTone = false)]
+                ?: 0f
+        }
+    }
+
+    fun englishFrequency(word: String): Float {
+        synchronized(this) { return enFrequencyMap[word.trim().lowercase()] ?: 0f }
+    }
+
+    /** Most frequent words whose accent-free spelling starts with [prefix]. */
+    private fun topByPrefix(
+        index: PrefixIndex?,
+        prefix: String,
+        limit: Int,
+        accept: (String) -> Boolean = { true }
+    ): List<String> {
+        if (index == null || prefix.isEmpty() || limit <= 0) return emptyList()
+        var lo = 0
+        var hi = index.plains.size
+        while (lo < hi) {
+            val mid = (lo + hi) ushr 1
+            if (index.plains[mid] < prefix) lo = mid + 1 else hi = mid
+        }
+        val best = ArrayList<Pair<String, Float>>(limit + 1)
+        var i = lo
+        while (i < index.plains.size && index.plains[i].startsWith(prefix)) {
+            // Shorter completions win when the frequencies are close
+            val score = index.freqs[i] - (index.plains[i].length - prefix.length) * 0.22f
+            if ((best.size < limit || score > best.last().second) && accept(index.words[i])) {
+                var at = best.size
+                while (at > 0 && best[at - 1].second < score) at--
+                best.add(at, index.words[i] to score)
+                if (best.size > limit) best.removeAt(best.lastIndex)
+            }
+            i++
+        }
+        return best.map { it.first }
     }
 
     fun isKnownEnglishWord(word: String): Boolean {
@@ -561,7 +665,8 @@ object DictionaryManager {
         if (lower.isEmpty()) return false
         val plain = stripAccents(lower)
         synchronized(this) {
-            return exactPlainMap[plain]?.any { it.equals(lower, ignoreCase = true) } == true
+            if (exactPlainMap[plain]?.any { it.equals(lower, ignoreCase = true) } == true) return true
+            return viFrequencyMap.containsKey(VietnameseInputEngine.applyToneStyle(lower, newStyleTone = false))
         }
     }
 
@@ -597,10 +702,14 @@ object DictionaryManager {
 
         if (isKnownVietnameseSyllable(lower) || isKnownEnglishWord(lower)) return null
         if (storedLearnedWeights.keys.any { it.equals(lower, ignoreCase = true) }) return null
-        if (plain in exactPlainMap && lower == plain) return null
+        if (lower == plain && synchronized(this) { plain in exactPlainMap }) return null
 
         val fuzzy = LinkedHashSet<String>()
-        findFuzzyCorrections(plain, fuzzy, limit = 4, includeEnglish = dualLanguage || englishOnly)
+        findFuzzyCorrections(
+            plain, fuzzy, limit = 4,
+            includeEnglish = dualLanguage || englishOnly,
+            includeVietnamese = !englishOnly
+        )
         if (fuzzy.isEmpty()) return null
 
         val prevLower = previousWord.trim().lowercase()
@@ -610,15 +719,22 @@ object DictionaryManager {
         return if (composed.first().isUpperCase()) best.replaceFirstChar { it.uppercase() } else best
     }
 
-    fun getGlideCandidateSnapshot(includeEnglish: Boolean): Map<String, List<String>> {
-        synchronized(this) {
-            if (includeEnglish) return HashMap(glideCandidateIndex)
-            val viOnly = HashMap<String, List<String>>(exactPlainMap.size)
-            priorityCorrections.forEach { (k, v) -> if (k.length >= 2) viOnly[k] = v.take(2) }
-            exactPlainMap.forEach { (k, v) -> if (k.length in 2..8 && k !in viOnly) viOnly[k] = v.take(2) }
-            return viOnly
-        }
+    /** Immutable snapshot built once per dictionary load (previously copied on every T9 key press). */
+    fun getGlideCandidateSnapshot(includeEnglish: Boolean): Map<String, List<String>> =
+        if (includeEnglish) glideSnapshotAll else glideSnapshotVi
+
+    /** Words that often follow [previousWord], used to break ties in glide typing. */
+    fun contextWordsAfter(previousWord: String, storedBigrams: Map<String, Map<String, Int>> = emptyMap()): Set<String> {
+        val key = previousWord.trim().lowercase()
+        if (key.isEmpty()) return emptySet()
+        val out = HashSet<String>()
+        bigrams[key]?.forEach { out.add(it.lowercase()) }
+        storedBigrams[key]?.keys?.forEach { out.add(it.lowercase()) }
+        return out
     }
+
+    /** Frequency of a display word in whichever language knows it best. */
+    fun wordFrequency(word: String): Float = maxOf(vietnameseFrequency(word), englishFrequency(word) - 1.2f)
 
     fun smartDateTimeSuggestions(composing: String): List<String> {
         val plain = stripAccents(composing)
@@ -737,6 +853,24 @@ object DictionaryManager {
         return sb.toString()
     }
 
+    private class LearnedEntry(val word: String, val lower: String, val plain: String, val count: Int)
+
+    // Accent stripping 500 learned words on every key press was the slowest part of typing; do it once per change.
+    @Volatile
+    private var learnedCacheKey: Map<String, Int>? = null
+    @Volatile
+    private var learnedCache: List<LearnedEntry> = emptyList()
+
+    private fun learnedEntries(stored: Map<String, Int>): List<LearnedEntry> {
+        if (learnedCacheKey === stored) return learnedCache
+        val built = stored.entries
+            .filter { isLearnableWord(it.key) }
+            .map { LearnedEntry(it.key, it.key.lowercase(), stripAccents(it.key), it.value) }
+        learnedCache = built
+        learnedCacheKey = stored
+        return built
+    }
+
     fun suggestCandidates(
         composing: String,
         storedLearnedWeights: Map<String, Int> = emptyMap(),
@@ -745,13 +879,26 @@ object DictionaryManager {
         englishOnly: Boolean = false,
         previousWord: String = "",
         twoWordsAgo: String = "",
-        storedBigrams: Map<String, Map<String, Int>> = emptyMap()
+        storedBigrams: Map<String, Map<String, Int>> = emptyMap(),
+        newStyleTone: Boolean = true
     ): List<String> {
         if (composing.isEmpty()) return emptyList()
         val lower = composing.lowercase()
         val plain = stripAccents(composing)
+        if (plain.isEmpty()) return emptyList()
+        val hasExplicitDiacritic = lower != plain
+        val basePrefix = if (hasExplicitDiacritic) stripToneKeepVowelShape(lower) else plain
         val ranked = LinkedHashSet<String>()
 
+        // Same accents typed so far -> must be respected; nothing typed -> any accents may complete the word.
+        fun matchesTyped(candLower: String, candPlain: String): Boolean =
+            if (hasExplicitDiacritic) {
+                candLower.startsWith(lower) || stripToneKeepVowelShape(candLower).startsWith(basePrefix)
+            } else {
+                candPlain.startsWith(plain)
+            }
+
+        // 1. Words that usually follow the previous one
         val prevLower = previousWord.trim().lowercase()
         if (prevLower.isNotEmpty()) {
             val contextCandidates = LinkedHashSet<String>()
@@ -764,194 +911,138 @@ object DictionaryManager {
                 ?.take(4)
                 ?.forEach { contextCandidates.add(it.key) }
             bigrams[prevLower]?.forEach { contextCandidates.add(it) }
-
-            val hasDiacritic = lower != plain
-            val basePrefix = if (hasDiacritic) stripToneKeepVowelShape(lower) else plain
             for (ctxWord in contextCandidates) {
-                val cwLower = ctxWord.lowercase()
-                val cwPlain = stripAccents(cwLower)
-                val matches = if (hasDiacritic) {
-                    cwLower.startsWith(lower) || stripToneKeepVowelShape(cwLower).startsWith(basePrefix)
-                } else {
-                    cwPlain.startsWith(plain)
-                }
-                if (matches) {
+                if (matchesTyped(ctxWord.lowercase(), stripAccents(ctxWord))) {
                     ranked.add(ctxWord)
                     if (ranked.size >= 2) break
                 }
             }
         }
 
-        // 1. User's personal learned words matching prefix (highest priority)
-        val combinedLearned = if (pendingLearnedDelta.isEmpty()) {
-            storedLearnedWeights
-        } else {
-            HashMap(storedLearnedWeights).apply {
-                pendingLearnedDelta.forEach { (k, v) -> this[k] = (this[k] ?: 0) + v }
+        // 2. The user's own words, weighted by how often they were typed
+        val personal = ArrayList<Pair<String, Float>>()
+        fun considerLearned(word: String, wordLower: String, wordPlain: String, count: Int) {
+            if (!matchesTyped(wordLower, wordPlain)) return
+            val known = wordFrequency(word)
+            // One accidental use of a rare spelling must not outrank everyday words
+            if (count < 2 && known in 0.01f..3.5f) return
+            val score = kotlin.math.ln(count.toFloat() + 1f) + known * 0.5f + if (wordPlain == plain) 3f else 0f
+            personal.add(word to score)
+        }
+        learnedEntries(storedLearnedWeights).forEach {
+            considerLearned(it.word, it.lower, it.plain, it.count + (pendingLearnedDelta[it.word] ?: 0))
+        }
+        pendingLearnedDelta.forEach { (w, c) ->
+            if (!storedLearnedWeights.containsKey(w) && isLearnableWord(w)) {
+                considerLearned(w, w.lowercase(), stripAccents(w), c)
             }
         }
+        val userTypedUpper = composing.first().isUpperCase()
+        personal.sortByDescending { it.second }
+        personal.take(2).forEach { (word, _) ->
+            // "Người" was learned at a sentence start: offer it in lower case unless it is a real name
+            val sentenceCase = word.first().isUpperCase() && word.drop(1).all { it.isLowerCase() }
+            ranked.add(if (!userTypedUpper && sentenceCase && wordFrequency(word) > 0f) word.lowercase() else word)
+        }
 
-        val userTypedUpper = composing.firstOrNull()?.isUpperCase() == true
-        combinedLearned.entries
-            .asSequence()
-            .filter {
-                isLearnableWord(it.key) &&
-                    (it.key.lowercase().startsWith(lower) || stripAccents(it.key).startsWith(plain))
-            }
-            .sortedByDescending { it.value }
-            .take(2)
-            .forEach { entry ->
-                val normalized = if (!userTypedUpper && entry.key.firstOrNull()?.isUpperCase() == true && entry.key.drop(1).all { it.isLowerCase() }) {
-                    entry.key.lowercase()
-                } else {
-                    entry.key
-                }
-                ranked.add(normalized)
-            }
-
-        // 1b. Live Date / Time smart triggers (homnay -> 09/12/2026, baygio -> 22:06)
+        // 3. Live date / time triggers (homnay -> 28/12/2026, baygio -> 22:06)
         smartDateTimeSuggestions(composing).forEach { ranked.add(it) }
 
         if (!englishOnly) {
-            // 2. If user explicitly typed Vietnamese diacritics/modifiers (e.g. "â", "ư", "đ"),
-            //    prioritize dictionary words that share that exact accented/modified base prefix!
-            val hasExplicitDiacritic = lower != plain
-            if (hasExplicitDiacritic) {
-                val basePrefix = stripToneKeepVowelShape(lower)
-                synchronized(this) {
-                    val shapedMatches = ArrayList<String>(8)
-                    val prefixPool = LinkedHashSet<String>()
-                    exactPlainMap[plain]?.forEach { prefixPool.add(it) }
-                    collectPrefixMatches(plainTrieRoot, plain, prefixPool, limit * 8)
-                    for (cand in prefixPool) {
-                        val cLower = cand.lowercase()
-                        if (cLower.startsWith(lower) || stripToneKeepVowelShape(cLower).startsWith(basePrefix)) {
-                            shapedMatches.add(cand)
-                            if (shapedMatches.size >= limit) break
-                        }
-                    }
-                    // Put shortest / most common shaped matches first (e.g., "âm", "ẩn", "ấn" for "â")
-                    shapedMatches.sortedBy { it.length }.forEach { ranked.add(it) }
-                }
-            }
-
-            // 3. Frequency-ranked priority Vietnamese syllables & shorthands
+            // 4. Curated shorthands (ko -> không, dc -> được)
             priorityCorrections[lower]?.forEach { ranked.add(it) }
-            if (!hasExplicitDiacritic || ranked.size < limit) {
-                priorityCorrections[plain]?.forEach { ranked.add(it) }
-            }
-
-            // 4. Exact accent-free Vietnamese dictionary & Trie prefix matches
             synchronized(this) {
-                if (ranked.size < limit) {
-                    exactPlainMap[plain]?.forEach { ranked.add(it) }
-                }
-                if (ranked.size < limit && plain.length >= 2) {
-                    collectPrefixMatches(plainTrieRoot, plain, ranked, limit)
+                if (hasExplicitDiacritic) {
+                    // 5a. Accents already typed: complete them, most frequent word first
+                    topByPrefix(viPrefixIndex, plain, limit) { matchesTyped(it, plain) }.forEach { ranked.add(it) }
+                } else {
+                    // 5b. No accents yet: the likeliest accents for exactly these letters, then longer words
+                    exactPlainMap[plain]?.take(3)?.forEach { ranked.add(it) }
+                    topByPrefix(viPrefixIndex, plain, limit).forEach { ranked.add(it) }
                 }
             }
         }
 
-        // 3b. Dual-Language simultaneous English suggestions & prefix completion
-        if ((dualLanguage || englishOnly) && plain.length >= 2) {
+        // 6. English alongside Vietnamese
+        if ((dualLanguage || englishOnly) && plain.length >= 2 && !hasExplicitDiacritic) {
             synchronized(this) {
                 if (plain in englishWordSet) ranked.add(plain)
                 if (ranked.size < limit) {
-                    collectPrefixMatches(englishTrieRoot, plain, ranked, limit)
+                    topByPrefix(enPrefixIndex, plain, limit).forEach { ranked.add(it) }
                 }
             }
         }
 
-        // 4. Fast QWERTY-neighbor fuzzy typo correction if no strong match found (e.g., khonh -> không)
-        if (ranked.size < 2 && plain.length in 3..7) {
-            findFuzzyCorrections(plain, ranked, limit, includeEnglish = dualLanguage || englishOnly)
+        // 7. Typo repair when nothing convincing was found (khonh -> không)
+        if (ranked.size < 2 && plain.length in 3..12) {
+            findFuzzyCorrections(plain, ranked, limit, includeEnglish = dualLanguage || englishOnly, includeVietnamese = !englishOnly)
         }
 
-        val capitalize = composing.firstOrNull()?.isUpperCase() == true
-        return ranked.take(limit).map { word ->
-            if (capitalize) word.replaceFirstChar { it.uppercase() } else word
+        val allCaps = composing.length > 1 && composing.all { !it.isLetter() || it.isUpperCase() }
+        val out = LinkedHashSet<String>()
+        for (word in ranked) {
+            val styled = VietnameseInputEngine.applyToneStyle(word, newStyleTone)
+            out.add(
+                when {
+                    allCaps -> styled.uppercase()
+                    userTypedUpper -> styled.replaceFirstChar { it.uppercase() }
+                    else -> styled
+                }
+            )
+            if (out.size >= limit) break
         }
+        return out.toList()
     }
 
-    private fun findFuzzyCorrections(plain: String, out: MutableSet<String>, limit: Int, includeEnglish: Boolean = true) {
-        val chars = plain.toCharArray()
-        // 1-char QWERTY neighbor substitution
-        for (i in chars.indices) {
-            val orig = chars[i]
-            val neighbors = qwertyNeighbors[orig] ?: continue
-            for (nb in neighbors) {
-                chars[i] = nb
-                val candidateKey = String(chars)
-                priorityCorrections[candidateKey]?.firstOrNull()?.let {
-                    out.add(it)
-                    if (out.size >= limit) return
-                }
-                synchronized(this) {
-                    exactPlainMap[candidateKey]?.firstOrNull()?.let {
-                        out.add(it)
-                        if (out.size >= limit) return
-                    }
-                    if (includeEnglish && candidateKey in englishWordSet) {
-                        out.add(candidateKey)
-                        if (out.size >= limit) return
-                    }
+    /** One wrong, swapped, extra or missing letter. Results are added most frequent first. */
+    private fun findFuzzyCorrections(
+        plain: String,
+        out: MutableSet<String>,
+        limit: Int,
+        includeEnglish: Boolean = true,
+        includeVietnamese: Boolean = true
+    ) {
+        val scored = HashMap<String, Float>()
+        fun offer(key: String, penalty: Float) {
+            if (includeVietnamese) {
+                val vi = priorityCorrections[key]?.firstOrNull() ?: exactPlainMap[key]?.firstOrNull()
+                if (vi != null) {
+                    val sc = (viFrequencyMap[vi.lowercase()] ?: DEFAULT_FREQUENCY) - penalty
+                    if (sc > (scored[vi] ?: -99f)) scored[vi] = sc
                 }
             }
-            chars[i] = orig
-        }
-        // Adjacent transposition (e.g., "khnog" -> "khong" -> "không")
-        for (i in 0 until chars.size - 1) {
-            val a = chars[i]
-            val b = chars[i + 1]
-            if (a == b) continue
-            chars[i] = b
-            chars[i + 1] = a
-            val swapped = String(chars)
-            priorityCorrections[swapped]?.firstOrNull()?.let {
-                out.add(it)
-                if (out.size >= limit) return
+            if (includeEnglish && key in englishWordSet) {
+                val sc = (enFrequencyMap[key] ?: DEFAULT_FREQUENCY) - penalty - if (includeVietnamese) 1.5f else 0f
+                if (sc > (scored[key] ?: -99f)) scored[key] = sc
             }
-            chars[i] = a
-            chars[i + 1] = b
         }
-        // 1-extra-character deletion (e.g., "duchc" -> "duch" -> "đục", "khonhg" -> "khong" -> "không")
-        if (plain.length >= 4) {
-            for (i in plain.indices) {
-                val deleted = plain.removeRange(i, i + 1)
-                priorityCorrections[deleted]?.firstOrNull()?.let {
-                    out.add(it)
-                    if (out.size >= limit) return
+        synchronized(this) {
+            val chars = plain.toCharArray()
+            for (i in chars.indices) {
+                val orig = chars[i]
+                for (nb in qwertyNeighbors[orig] ?: continue) {
+                    chars[i] = nb
+                    offer(String(chars), if (i == 0) 0.6f else 0f)
                 }
-                synchronized(this) {
-                    exactPlainMap[deleted]?.firstOrNull()?.let {
-                        out.add(it)
-                        if (out.size >= limit) return
-                    }
-                    if (includeEnglish && deleted in englishWordSet) {
-                        out.add(deleted)
-                        if (out.size >= limit) return
-                    }
-                }
+                chars[i] = orig
+            }
+            for (i in 0 until chars.size - 1) {
+                if (chars[i] == chars[i + 1]) continue
+                val swapped = plain.toCharArray()
+                swapped[i] = plain[i + 1]
+                swapped[i + 1] = plain[i]
+                offer(String(swapped), 0.2f)
+            }
+            if (plain.length >= 4) {
+                for (i in plain.indices) offer(plain.removeRange(i, i + 1), 0.4f)
+            }
+            for (i in 1..plain.length) {
+                for (c in 'a'..'z') offer(plain.substring(0, i) + c + plain.substring(i), 1f)
             }
         }
-    }
-
-    private fun collectPrefixMatches(root: TrieNode, prefix: String, out: MutableSet<String>, limit: Int) {
-        var node: TrieNode = root
-        for (ch in prefix) {
-            node = node.children[ch] ?: return
-        }
-        val queue = ArrayDeque<TrieNode>()
-        queue.add(node)
-        while (queue.isNotEmpty() && out.size < limit) {
-            val current = queue.removeFirst()
-            for (w in current.words) {
-                out.add(w)
-                if (out.size >= limit) return
-            }
-            for (child in current.children.values) {
-                queue.add(child)
-            }
+        scored.entries.sortedByDescending { it.value }.forEach {
+            if (out.size >= limit) return
+            out.add(it.key)
         }
     }
 

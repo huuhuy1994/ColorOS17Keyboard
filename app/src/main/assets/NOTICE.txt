@@ -1,0 +1,8 @@
+vi_words.txt, en_words.txt
+  Tan suat tu lay tu wordfreq (Robyn Speer), giay phep CC BY-SA 4.0
+  https://github.com/rspeer/wordfreq - da loc va gop voi danh sach tu cu cua ung dung.
+  Hai tep nay duoc chia se theo cung giay phep CC BY-SA 4.0.
+
+emoji.tsv
+  Tu khoa emoji tieng Viet va tieng Anh lay tu emojibase-data (Miles Johnson, MIT)
+  va Unicode CLDR (Unicode License v3).
