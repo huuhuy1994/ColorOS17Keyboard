@@ -59,7 +59,9 @@ data class GlassPalette(
     val textSecondary: Int,
     val subHintColor: Int,
     val textOnAccent: Int,
-    val activeShiftFill: Int
+    val activeShiftFill: Int,
+    /** Kính nhìn xuyên xuống ứng dụng phía sau: không vẽ dải màu, không bẻ cong nền. */
+    val clear: Boolean = false
 )
 
 object GlassColorMath {
@@ -169,10 +171,23 @@ object GlassThemeEngine {
     ): Int = when {
         !guard || hasWallpaper -> 0
         !hardwareBlurActive -> 255
-        isLandscape -> 246
-        blurRadius < 20 -> 214
-        else -> 0
+        // Nằm ngang bàn phím che nửa màn hình nên giữ nền đậm hơn; độ mờ thấp thì đậm dần, không nhảy bậc
+        else -> maxOf(if (isLandscape) 150 else 0, 110 * (20 - blurRadius).coerceIn(0, 20) / 20)
     }
+
+    /**
+     * Độ đậm của lớp phủ trên ứng dụng đã được máy làm mờ. [norm] 0 là trong nhất, 1 là gần đặc.
+     * Mức gốc 0,4 cho ra khoảng 40% ở trên và 50% ở dưới với nền tối.
+     */
+    internal fun clearAlpha(dark: Boolean, norm: Float, top: Boolean): Int = when {
+        dark && top -> 10 + 230 * norm
+        dark -> 40 + 210 * norm
+        top -> 24 + 226 * norm
+        else -> 44 + 206 * norm
+    }.roundToInt().coerceIn(0, 250)
+
+    /** Độ nhòe thật (px) mà hệ thống áp lên ứng dụng phía sau. */
+    fun surfaceBlurPx(blurStrength: Int): Int = (blurStrength.coerceIn(0, 80) * 1.85f).roundToInt()
 
     fun buildPalette(
         context: Context,
@@ -185,8 +200,9 @@ object GlassThemeEngine {
         val dark = isDarkEffective(context, prefs) || incognitoActive
         val panelFloor = panelAlphaFloor(prefs, hardwareBlurActive, hasWallpaper, isLandscape)
 
-        val panelNorm = ((prefs.panelOpacityPct.coerceIn(10, 95) - 10f) / 85f).coerceIn(0f, 1f)
-        val keyNorm = ((prefs.keyOpacityPct.coerceIn(15, 95) - 15f) / 80f).coerceIn(0f, 1f)
+        val clear = hardwareBlurActive && !hasWallpaper
+        val panelNorm = 1f - prefs.glassClarityPct / 100f
+        val keyNorm = 1f - prefs.keyClarityPct / 100f
         val blurNorm = (prefs.glassBlurRadius.coerceIn(0, 80) / 80f)
         val borderNorm = (prefs.borderGlowPct.coerceIn(0, 100) / 100f)
         val wpOffset = if (hasWallpaper) -28 else 0
@@ -202,8 +218,8 @@ object GlassThemeEngine {
         val onAccentText = if (GlassColorMath.isLightColor(accentStart)) Color.parseColor("#111928") else Color.WHITE
 
         return if (dark) {
-            val panelTopAlpha = (32 + panelNorm * 196 + acrylicPanelBoost + wpOffset).roundToInt().coerceIn(26, 244).coerceAtLeast(panelFloor)
-            val panelBotAlpha = (46 + panelNorm * 194 + acrylicPanelBoost + wpOffset).roundToInt().coerceIn(36, 250).coerceAtLeast(panelFloor)
+            val panelTopAlpha = (if (clear) clearAlpha(true, panelNorm, true) else (32 + panelNorm * 196 + acrylicPanelBoost + wpOffset).roundToInt().coerceIn(26, 244)).coerceAtLeast(panelFloor)
+            val panelBotAlpha = (if (clear) clearAlpha(true, panelNorm, false) else (46 + panelNorm * 194 + acrylicPanelBoost + wpOffset).roundToInt().coerceIn(36, 250)).coerceAtLeast(panelFloor)
             val normalTopAlpha = (54 + keyNorm * 176 + acrylicKeyBoost).roundToInt().coerceIn(48, 240)
             val normalBotAlpha = (38 + keyNorm * 160 + (acrylicKeyBoost * 0.85f).roundToInt()).roundToInt().coerceIn(32, 214)
             val specialAlpha = (46 + keyNorm * 166 + (acrylicKeyBoost * 0.85f).roundToInt()).roundToInt().coerceIn(40, 222)
@@ -220,12 +236,14 @@ object GlassThemeEngine {
                 incognitoActive -> Color.argb(panelTopAlpha, 28, 18, 50)
                 isAurora -> Color.argb(panelTopAlpha, 38, 26, 66)
                 isObsidian -> Color.argb(panelTopAlpha, 16, 18, 24)
+                clear -> Color.argb(panelTopAlpha, 14, 20, 32)
                 else -> Color.argb(panelTopAlpha, 20, 27, 42)
             }
             val botPanel = when {
                 incognitoActive -> Color.argb(panelBotAlpha, 16, 10, 32)
                 isAurora -> Color.argb(panelBotAlpha, 20, 14, 42)
                 isObsidian -> Color.argb(panelBotAlpha, 10, 11, 16)
+                clear -> Color.argb(panelBotAlpha, 10, 15, 25)
                 else -> Color.argb(panelBotAlpha, 12, 16, 28)
             }
             val bloomScale = (0.35f + panelNorm * 0.65f)
@@ -285,14 +303,15 @@ object GlassThemeEngine {
                 specularGlowColor = Color.argb(145, 222, 238, 255),
                 glideTrailColor = if (GlassColorMath.isLightColor(accentStart)) accentStart else Color.parseColor("#7CC4FF"),
                 textPrimary = Color.parseColor("#F5F8FF"),
-                textSecondary = Color.parseColor("#B0C2DE"),
-                subHintColor = Color.argb(150, 200, 216, 244),
+                textSecondary = Color.parseColor(if (clear) "#CCD9EE" else "#B0C2DE"),
+                subHintColor = if (clear) Color.argb(205, 214, 226, 248) else Color.argb(150, 200, 216, 244),
                 textOnAccent = onAccentText,
-                activeShiftFill = accentStart
+                activeShiftFill = accentStart,
+                clear = clear
             )
         } else {
-            val panelTopAlpha = (42 + panelNorm * 196 + acrylicPanelBoost + wpOffset).roundToInt().coerceIn(34, 246).coerceAtLeast(panelFloor)
-            val panelBotAlpha = (58 + panelNorm * 188 + acrylicPanelBoost + wpOffset).roundToInt().coerceIn(46, 250).coerceAtLeast(panelFloor)
+            val panelTopAlpha = (if (clear) clearAlpha(false, panelNorm, true) else (42 + panelNorm * 196 + acrylicPanelBoost + wpOffset).roundToInt().coerceIn(34, 246)).coerceAtLeast(panelFloor)
+            val panelBotAlpha = (if (clear) clearAlpha(false, panelNorm, false) else (58 + panelNorm * 188 + acrylicPanelBoost + wpOffset).roundToInt().coerceIn(46, 250)).coerceAtLeast(panelFloor)
             val normalTopAlpha = (64 + keyNorm * 180 + acrylicKeyBoost).roundToInt().coerceIn(54, 248)
             val normalBotAlpha = (48 + keyNorm * 182 + (acrylicKeyBoost * 0.85f).roundToInt()).roundToInt().coerceIn(40, 238)
             val specialAlpha = (56 + keyNorm * 172 + (acrylicKeyBoost * 0.85f).roundToInt()).roundToInt().coerceIn(46, 234)
@@ -308,11 +327,13 @@ object GlassThemeEngine {
             val topPanel = when {
                 isGlacier -> Color.argb(panelTopAlpha, 208, 234, 252)
                 isPorcelain -> Color.argb(panelTopAlpha, 242, 246, 252)
+                clear -> Color.argb(panelTopAlpha, 240, 246, 253)
                 else -> Color.argb(panelTopAlpha, 226, 236, 248)
             }
             val botPanel = when {
                 isGlacier -> Color.argb(panelBotAlpha, 186, 218, 244)
                 isPorcelain -> Color.argb(panelBotAlpha, 226, 232, 242)
+                clear -> Color.argb(panelBotAlpha, 232, 240, 250)
                 else -> Color.argb(panelBotAlpha, 208, 222, 240)
             }
             val bloomScale = (0.35f + panelNorm * 0.65f)
@@ -359,27 +380,12 @@ object GlassThemeEngine {
                 specularGlowColor = Color.argb(165, 255, 255, 255),
                 glideTrailColor = accentStart,
                 textPrimary = Color.parseColor("#131B2A"),
-                textSecondary = Color.parseColor("#475A76"),
-                subHintColor = Color.argb(138, 62, 82, 114),
+                textSecondary = Color.parseColor(if (clear) "#33445E" else "#475A76"),
+                subHintColor = if (clear) Color.argb(200, 44, 60, 88) else Color.argb(138, 62, 82, 114),
                 textOnAccent = onAccentText,
-                activeShiftFill = accentStart
+                activeShiftFill = accentStart,
+                clear = clear
             )
-        }
-    }
-
-    /** Dải sáng sau kính, theo bộ màu. Có ảnh nền riêng thì không vẽ. */
-    fun ribbons(prefs: KeyboardPrefs, palette: GlassPalette, hasWallpaper: Boolean, variant: Int = 0): LiquidRibbons? {
-        if (hasWallpaper) return null
-        fun c(a: String, b: String, d: String, k: Float = 1f) =
-            LiquidRibbons(palette.isDark, Color.parseColor(a), Color.parseColor(b), Color.parseColor(d), k, variant)
-        return when {
-            palette.isIncognito -> c("#5B3EC4", "#3B3F9E", "#7C3AA8")
-            palette.isDark && prefs.glassPreset == 3 -> c("#4A566B", "#323C4E", "#5A6175", 0.8f)
-            palette.isDark && prefs.glassPreset == 4 -> c("#7C4DFF", "#3E63C8", "#A8479C")
-            palette.isDark -> c("#2C62D6", "#12808F", "#5B3FC4")
-            prefs.glassPreset == 1 -> c("#C4D3EC", "#D5DFEF", "#CCD0EA", 0.8f)
-            prefs.glassPreset == 2 -> c("#8FC8FF", "#9FE3EE", "#B2C6FF")
-            else -> c("#A9C4FF", "#A6EBDD", "#CDBBFF")
         }
     }
 
@@ -514,51 +520,43 @@ object GlassThemeEngine {
             // Never enables blur if decorH is full-screen, guaranteeing the app above is NEVER blurred!
             val isWindowBounded = rootH > 0 && decorH > 0 && decorH < (screenH * 0.78f).toInt()
 
-            // Setting window attributes forces a relayout of the window; skip it when nothing changed
-            val wantsBlur = hardwareBlurSupported && isWindowBounded && blurStrength > 0
-            val request = listOf(wantsBlur, blurStrength, palette.panelTopColor, palette.isDark, topCornerPx)
-            if (!force && appliedWindow?.get() === window && appliedRequest == request) return wantsBlur
+            // Máy làm mờ được thì kính luôn nhìn xuyên, kể cả khi người dùng kéo Độ mờ về 0
+            val available = hardwareBlurSupported && isWindowBounded
+            val request = listOf(available, blurStrength, palette.panelTopColor, palette.isDark, topCornerPx)
+            val sameWindow = appliedWindow?.get() === window
+            if (!force && sameWindow && appliedRequest == request) return available
             appliedWindow = WeakReference(window)
             appliedRequest = request
 
-            window.setFormat(PixelFormat.TRANSLUCENT)
-            window.clearFlags(
-                WindowManager.LayoutParams.FLAG_BLUR_BEHIND or
-                    WindowManager.LayoutParams.FLAG_DIM_BEHIND
-            )
-            window.setDimAmount(0f)
+            // Đổi thuộc tính cửa sổ bắt hệ thống xếp lại cả cửa sổ, nên chỉ làm một lần chứ không làm theo từng nấc kéo
+            if (force || !sameWindow) {
+                window.setFormat(PixelFormat.TRANSLUCENT)
+                window.clearFlags(
+                    WindowManager.LayoutParams.FLAG_BLUR_BEHIND or
+                        WindowManager.LayoutParams.FLAG_DIM_BEHIND
+                )
+                window.setDimAmount(0f)
+            }
 
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && hardwareBlurSupported && isWindowBounded && blurStrength > 0) {
-                // Map user slider 1..80 -> 3..150px real SurfaceFlinger Gaussian frosted blur
-                val surfaceBlurPx = (blurStrength.coerceIn(1, 80) * 1.85f).roundToInt().coerceIn(3, 150)
-
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && available) {
                 // CRITICAL: Use UNIFORM cornerRadius (not mixed 8-float array) so GradientDrawable.getOutline()
                 // supplies a valid round-rect Outline to AOSP's BackgroundBlurDrawable!
-                val subtleTint = Color.argb(
-                    if (palette.isDark) 24 else 30,
-                    Color.red(palette.panelTopColor),
-                    Color.green(palette.panelTopColor),
-                    Color.blue(palette.panelTopColor)
-                )
+                // Màu gần như trong suốt: lớp phủ thật nằm ở glass_backdrop_view để thanh kéo điều khiển trọn vẹn.
                 val uniformRoundedBg = GradientDrawable().apply {
                     shape = GradientDrawable.RECTANGLE
-                    setColor(subtleTint)
+                    setColor(Color.argb(4, Color.red(palette.panelTopColor), Color.green(palette.panelTopColor), Color.blue(palette.panelTopColor)))
                     cornerRadius = topCornerPx
                 }
                 window.setBackgroundDrawable(uniformRoundedBg)
-                window.setBackgroundBlurRadius(surfaceBlurPx)
-                window.attributes = window.attributes.apply {
-                    blurBehindRadius = 0
-                }
+                window.setBackgroundBlurRadius(surfaceBlurPx(blurStrength))
+                if (window.attributes.blurBehindRadius != 0) window.attributes = window.attributes.apply { blurBehindRadius = 0 }
                 window.decorView.invalidate()
                 hwBlurApplied = true
             } else {
                 window.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                     window.setBackgroundBlurRadius(0)
-                    window.attributes = window.attributes.apply {
-                        blurBehindRadius = 0
-                    }
+                    if (window.attributes.blurBehindRadius != 0) window.attributes = window.attributes.apply { blurBehindRadius = 0 }
                 }
             }
 

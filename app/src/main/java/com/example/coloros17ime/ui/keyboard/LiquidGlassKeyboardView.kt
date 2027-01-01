@@ -141,6 +141,7 @@ class LiquidGlassKeyboardView @JvmOverloads constructor(
         style = Paint.Style.STROKE
         strokeWidth = dp(1f).coerceAtLeast(1f)
     }
+    private val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         textAlign = Paint.Align.CENTER
         typeface = Typeface.create("sans-serif", Typeface.NORMAL)
@@ -373,14 +374,16 @@ class LiquidGlassKeyboardView @JvmOverloads constructor(
         val p = st.palette
         val m = st.metrics
         val now = SystemClock.uptimeMillis()
+        // Kính trong nhìn thẳng xuống ứng dụng phía sau nên không có cảnh nền để bẻ cong
+        val host: View? = if (p.clear) null else this
         val g = glass ?: KeyGlass(p, st.fillNorm, density).also { glass = it }
         val top = g.top; val bottom = g.bottom; val glow = g.glow; val shine = g.shine
 
         if (st.keyStyle == 0) {
-            for (s in slabs) LiquidGlass.draw(canvas, this, s, dp(SLAB_RADIUS_DP), top, bottom, glow, density, p.isDark, 1f, shine)
+            for (s in slabs) LiquidGlass.draw(canvas, host, s, dp(SLAB_RADIUS_DP), top, bottom, glow, density, p.isDark, 1f, shine)
             hairPaint.strokeWidth = dp(0.8f)
             for (h in hairs) { hairPaint.shader = h.shader; canvas.drawLine(h.x0, h.y0, h.x1, h.y1, hairPaint) }
-            bar?.let { LiquidGlass.draw(canvas, this, it, it.height() / 2f, top, bottom, glow, density, p.isDark, 1f, shine) }
+            bar?.let { LiquidGlass.draw(canvas, host, it, it.height() / 2f, top, bottom, glow, density, p.isDark, 1f, shine) }
         }
         for (i in drawnKeys.indices) {
             val dk = drawnKeys[i]
@@ -392,24 +395,29 @@ class LiquidGlassKeyboardView @JvmOverloads constructor(
                 dk.spec.type == KeyType.ENTER || accent && !round -> {
                     val held = sessionOf(dk) != null
                     LiquidGlass.draw(
-                        canvas, this, r, radius, if (held) p.keyAccentPressed else LiquidStyle.mix(p.keyAccentStart, Color.WHITE, 0.10f),
+                        canvas, host, r, radius, if (held) p.keyAccentPressed else LiquidStyle.mix(p.keyAccentStart, Color.WHITE, 0.10f),
                         if (held) p.keyAccentPressed else p.keyAccentEnd, 0, density, true, 1f, 1f
                     )
                 }
                 accent -> {
                     dropBox.set(r.left + dp(2f), r.top + dp(1f), r.right - dp(2f), r.bottom - dp(1f))
-                    LiquidGlass.draw(canvas, this, dropBox, minOf(dropBox.width(), dropBox.height()) / 2f, p.keyAccentStart, p.keyAccentEnd, 0, density, true)
+                    LiquidGlass.draw(canvas, host, dropBox, minOf(dropBox.width(), dropBox.height()) / 2f, p.keyAccentStart, p.keyAccentEnd, 0, density, true)
                 }
                 round && dk.spec.type == KeyType.SPACE -> {
                     dropBox.set(r.left, r.top + dp(3f), r.right, r.bottom - dp(3f))
                     LiquidGlass.draw(
-                        canvas, this, dropBox, dropBox.height() / 2f,
+                        canvas, host, dropBox, dropBox.height() / 2f,
                         if (p.isDark) Color.argb(40, 255, 255, 255) else Color.argb(150, 255, 255, 255),
                         if (p.isDark) Color.argb(16, 190, 206, 255) else Color.argb(90, 255, 255, 255), glow, density, p.isDark, 1.3f, shine
                     )
                 }
-                st.keyStyle == 1 -> LiquidGlass.draw(canvas, this, r, radius, top, bottom, glow, density, p.isDark, 1f, shine * 0.9f)
+                st.keyStyle == 1 -> LiquidGlass.draw(canvas, host, r, radius, top, bottom, glow, density, p.isDark, 1f, shine * 0.9f)
                 st.keyStyle == 2 -> {
+                    // Kính trong cần một lớp phủ mỏng để phím tách khỏi ứng dụng phía sau
+                    if (p.clear) {
+                        fillPaint.shader = LinearGradient(0f, r.top, 0f, r.bottom, top, bottom, Shader.TileMode.CLAMP)
+                        canvas.drawRoundRect(r, radius, radius, fillPaint)
+                    }
                     borderPaint.shader = borders[i] ?: LinearGradient(
                         r.left, r.top, r.left + minOf(r.width(), r.height() * 2.2f), r.bottom,
                         rimColors(p), RIM_STOPS, Shader.TileMode.MIRROR
@@ -433,6 +441,7 @@ class LiquidGlassKeyboardView @JvmOverloads constructor(
                 subHintPaint.textAlign = Paint.Align.RIGHT
                 subHintPaint.textSize = minOf(sp(9.5f), r.height() * 0.26f)
                 subHintPaint.color = p.subHintColor
+                shade(subHintPaint, p, 2f)
                 // Hàng cuối nằm trong thanh bo tròn nên ký tự phụ lùi vào, khỏi chạm viền
                 val low = st.keyStyle == 0 && r.top >= drawnKeys.last().bounds.top
                 canvas.drawText(hint, r.right - dp(if (low) 9f else 5f), r.top + dp(if (low) 4f else 1f) + subHintPaint.textSize, subHintPaint)
@@ -458,6 +467,7 @@ class LiquidGlassKeyboardView @JvmOverloads constructor(
     /** Vẽ giọt kính của từng ngón. Trả về true khi còn giọt đang nở hoặc đang tan. */
     private fun drawDrops(canvas: Canvas, st: KeyboardViewState, p: GlassPalette, now: Long, glow: Int): Boolean {
         var moving = false
+        val host: View? = if (p.clear) null else this
         val it = drops.iterator()
         while (it.hasNext()) {
             val drop = it.next()
@@ -480,7 +490,7 @@ class LiquidGlassKeyboardView @JvmOverloads constructor(
             val save = if (a < 1f) canvas.saveLayerAlpha(dropBox, (255 * a * a).toInt()) else -1
             if (accent) LiquidGlass.skin(canvas, dropBox, radius, LiquidStyle.alpha(Color.WHITE, 0.5f), density, true, 1.1f)
             else LiquidGlass.draw(
-                canvas, this, dropBox, radius,
+                canvas, host, dropBox, radius,
                 if (p.isDark) Color.argb(58, 226, 236, 255) else Color.argb(206, 255, 255, 255),
                 if (p.isDark) Color.argb(30, 120, 160, 255) else Color.argb(150, 255, 255, 255),
                 LiquidStyle.alpha(Color.rgb(Color.red(glow), Color.green(glow), Color.blue(glow)), if (p.isDark) 0.62f else 0.36f),
@@ -534,12 +544,14 @@ class LiquidGlassKeyboardView @JvmOverloads constructor(
             else -> sp(st.keyFontSp.toFloat())
         }
         paint.textSize = minOf(wanted, r.height() * 0.56f)
+        if (accented) paint.clearShadowLayer() else shade(paint, p, 3f)
 
         if (st.mode == KeyboardMode.T9 && dk.spec.code.startsWith("T9_")) {
             val letters = dk.spec.subHint.orEmpty()
             subHintPaint.textAlign = Paint.Align.CENTER
             subHintPaint.textSize = minOf(sp(10.5f), r.height() * 0.26f)
             subHintPaint.color = p.textSecondary
+            shade(subHintPaint, p, 2f)
             val block = paint.textSize + subHintPaint.textSize
             val top = r.centerY() - block / 2f
             canvas.drawText(label, r.centerX(), top + paint.textSize * 0.86f, paint)
@@ -554,6 +566,11 @@ class LiquidGlassKeyboardView @JvmOverloads constructor(
         }
         val textY = r.centerY() - (paint.descent() + paint.ascent()) / 2f
         canvas.drawText(label, r.centerX(), textY, paint)
+    }
+
+    /** Bóng mỏng sau chữ khi kính trong, để chữ không chìm vào ứng dụng phía sau. */
+    private fun shade(paint: Paint, p: GlassPalette, blurDp: Float) {
+        if (p.clear) paint.setShadowLayer(dp(blurDp), 0f, dp(0.5f), glass?.shadow ?: 0) else paint.clearShadowLayer()
     }
 
     private fun fade(c: Int, k: Float): Int = Color.argb((Color.alpha(c) * k).toInt(), Color.red(c), Color.green(c), Color.blue(c))

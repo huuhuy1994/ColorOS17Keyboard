@@ -113,9 +113,9 @@ internal class KeyPopupDrawable(private val density: Float) : Drawable() {
         shadowPaint.color = Color.argb(if (p.isDark) 90 else 34, 0, 10, 40)
         canvas.drawRoundRect(box.left - density, box.top + density, box.right + density, box.bottom + 3f * density, radius, radius, shadowPaint)
         LiquidGlass.draw(
-            canvas, host ?: LiquidScene.hostOf(this), box, radius,
-            if (p.isDark) Color.argb(198, 84, 106, 160) else Color.argb(214, 255, 255, 255),
-            if (p.isDark) Color.argb(206, 48, 66, 116) else Color.argb(196, 240, 246, 255),
+            canvas, if (p.clear) null else host ?: LiquidScene.hostOf(this), box, radius,
+            if (p.isDark) Color.argb(if (p.clear) 224 else 198, 84, 106, 160) else Color.argb(if (p.clear) 236 else 214, 255, 255, 255),
+            if (p.isDark) Color.argb(if (p.clear) 224 else 206, 48, 66, 116) else Color.argb(if (p.clear) 236 else 196, 240, 246, 255),
             glow, density, p.isDark, 1.4f, 1.1f
         )
 

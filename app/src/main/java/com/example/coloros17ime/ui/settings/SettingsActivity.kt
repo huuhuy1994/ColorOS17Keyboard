@@ -216,6 +216,27 @@ class SettingsActivity : AppCompatActivity() {
         if (intent.getBooleanExtra(EXTRA_REQUEST_MIC_PERMISSION, false)) {
             micPermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
         }
+        openGlassIfAsked(intent)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        openGlassIfAsked(intent)
+    }
+
+    /** Nút Thêm trên bảng chỉnh kính của bàn phím mở thẳng vào đây. */
+    private fun openGlassIfAsked(from: Intent) {
+        if (!from.getBooleanExtra(EXTRA_OPEN_GLASS, false)) return
+        from.removeExtra(EXTRA_OPEN_GLASS)
+        selectTab(1)
+        val tile = findViewById<BentoTile>(R.id.tile_blur)
+        tile.post { tile.toggle(true) }
+        // Chờ ô mở hết rồi cuộn để hai thanh kéo nằm ngay dưới mặt phím mẫu
+        tile.postDelayed({
+            val at = android.graphics.Rect(0, 0, tile.width, tile.height)
+            settingsScroll.offsetDescendantRectToMyCoords(tile, at)
+            settingsScroll.smoothScrollTo(0, (at.top - 24 * resources.displayMetrics.density).toInt().coerceAtLeast(0))
+        }, 420L)
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -477,27 +498,33 @@ class SettingsActivity : AppCompatActivity() {
     }
 
     private fun setupSliders() {
-        bindSeekBar(R.id.sb_panel_opacity, R.id.tv_panel_opacity_label, prefs.panelOpacityPct - 10) { p, fromUser ->
-            val v = 10 + p
-            prefs.panelOpacityPct = v
+        bindSeekBar(R.id.sb_glass_blur, R.id.tv_blur_label, prefs.glassBlurPct) { p, fromUser ->
+            prefs.glassBlurPct = p
             if (fromUser) updateGlassLivePreview()
-            "Độ đục của nền: $v%"
+            "Độ mờ: $p%"
         }
-        bindSeekBar(R.id.sb_key_opacity, R.id.tv_opacity_label, prefs.keyOpacityPct - 15) { p, fromUser ->
-            val v = 15 + p
-            prefs.keyOpacityPct = v
+        bindSeekBar(R.id.sb_panel_opacity, R.id.tv_panel_opacity_label, prefs.glassClarityPct) { p, fromUser ->
+            prefs.glassClarityPct = p
             if (fromUser) updateGlassLivePreview()
-            "Độ đục của kính: $v%"
+            "Độ trong: $p%"
         }
-        bindSeekBar(R.id.sb_glass_blur, R.id.tv_blur_label, prefs.glassBlurRadius) { p, fromUser ->
-            prefs.glassBlurRadius = p
+        bindSeekBar(R.id.sb_key_opacity, R.id.tv_opacity_label, prefs.keyClarityPct) { p, fromUser ->
+            prefs.keyClarityPct = p
             if (fromUser) updateGlassLivePreview()
-            "Độ nhòe ứng dụng phía sau: $p"
+            "Độ trong của phím: $p%"
         }
         bindSeekBar(R.id.sb_border_glow, R.id.tv_border_glow_label, prefs.borderGlowPct) { p, fromUser ->
             prefs.borderGlowPct = p
             if (fromUser) updateGlassLivePreview()
             "Độ sáng của viền: $p%"
+        }
+        findViewById<Button>(R.id.btn_glass_reset).setOnClickListener {
+            prefs.resetGlass()
+            listOf(
+                R.id.sb_glass_blur to prefs.glassBlurPct, R.id.sb_panel_opacity to prefs.glassClarityPct,
+                R.id.sb_key_opacity to prefs.keyClarityPct, R.id.sb_border_glow to prefs.borderGlowPct
+            ).forEach { (id, v) -> findViewById<SeekBar>(id).progress = v }
+            updateGlassLivePreview()
         }
         bindSeekBar(R.id.sb_key_height, R.id.tv_height_label, prefs.keyHeightDp - 40) { p, fromUser ->
             val v = 40 + p
@@ -843,7 +870,7 @@ class SettingsActivity : AppCompatActivity() {
             R.id.btn_reset_insights,
             R.id.btn_apply_custom_accent, R.id.btn_pick_wallpaper, R.id.btn_clear_wallpaper, R.id.btn_install_local_apk,
             R.id.btn_save_shortcuts, R.id.btn_save_gemini_key, R.id.btn_export_json,
-            R.id.btn_import_json, R.id.btn_clear_learned
+            R.id.btn_import_json, R.id.btn_clear_learned, R.id.btn_glass_reset
         ).forEach { id ->
             findViewById<Button>(id).apply {
                 setBackgroundResource(chipBg)
@@ -946,8 +973,10 @@ class SettingsActivity : AppCompatActivity() {
     /** Xem trước bằng chính mặt phím thật, nên đổi gì ở dưới là thấy ngay. Chạm thử được. */
     private fun updateGlassLivePreview() {
         val wallpaper = WallpaperFrostManager.hasWallpaper(this)
-        val hwActive = GlassThemeEngine.isHardwareWindowBlurSupported(this) && prefs.lastImeHwBlurActive
-        val palette = GlassThemeEngine.buildPalette(this, prefs, hasWallpaper = wallpaper, hardwareBlurActive = hwActive)
+        // Mẫu luôn vẽ như lúc máy làm mờ được, để hai thanh kéo có kết quả nhìn thấy ngay cả khi đang tiết kiệm pin
+        val sample = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !wallpaper
+        val palette = GlassThemeEngine.buildPalette(this, prefs, hasWallpaper = wallpaper, hardwareBlurActive = sample)
+        findViewById<GlassPreviewFrame>(R.id.preview_frame).show(palette, GlassThemeEngine.surfaceBlurPx(prefs.glassBlurRadius), prefs.glassBlurRadius)
         val metrics = KeyboardMetrics.compute(
             windowHeightDp = 900f, isLandscape = false, preferredKeyHeightDp = (prefs.keyHeightDp * 0.72f).toInt(), preferredBottomSpacerDp = 0,
             wantNumberRow = prefs.showNumberRow, wantNumberRowLandscape = false, wantQuickRow = false, landscapeSharePct = 55, oneSlab = prefs.keyStyle == 0
@@ -958,13 +987,17 @@ class SettingsActivity : AppCompatActivity() {
             keyStyle = prefs.keyStyle, fillNorm = OverlayPanelController.fillNorm(prefs)
         ))
         findViewById<TextView>(R.id.tv_blur_status_badge).text = when {
-            hwActive && prefs.glassBlurRadius > 0 -> "Máy đang làm mờ ứng dụng phía sau bàn phím"
-            prefs.legibilityGuard && !wallpaper -> "Máy không làm mờ được ứng dụng phía sau nên nền bàn phím dùng màu đặc"
-            else -> "Kéo Độ nhòe để nền đỡ rối"
+            wallpaper -> "Đang dùng ảnh nền riêng, Độ mờ áp dụng cho ảnh"
+            !GlassThemeEngine.isHardwareWindowBlurSupported(this) ->
+                if (prefs.legibilityGuard) "Máy đang tắt làm mờ, thường do Tiết kiệm pin, nên bàn phím tạm dùng nền đặc" else "Máy đang tắt làm mờ, thường do Tiết kiệm pin"
+            prefs.legibilityGuard && prefs.glassBlurPct < 20 -> "Độ mờ thấp nên nền được giữ đậm cho dễ đọc"
+            else -> "Mẫu trên nền tin nhắn. Bàn phím thật đổi theo ngay"
         }
     }
 
     companion object {
+        /** Mở thẳng ô Độ mờ, độ trong. */
+        const val EXTRA_OPEN_GLASS = "extra_open_glass"
         const val EXTRA_REQUEST_MIC_PERMISSION = "extra_request_mic_permission"
     }
 }

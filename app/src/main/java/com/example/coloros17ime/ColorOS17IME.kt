@@ -308,6 +308,9 @@ class ColorOS17IME : InputMethodService(),
                 voiceController.stopListening()
             },
             onDeleteLastSentence = { deleteLastSentence() },
+            onOpenGlassSettings = {
+                startActivity(Intent(this, SettingsActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP).putExtra(SettingsActivity.EXTRA_OPEN_GLASS, true))
+            },
             onPanelChanged = { panel ->
                 if (::toolbar.isInitialized) toolbar.setActive(panel)
                 val open = panel != OverlayPanelController.ActivePanel.NONE
@@ -394,6 +397,11 @@ class ColorOS17IME : InputMethodService(),
                     keyboardMode = baseKeyboardMode(fieldKind)
                 }
                 refreshAllUi()
+            },
+            onToggleGlass = {
+                onHaptic(HapticFeedbackEngine.Intensity.SPECIAL)
+                voiceController.stopListening()
+                overlayPanel.toggleGlass()
             },
             onToggleIncognito = {
                 onHaptic(HapticFeedbackEngine.Intensity.SPECIAL)
@@ -832,12 +840,17 @@ class ColorOS17IME : InputMethodService(),
         val backdropKey = listOf(palette, blurStrength, prefs.wallpaperRevision, prefs.glassPreset, isFloating)
         if (backdropKey != appliedBackdrop) {
             appliedBackdrop = backdropKey
-            LiquidScene.attach(glassBackdropView, LiquidGlassBackdropDrawable(
+            val backdrop = LiquidGlassBackdropDrawable(
                 palette = palette,
                 wallpaperBitmap = wallpaper,
                 blurStrength = blurStrength,
-                ribbons = GlassThemeEngine.ribbons(prefs, palette, wallpaper != null)
-            ))
+                // Lúc máy tắt làm mờ, nền đặc chỉ có quầng sáng nhẹ để không đổi hẳn màu so với lúc kính trong
+                ribbons = null
+            )
+            if (palette.clear) {
+                LiquidScene.detach(glassBackdropView)
+                glassBackdropView.background = backdrop
+            } else LiquidScene.attach(glassBackdropView, backdrop)
             GlassThemeEngine.applyGpuGlassBlurToBackdrop(
                 backdropView = glassBackdropView,
                 cornerRadiusPx = topCorner,

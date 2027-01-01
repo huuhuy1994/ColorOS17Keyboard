@@ -182,9 +182,28 @@ class V18FeaturesTest {
             GlassThemeEngine.panelAlphaFloor(guard, blur, hw, wallpaper, land)
         assertEquals(255, floor(guard = true, blur = 45, hw = false, wallpaper = false, land = false))
         assertEquals(255, floor(guard = true, blur = 45, hw = false, wallpaper = false, land = true))
-        assertTrue(floor(guard = true, blur = 45, hw = true, wallpaper = false, land = true) >= 230)
-        assertEquals(0, floor(guard = true, blur = 45, hw = true, wallpaper = false, land = false))
+        assertTrue(floor(guard = true, blur = 32, hw = true, wallpaper = false, land = true) in 130..200)
+        assertEquals(0, floor(guard = true, blur = 32, hw = true, wallpaper = false, land = false))
+        // Kéo Độ mờ xuống thấp thì nền đậm dần chứ không nhảy thành đặc
+        assertTrue(floor(guard = true, blur = 0, hw = true, wallpaper = false, land = false) in 90..130)
+        assertTrue(floor(guard = true, blur = 10, hw = true, wallpaper = false, land = false) in 40..70)
+        assertEquals(0, floor(guard = false, blur = 0, hw = true, wallpaper = false, land = true))
         assertEquals(0, floor(guard = false, blur = 0, hw = false, wallpaper = false, land = true))
+    }
+
+    @Test
+    fun clearGlassFollowsTheSlider() {
+        // Mức gốc: Độ trong 60% cho lớp phủ tối khoảng 40% ở trên, 50% ở dưới
+        assertEquals(0.40f, GlassThemeEngine.clearAlpha(true, 0.4f, true) / 255f, 0.02f)
+        assertEquals(0.50f, GlassThemeEngine.clearAlpha(true, 0.4f, false) / 255f, 0.02f)
+        assertEquals(0.46f, GlassThemeEngine.clearAlpha(false, 0.4f, true) / 255f, 0.02f)
+        for (dark in listOf(true, false)) for (top in listOf(true, false)) {
+            val steps = (0..10).map { GlassThemeEngine.clearAlpha(dark, it / 10f, top) }
+            assertEquals(steps.sorted(), steps)
+            assertTrue(steps.first() < 50 && steps.last() > 230)
+        }
+        assertEquals(59, GlassThemeEngine.surfaceBlurPx(32))
+        assertEquals(0, GlassThemeEngine.surfaceBlurPx(0))
     }
 
     @Test

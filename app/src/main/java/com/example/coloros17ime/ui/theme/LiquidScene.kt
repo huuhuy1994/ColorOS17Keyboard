@@ -169,6 +169,13 @@ class LiquidScene private constructor(view: View, private var drawable: Drawable
             if (view.isAttachedToWindow) l.onViewAttachedToWindow(view)
         }
 
+        /** Bỏ cảnh nền: kính trong cửa sổ này chỉ phủ màu chứ không bẻ cong nữa. */
+        fun detach(view: View) {
+            val l = listeners.remove(view) ?: return
+            view.removeOnAttachStateChangeListener(l)
+            if (view.isAttachedToWindow) l.onViewDetachedFromWindow(view)
+        }
+
         fun of(view: View): LiquidScene? = scenes[view.rootView]
 
         /** Đổi cảnh mà kính trong cửa sổ của [view] nhìn thấy, khi có một lớp nền khác phủ lên nền gốc. */
