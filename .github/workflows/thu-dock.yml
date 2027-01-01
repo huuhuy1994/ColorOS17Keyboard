@@ -49,7 +49,7 @@ jobs:
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - uses: reactivecircus/android-emulator-runner@v2
         continue-on-error: true
-        env: { PKG: com.example.coloros17ime, NEW: '18901' }
+        env: { PKG: com.example.coloros17ime, NEW: '18901', TAT: '1' }
         with:
           api-level: ${{ matrix.api }}
           target: google_apis
