@@ -25,24 +25,61 @@ import kotlin.math.max
 class BentoLayout @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : LinearLayout(context, attrs) {
     var gapPx = (12f * resources.displayMetrics.density).toInt()
 
-    init { orientation = VERTICAL }
+    init { orientation = VERTICAL; setWillNotDraw(false) }
 
     private fun half(v: View) = v in halves
     private class Cell(val v: View, val x: Int, val y: Int, val w: Int, val h: Int)
     private val cells = ArrayList<Cell>()
 
+    /** Các ô [BentoTile] đứng liền nhau dính thành một tấm kính, mỗi ô là một hàng. */
+    private class Group(val top: Int, var bottom: Int) { val lines = ArrayList<Int>() }
+    private val groups = ArrayList<Group>()
+    private val cards = ArrayList<Drawable>()
+    private var cardKey: Any? = null
+    private val linePaint = Paint()
+
+    /** Đọc lại màu khi ứng dụng đổi nền sáng, tối hoặc màu nhấn. */
+    fun restyleGroups() { cardKey = null; invalidate() }
+
+    override fun onDraw(canvas: Canvas) {
+        super.onDraw(canvas)
+        if (groups.isEmpty()) return
+        val d = resources.displayMetrics.density
+        val skin = BentoTile.skin(context)
+        if (cardKey == null || cards.size != groups.size) {
+            cards.clear(); repeat(groups.size) { cards += skin.card(26f * d).also { c -> c.callback = this } }
+            cardKey = Unit
+        }
+        linePaint.color = LiquidStyle.alpha(skin.text, if (skin.dark) 0.12f else 0.10f)
+        groups.forEachIndexed { i, g ->
+            cards[i].setBounds(paddingLeft, g.top, width - paddingRight, g.bottom)
+            cards[i].draw(canvas)
+            for (y in g.lines) canvas.drawRect(paddingLeft + 67f * d, y - 0.4f * d, width - paddingRight - 16f * d, y + 0.4f * d, linePaint)
+        }
+    }
+
+    override fun verifyDrawable(who: Drawable): Boolean = who in cards || super.verifyDrawable(who)
+
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val w = MeasureSpec.getSize(widthMeasureSpec)
         val inner = w - paddingLeft - paddingRight
         val col = (inner - gapPx) / 2
-        cells.clear()
+        cells.clear(); groups.clear()
         var y = paddingTop
         val kids = (0 until childCount).map { getChildAt(it) }.filter { it.visibility != View.GONE }
         var i = 0
         while (i < kids.size) {
             val a = kids[i]
             val b = kids.getOrNull(i + 1)
-            if (half(a) && b != null && half(b)) {
+            if (a is BentoTile) {
+                a.measure(MeasureSpec.makeMeasureSpec(inner, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED))
+                if (kids.getOrNull(i - 1) is BentoTile) groups.last().lines += y else groups += Group(y, y)
+                cells += Cell(a, paddingLeft, y, inner, a.measuredHeight)
+                y += a.measuredHeight
+                groups.last().bottom = y
+                if (b !is BentoTile) y += gapPx
+                i++
+            } else if (half(a) && b != null && half(b)) {
                 fun size(v: View) = v.measure(MeasureSpec.makeMeasureSpec(col, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED))
                 size(a); size(b)
                 val h = max(a.measuredHeight, b.measuredHeight)
@@ -71,7 +108,7 @@ class BentoLayout @JvmOverloads constructor(context: Context, attrs: AttributeSe
         if (!isLaidOut || LiquidEnv.still(context)) return
         TransitionManager.beginDelayedTransition(this, AutoTransition().apply {
             ordering = AutoTransition.ORDERING_TOGETHER
-            duration = 260L
+            duration = 240L
             interpolator = PathInterpolator(0.2f, 0.9f, 0.2f, 1f)
         })
     }

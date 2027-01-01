@@ -32,7 +32,7 @@ class LiquidShape : Drawable() {
 
     private fun use(l: Look) {
         look = l
-        inner = LiquidSurfaceDrawable(l.top, l.bottom, l.bright, l.dim, l.radius, l.density)
+        inner = LiquidSurfaceDrawable(l.top, l.bottom, l.bright, l.dim, l.radius, l.density).also { it.owner = this }
     }
 
     override fun inflate(r: Resources, parser: XmlPullParser, attrs: AttributeSet, theme: Resources.Theme?) {

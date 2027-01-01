@@ -1,6 +1,8 @@
 package com.example.coloros17ime.core.engine
 
 import android.content.Context
+import com.example.coloros17ime.core.ai.SmartRewriteEngine
+import com.example.coloros17ime.core.ai.VietnameseLanguageModel
 import com.example.coloros17ime.KeyboardPrefs
 import java.text.Normalizer
 import java.text.SimpleDateFormat
@@ -516,6 +518,8 @@ object DictionaryManager {
                 synchronized(this) { rebuildGlideIndex() }
             }
             initialized = true
+            SmartRewriteEngine.isEnglishWord = { isKnownEnglishWord(it) }
+            VietnameseLanguageModel.load { appContext.assets.open("vi_lm.bin") }
         }
     }
 
@@ -714,7 +718,12 @@ object DictionaryManager {
 
         val prevLower = previousWord.trim().lowercase()
         val contextPool = if (prevLower.isNotEmpty()) bigrams[prevLower].orEmpty().toSet() else emptySet()
-        val best = fuzzy.firstOrNull { it.lowercase() in contextPool } ?: fuzzy.first()
+        val lm = VietnameseLanguageModel.shared
+        val prevId = if (prevLower.isNotEmpty()) lm?.id(prevLower.substringAfterLast(' ')) ?: 0 else 0
+        val best = if (lm != null && prevId > 2) {
+            // Among the possible repairs take the one that fits the previous word
+            fuzzy.maxByOrNull { w -> lm.id(w).let { id -> if (id > 2) lm.score(0, prevId, id) else -14f } } ?: fuzzy.first()
+        } else fuzzy.firstOrNull { it.lowercase() in contextPool } ?: fuzzy.first()
 
         return if (composed.first().isUpperCase()) best.replaceFirstChar { it.uppercase() } else best
     }
@@ -910,6 +919,10 @@ object DictionaryManager {
                 ?.sortedByDescending { it.value }
                 ?.take(4)
                 ?.forEach { contextCandidates.add(it.key) }
+            // The language model knows which word fits here: "các ban" -> bạn, "đặt ban" -> bàn
+            modelNext(prevLower, twoLower, 3) { w ->
+                matchesTyped(w, stripAccents(w)) && (plain.length > 1 || w.length <= 5)
+            }.forEach { contextCandidates.add(it) }
             bigrams[prevLower]?.forEach { contextCandidates.add(it) }
             for (ctxWord in contextCandidates) {
                 if (matchesTyped(ctxWord.lowercase(), stripAccents(ctxWord))) {
@@ -994,6 +1007,18 @@ object DictionaryManager {
         return out.toList()
     }
 
+    private fun modelNext(
+        previous: String, beforeThat: String, limit: Int, accept: (String) -> Boolean = { true }
+    ): List<String> {
+        val lm = VietnameseLanguageModel.shared ?: return emptyList()
+        // "chúc ngủ ngon" can be committed as one phrase: the model wants single syllables
+        val words = (beforeThat.trim().split(' ') + previous.trim().split(' ')).filter { it.isNotEmpty() }
+        val v = lm.id(words.lastOrNull() ?: return emptyList())
+        if (v == 0) return emptyList()
+        val u = if (words.size > 1) lm.id(words[words.size - 2]) else 1
+        return lm.next(u, v, limit, accept).map { if (it.properName) it.word.replaceFirstChar { c -> c.uppercase() } else it.word }
+    }
+
     /** One wrong, swapped, extra or missing letter. Results are added most frequent first. */
     private fun findFuzzyCorrections(
         plain: String,
@@ -1052,7 +1077,7 @@ object DictionaryManager {
         secondLastWord: String = ""
     ): List<String> {
         val key = lastCommittedWord.trim().lowercase()
-        if (key.isEmpty()) return listOf("và", "là", "của")
+        if (key.isEmpty()) return VietnameseLanguageModel.shared?.next(0, 1, 4)?.map { it.word } ?: listOf("và", "là", "của")
 
         val results = LinkedHashSet<String>()
 
@@ -1070,7 +1095,8 @@ object DictionaryManager {
             .take(2)
             .forEach { results.add(it.key) }
 
-        // 2. Curated Vietnamese conversational bigrams
+        // 2. What usually follows these two words in Vietnamese, then the curated pairs
+        modelNext(key, prev2, 4).forEach { results.add(it) }
         bigrams[key]?.forEach { results.add(it) }
 
         // 3. Contextual emoji in 3rd slot if expressive word

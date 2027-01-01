@@ -29,6 +29,8 @@ class VoiceInputController(
         fun onVoiceError(message: String)
         fun onMicPermissionRequired()
         fun onSpeechServiceUnavailable()
+        /** Độ to của giọng nói, khoảng -2 tới 10. */
+        fun onVoiceLevel(rms: Float) {}
     }
 
     private var speechRecognizer: SpeechRecognizer? = null
@@ -67,19 +69,18 @@ class VoiceInputController(
             sr.setRecognitionListener(object : RecognitionListener {
                 override fun onReadyForSpeech(params: Bundle?) {
                     isListening = true
-                    val langLabel = if (languageTag.startsWith("en", true)) "English" else "Tiếng Việt"
-                    listener.onVoiceStateChanged(true, "🎙️ Đang nghe ($langLabel)... Chạm để dừng")
+                    listener.onVoiceStateChanged(true, if (languageTag.startsWith("en", true)) "Đang nghe tiếng Anh" else "Đang nghe tiếng Việt")
                 }
 
                 override fun onBeginningOfSpeech() {
-                    listener.onVoiceStateChanged(true, "🎙️ Đang nhận giọng nói...")
+                    listener.onVoiceStateChanged(true, "Đang viết theo lời bạn")
                 }
 
-                override fun onRmsChanged(rmsdB: Float) {}
+                override fun onRmsChanged(rmsdB: Float) { listener.onVoiceLevel(rmsdB) }
                 override fun onBufferReceived(buffer: ByteArray?) {}
 
                 override fun onEndOfSpeech() {
-                    listener.onVoiceStateChanged(true, "🎙️ Đang xử lý...")
+                    listener.onVoiceStateChanged(true, "Đang hoàn tất")
                 }
 
                 override fun onError(error: Int) {
@@ -147,7 +148,7 @@ class VoiceInputController(
                 putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, context.packageName)
             }
             isListening = true
-            listener.onVoiceStateChanged(true, "🎙️ Đang bật micro...")
+            listener.onVoiceStateChanged(true, "Đang bật micro")
             sr.startListening(intent)
         } catch (_: Exception) {
             lastPartialText = ""

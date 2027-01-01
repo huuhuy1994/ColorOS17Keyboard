@@ -25,7 +25,8 @@ import kotlin.math.roundToInt
 class LiquidGlassBackdropDrawable(
     private val palette: GlassPalette,
     private val wallpaperBitmap: Bitmap? = null,
-    private val blurStrength: Int = 45
+    private val blurStrength: Int = 45,
+    private val ribbons: LiquidRibbons? = null
 ) : Drawable() {
 
     private val wallpaperPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
@@ -111,6 +112,11 @@ class LiquidGlassBackdropDrawable(
             canvas.drawRect(rectF, orbSecondaryPaint)
             canvas.drawRect(rectF, frostScatterPaint)
         }
+        ribbons?.let {
+            canvas.save(); canvas.translate(rectF.left, rectF.top)
+            it.draw(canvas, rectF.width(), rectF.height())
+            canvas.restore()
+        }
     }
 
     override fun setAlpha(alpha: Int) { basePaint.alpha = alpha }
@@ -189,6 +195,7 @@ class FrostedGlassDrawable(
         canvas.clipPath(clipPath)
         canvas.drawRect(rectF.left, rectF.top, rectF.right, rectF.top + (26f + blurNorm * 22f) * density, shimmerPaint)
         if (blurStrength > 0) {
+            grainPaint.alpha = grainPaint.alpha.coerceAtMost(6)
             canvas.drawRect(rectF, grainPaint)
         }
         canvas.restoreToCount(save)

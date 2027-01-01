@@ -10,6 +10,7 @@ import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
+import android.widget.CompoundButton
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
@@ -20,8 +21,9 @@ import com.example.coloros17ime.R
 class TileSkin(val card: (Float) -> Drawable, val text: Int, val sub: Int, val accent: Int, val dark: Boolean, val font: Typeface? = null)
 
 /**
- * Ô kính giãn được dùng trong XML: android:title, android:summary, android:icon, android:color, android:checked (mở sẵn).
- * Đóng thì chiếm nửa hàng của [BentoLayout]; chạm vào thì giãn hết hàng và hiện các view con bên trong.
+ * Hàng kính giãn được dùng trong XML: android:title, android:summary, android:icon, android:color, android:checked (mở sẵn).
+ * Các hàng liền nhau dính thành một tấm trong [BentoLayout]; chạm vào hàng nào thì hàng đó mở ra các view con bên trong.
+ * Hàng chỉ có một công tắc thì công tắc nằm ngay trên hàng, không cần mở.
  */
 class BentoTile @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : LinearLayout(context, attrs) {
     private val d = resources.displayMetrics.density
@@ -36,6 +38,7 @@ class BentoTile @JvmOverloads constructor(context: Context, attrs: AttributeSet?
     private val badgeTv = TextView(context)
     private val chevron = ImageView(context)
     private val body = LinearLayout(context).apply { orientation = VERTICAL }
+    private var quick: CompoundButton? = null
     var isOpen = false; private set
     var onToggle: ((Boolean) -> Unit)? = null
 
@@ -55,14 +58,14 @@ class BentoTile @JvmOverloads constructor(context: Context, attrs: AttributeSet?
         badgeTv.ellipsize = android.text.TextUtils.TruncateAt.END
         summary = str("summary")
         attrs?.getAttributeResourceValue(NS, "icon", 0)?.takeIf { it != 0 }?.let { iconIv.setImageResource(it) }
-        orb.addView(iconIv, FrameLayout.LayoutParams(dp(22f), dp(22f), Gravity.CENTER))
+        orb.addView(iconIv, FrameLayout.LayoutParams(dp(20f), dp(20f), Gravity.CENTER))
         chevron.setImageResource(R.drawable.ic_tile_chevron)
         titles.addView(titleTv)
         titles.addView(badgeTv, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT).apply { topMargin = dp(2f) })
-        head.addView(orb); head.addView(titles); head.addView(chevron, LayoutParams(dp(20f), dp(20f)))
+        head.addView(orb); head.addView(titles); head.addView(chevron, LayoutParams(dp(18f), dp(18f)))
         head.isClickable = true; head.isFocusable = true
         head.contentDescription = titleTv.text
-        head.setOnClickListener { toggle(!isOpen) }
+        head.setOnClickListener { quick?.toggle() ?: toggle(!isOpen) }
         body.setPadding(dp(17f), 0, dp(17f), dp(17f))
         super.addView(head, -1, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
         super.addView(body, -1, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
@@ -83,6 +86,19 @@ class BentoTile @JvmOverloads constructor(context: Context, attrs: AttributeSet?
         return this
     }
 
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        val only = body.getChildAt(0) as? CompoundButton
+        if (quick != null || only == null || body.childCount != 1 || ownTint == null && id == View.NO_ID) return
+        body.removeView(only)
+        quick = only
+        only.contentDescription = titleTv.text
+        only.text = ""
+        only.minWidth = 0; only.minimumWidth = 0
+        head.addView(only, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT))
+        arrange()
+    }
+
     /** View con khai báo trong XML nằm trong phần thân. */
     override fun addView(child: View, index: Int, params: ViewGroup.LayoutParams?) {
         body.addView(child, index, params)
@@ -98,12 +114,11 @@ class BentoTile @JvmOverloads constructor(context: Context, attrs: AttributeSet?
         badgeTv.setTextColor(skin.sub)
         chevron.setColorFilter(skin.sub)
         iconIv.setColorFilter(if (skin.dark) LiquidStyle.mix(tint, 0xFFFFFFFF.toInt(), 0.45f) else tint)
-        orb.background = GradientDrawable().apply {
-            shape = GradientDrawable.OVAL
-            setColor(LiquidStyle.alpha(tint, if (skin.dark) 0.24f else 0.15f))
-            setStroke((0.9f * d).toInt().coerceAtLeast(1), LiquidStyle.alpha(if (skin.dark) 0xFFFFFFFF.toInt() else tint, if (skin.dark) 0.26f else 0.22f))
-        }
-        background = skin.card(26f * d)
+        orb.background = LiquidSurfaceDrawable(
+            LiquidStyle.alpha(tint, if (skin.dark) 0.30f else 0.17f), LiquidStyle.alpha(tint, if (skin.dark) 0.16f else 0.10f),
+            0, 0, 99f * d, d, if (skin.dark) 0.9f else 0.6f, LiquidStyle.alpha(tint, 0.34f), dark = skin.dark
+        )
+        background = null
     }
 
     fun toggle(open: Boolean) {
@@ -117,19 +132,18 @@ class BentoTile @JvmOverloads constructor(context: Context, attrs: AttributeSet?
     }
 
     private fun arrange() {
-        val w = isOpen
-        head.orientation = if (w) HORIZONTAL else VERTICAL
-        head.gravity = if (w) Gravity.CENTER_VERTICAL else Gravity.START
-        head.setPadding(dp(16f), dp(15f), dp(16f), dp(if (w) 12f else 15f))
-        orb.layoutParams = LayoutParams(dp(44f), dp(44f)).apply { if (w) marginEnd = dp(13f) }
-        titles.gravity = if (w) Gravity.CENTER_VERTICAL else Gravity.BOTTOM
-        titles.layoutParams = if (w) LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f) else LayoutParams(LayoutParams.MATCH_PARENT, 0, 1f).apply { topMargin = dp(13f) }
-        head.minimumHeight = if (w) 0 else dp(138f)
-        head.layoutParams = LayoutParams(LayoutParams.MATCH_PARENT, if (w) LayoutParams.WRAP_CONTENT else 0, if (w) 0f else 1f)
-        chevron.visibility = if (w) VISIBLE else GONE
-        chevron.rotation = 180f
+        val w = isOpen && quick == null
+        head.orientation = HORIZONTAL
+        head.gravity = Gravity.CENTER_VERTICAL
+        head.minimumHeight = dp(64f)
+        head.setPadding(dp(15f), dp(10f), dp(15f), dp(if (w) 6f else 10f))
+        orb.layoutParams = LayoutParams(dp(40f), dp(40f)).apply { marginEnd = dp(13f) }
+        titles.gravity = Gravity.CENTER_VERTICAL
+        titles.layoutParams = LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f).apply { marginEnd = dp(8f) }
+        head.layoutParams = LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT)
+        chevron.visibility = if (quick == null) VISIBLE else GONE
+        chevron.animate().rotation(if (w) 180f else 90f).setDuration(200L).start()
         body.visibility = if (w) VISIBLE else GONE
-        BentoLayout.setHalf(this, !w)
     }
 
     companion object {

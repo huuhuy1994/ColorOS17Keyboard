@@ -2,8 +2,8 @@
 <drawable xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     class="com.example.coloros17ime.ui.theme.LiquidShape"
-    app:liquidBottom="#3D2C3648"
-    app:liquidRadius="24dp"
+    app:liquidBottom="#2E26324C"
+    app:liquidRadius="26dp"
     app:liquidRimBright="#70E6F0FF"
     app:liquidRimDim="#14DCE8FF"
-    app:liquidTop="#4D3A4760" />
+    app:liquidTop="#40465A82" />

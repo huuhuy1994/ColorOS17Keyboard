@@ -2,9 +2,9 @@
 <selector xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
     <item android:state_pressed="true">
-        <drawable class="com.example.coloros17ime.ui.theme.LiquidShape" app:liquidTop="#7A93ABD4" app:liquidBottom="#6687A0CC" app:liquidRimBright="#A6FFFFFF" app:liquidRimDim="#33FFFFFF" app:liquidRadius="15dp" />
+        <drawable class="com.example.coloros17ime.ui.theme.LiquidShape" app:liquidTop="#7A93ABD4" app:liquidBottom="#6687A0CC" app:liquidRimBright="#A6FFFFFF" app:liquidRimDim="#33FFFFFF" app:liquidRadius="23dp" />
     </item>
     <item>
-        <drawable class="com.example.coloros17ime.ui.theme.LiquidShape" app:liquidTop="#3DA4B9DB" app:liquidBottom="#2E90A7CC" app:liquidRimBright="#73FFFFFF" app:liquidRimDim="#17FFFFFF" app:liquidRadius="15dp" />
+        <drawable class="com.example.coloros17ime.ui.theme.LiquidShape" app:liquidTop="#2E9FB6DE" app:liquidBottom="#1F8CA4CC" app:liquidRimBright="#73FFFFFF" app:liquidRimDim="#17FFFFFF" app:liquidRadius="23dp" />
     </item>
 </selector>
