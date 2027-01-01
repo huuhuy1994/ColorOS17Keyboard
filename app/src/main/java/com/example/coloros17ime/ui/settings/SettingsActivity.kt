@@ -11,6 +11,8 @@ import com.example.coloros17ime.ui.theme.LiquidStyle
 import com.example.coloros17ime.ui.theme.LiquidSurfaceDrawable
 import com.example.coloros17ime.ui.theme.LiquidSwitch
 import com.example.coloros17ime.ui.theme.LiquidThumb
+import android.app.AlertDialog
+import android.graphics.drawable.InsetDrawable
 import com.example.coloros17ime.ui.theme.glassPill
 import android.Manifest
 import android.content.Context
@@ -706,9 +708,23 @@ class SettingsActivity : AppCompatActivity() {
     private fun askAutoUpdate() {
         if (isFinishing || isDestroyed || !AutoUpdate.shouldAsk(this)) return
         AutoUpdate.markAsked(this)
-        androidx.appcompat.app.AlertDialog.Builder(this).setTitle("Để bàn phím tự lên bản mới")
+        val dark = GlassThemeEngine.isDarkEffective(this, prefs)
+        val ink = Color.parseColor(if (dark) "#F3F6FF" else "#141C2B")
+        val dialog = AlertDialog.Builder(this, if (dark) android.R.style.Theme_DeviceDefault_Dialog_Alert else android.R.style.Theme_DeviceDefault_Light_Dialog_Alert)
+            .setTitle("Để bàn phím tự lên bản mới")
             .setMessage("Bật “Cho phép cài ứng dụng từ nguồn này” một lần. Từ đó bàn phím tự tải và tự cài lúc bạn tắt màn hình, không mất dữ liệu.")
-            .setPositiveButton("Mở cài đặt") { _, _ -> AutoUpdate.openPermission(this) }.setNegativeButton("Để sau", null).show()
+            .setPositiveButton("Mở cài đặt") { _, _ -> AutoUpdate.openPermission(this) }.setNegativeButton("Để sau", null).create()
+        val d = resources.displayMetrics.density
+        val sheet = LiquidSurfaceDrawable(
+            Color.parseColor(if (dark) "#F22A3448" else "#FAFFFFFF"), Color.parseColor(if (dark) "#F21E2636" else "#F4EEF4FC"),
+            Color.argb(if (dark) 110 else 255, 255, 255, 255), Color.argb(if (dark) 24 else 90, 255, 255, 255), 28f * d, d, 0.9f
+        )
+        dialog.window?.setBackgroundDrawable(InsetDrawable(sheet, (22 * d).toInt()))
+        dialog.show()
+        dialog.findViewById<TextView>(android.R.id.message)?.setTextColor(LiquidStyle.alpha(ink, 0.78f))
+        listOf(AlertDialog.BUTTON_POSITIVE to uiAccent(), AlertDialog.BUTTON_NEGATIVE to ink).forEach { (which, color) ->
+            dialog.getButton(which)?.apply { isAllCaps = false; textSize = 15.5f; setTextColor(color) }
+        }
     }
 
     private fun applyLiquidGlassTheme() {

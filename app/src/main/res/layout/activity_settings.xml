@@ -27,7 +27,7 @@
                 </FrameLayout>
                 <TextView android:id="@+id/tv_blur_status_badge" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="4dp" android:text="● Chế độ kính mờ: Đang kiểm tra..." android:textSize="11.5sp" android:layout_marginTop="4dp" />
             </LinearLayout>
-            <ScrollView android:id="@+id/settings_scroll" android:requiresFadingEdge="vertical" android:fadingEdgeLength="22dp" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:clipToPadding="false" android:scrollbars="none" android:paddingStart="16dp" android:paddingTop="8dp" android:paddingEnd="16dp" android:paddingBottom="16dp">
+            <com.example.coloros17ime.ui.theme.TopFadeScrollView android:id="@+id/settings_scroll" android:requiresFadingEdge="vertical" android:fadingEdgeLength="22dp" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:clipToPadding="false" android:scrollbars="none" android:paddingStart="16dp" android:paddingTop="8dp" android:paddingEnd="16dp" android:paddingBottom="16dp">
                 <LinearLayout android:id="@+id/settings_container" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
                     <com.example.coloros17ime.ui.theme.BentoLayout android:id="@+id/page_home" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:clipChildren="false">
                         <LinearLayout android:id="@+id/card_setup" android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@drawable/glass_card_light" android:orientation="vertical" android:padding="18dp">
@@ -204,7 +204,7 @@
                         </com.example.coloros17ime.ui.theme.BentoTile>
                     </com.example.coloros17ime.ui.theme.BentoLayout>
                 </LinearLayout>
-            </ScrollView>
+            </com.example.coloros17ime.ui.theme.TopFadeScrollView>
         </LinearLayout>
     </com.example.coloros17ime.ui.theme.LiquidBackdrop>
     <com.example.coloros17ime.ui.theme.LiquidDockView android:id="@+id/settings_dock" android:layout_width="match_parent" android:layout_height="62dp" android:layout_gravity="bottom" android:layout_marginStart="18dp" android:layout_marginEnd="18dp" />
