@@ -3,6 +3,17 @@ package com.example.coloros17ime.ui.settings
 import com.example.coloros17ime.core.update.AutoUpdate
 import com.example.coloros17ime.ui.theme.BentoTile
 import com.example.coloros17ime.ui.theme.TileSkin
+import com.example.coloros17ime.core.ai.SmartRewriteEngine
+import com.example.coloros17ime.ui.keyboard.KeyboardMetrics
+import com.example.coloros17ime.ui.keyboard.KeyboardMode
+import com.example.coloros17ime.ui.keyboard.KeyboardViewState
+import com.example.coloros17ime.ui.keyboard.LiquidGlassKeyboardView
+import com.example.coloros17ime.ui.keyboard.OverlayPanelController
+import com.example.coloros17ime.ui.theme.BentoLayout
+import com.example.coloros17ime.ui.theme.KeyGlass
+import com.example.coloros17ime.ui.theme.LiquidRibbons
+import com.example.coloros17ime.ui.theme.LiquidScene
+import com.example.coloros17ime.ui.theme.LiquidSceneDrawable
 import com.example.coloros17ime.ui.theme.liquidSegment
 import android.view.ViewGroup
 import com.example.coloros17ime.ui.theme.LiquidBackdrop
@@ -228,7 +239,7 @@ class SettingsActivity : AppCompatActivity() {
         R.id.tile_lang to listOf(R.id.sw_dual_language, R.id.sw_per_app_lang),
         R.id.tile_smart to listOf(R.id.sw_glide_typing, R.id.sw_inline_calc, R.id.sw_clipboard_suggestion),
         R.id.tile_fix to listOf(R.id.sw_dynamic_hitbox, R.id.sw_recompose_backspace, R.id.sw_autocorrect_space),
-        R.id.tile_rows to listOf(R.id.sw_number_row, R.id.sw_quick_action_row, R.id.sw_landscape_number_row, R.id.sw_landscape_split),
+        R.id.tile_rows to listOf(R.id.sw_two_rows, R.id.sw_number_row, R.id.sw_quick_action_row, R.id.sw_landscape_number_row, R.id.sw_landscape_split),
         R.id.tile_keys to listOf(R.id.sw_sub_hints, R.id.sw_flick_up_hint, R.id.sw_key_preview),
         R.id.tile_auto to listOf(R.id.sw_auto_cap, R.id.sw_double_space, R.id.sw_auto_abc_space),
         R.id.tile_private to listOf(R.id.sw_incognito_mode)
@@ -264,20 +275,32 @@ class SettingsActivity : AppCompatActivity() {
         findViewById<TextView>(R.id.tv_top_bar_title).text = tabTitles[activeTabIndex]
         settingsScroll.scrollTo(0, 0)
         updateTabStyles(GlassThemeEngine.isDarkEffective(this, prefs))
+        if (::tvSmartStatus.isInitialized) refreshSmartStatus()
     }
 
     private var themeSegment: LiquidDockView? = null
+    private var keyStyleSegment: LiquidDockView? = null
+    private var appliedScene: List<Any>? = null
 
-    private fun updateTabStyles(dark: Boolean) {
-        dock.select(activeTabIndex)
+    private fun segmentStyle(dark: Boolean): LiquidStyle =
+        LiquidStyle.of(dark, readableAccent(dark), if (dark) Color.WHITE else Color.parseColor("#141C2B")).inline()
+
+    /** Đẩy sáng trên nền tối, đẩy đậm trên nền sáng để chữ nhỏ của mục đang chọn luôn rõ. */
+    private fun readableAccent(dark: Boolean): Int {
         val accent = uiAccent()
-        // Đẩy sáng trên nền tối, đẩy đậm trên nền sáng để chữ nhỏ của mục đang chọn luôn rõ.
-        val ink = when {
+        return when {
             dark && Color.luminance(accent) < 0.40f -> LiquidStyle.mix(accent, Color.WHITE, 0.45f)
             !dark && Color.luminance(accent) > 0.22f -> LiquidStyle.mix(accent, Color.BLACK, 0.38f)
             else -> accent
         }
-        themeSegment?.setStyle(LiquidStyle.of(dark, ink, if (dark) Color.WHITE else Color.parseColor("#141C2B")).inline())
+    }
+
+    private fun updateTabStyles(dark: Boolean) {
+        dock.select(activeTabIndex)
+        val accent = uiAccent()
+        val ink = readableAccent(dark)
+        themeSegment?.setStyle(segmentStyle(dark))
+        keyStyleSegment?.setStyle(segmentStyle(dark))
         dock.setStyle(LiquidStyle.of(dark, ink, if (dark) Color.WHITE else Color.parseColor("#141C2B"), accent))
     }
 
@@ -309,9 +332,13 @@ class SettingsActivity : AppCompatActivity() {
         findViewById<FrameLayout>(R.id.seg_theme).post {
             val dark = GlassThemeEngine.isDarkEffective(this, prefs)
             val now = modes.indexOfFirst { findViewById<RadioButton>(it).isChecked }.coerceAtLeast(0)
-            themeSegment = liquidSegment(this, listOf("Tự động", "Kính sáng", "Kính tối"), now, LiquidStyle.of(dark, uiAccent(), if (dark) Color.WHITE else Color.parseColor("#141C2B")), 46f, 14f) { i ->
+            themeSegment = liquidSegment(this, listOf("Tự động", "Kính sáng", "Kính tối"), now, segmentStyle(dark), 46f, 14f) { i ->
                 findViewById<RadioButton>(modes[i]).isChecked = true
             }.also { findViewById<FrameLayout>(R.id.seg_theme).addView(it) }
+            keyStyleSegment = liquidSegment(this, listOf("Liền khối", "Phím rời", "Viền mảnh"), prefs.keyStyle, segmentStyle(dark), 46f, 14f) { i ->
+                prefs.keyStyle = i
+                updateGlassLivePreview()
+            }.also { findViewById<FrameLayout>(R.id.seg_key_style).addView(it) }
         }
         val rgTheme = findViewById<RadioGroup>(R.id.rg_theme_mode)
         when (prefs.themeMode) {
@@ -454,38 +481,40 @@ class SettingsActivity : AppCompatActivity() {
             val v = 10 + p
             prefs.panelOpacityPct = v
             if (fromUser) updateGlassLivePreview()
-            "Độ mờ nền bàn phím: $v%"
+            "Độ đục của nền: $v%"
         }
         bindSeekBar(R.id.sb_key_opacity, R.id.tv_opacity_label, prefs.keyOpacityPct - 15) { p, fromUser ->
             val v = 15 + p
             prefs.keyOpacityPct = v
             if (fromUser) updateGlassLivePreview()
-            "Độ mờ mặt phím: $v%"
+            "Độ đục của kính: $v%"
         }
         bindSeekBar(R.id.sb_glass_blur, R.id.tv_blur_label, prefs.glassBlurRadius) { p, fromUser ->
             prefs.glassBlurRadius = p
             if (fromUser) updateGlassLivePreview()
-            val blurMode = if (GlassThemeEngine.isHardwareWindowBlurSupported(this)) "GPU Blur" else "Kính mờ"
-            "Độ nhòe kính ($blurMode): $p"
+            "Độ nhòe ứng dụng phía sau: $p"
         }
         bindSeekBar(R.id.sb_border_glow, R.id.tv_border_glow_label, prefs.borderGlowPct) { p, fromUser ->
             prefs.borderGlowPct = p
             if (fromUser) updateGlassLivePreview()
-            "Độ sáng viền kính: $p%"
+            "Độ sáng của viền: $p%"
         }
-        bindSeekBar(R.id.sb_key_height, R.id.tv_height_label, prefs.keyHeightDp - 40) { p, _ ->
+        bindSeekBar(R.id.sb_key_height, R.id.tv_height_label, prefs.keyHeightDp - 40) { p, fromUser ->
             val v = 40 + p
             prefs.keyHeightDp = v
+            if (fromUser) updateGlassLivePreview()
             "Chiều cao phím: $v dp"
         }
-        bindSeekBar(R.id.sb_key_corner, R.id.tv_corner_label, prefs.keyCornerDp - 6) { p, _ ->
+        bindSeekBar(R.id.sb_key_corner, R.id.tv_corner_label, prefs.keyCornerDp - 6) { p, fromUser ->
             val v = 6 + p
             prefs.keyCornerDp = v
+            if (fromUser) updateGlassLivePreview()
             "Bo góc phím: $v dp"
         }
-        bindSeekBar(R.id.sb_key_font, R.id.tv_font_label, prefs.keyFontSp - 16) { p, _ ->
+        bindSeekBar(R.id.sb_key_font, R.id.tv_font_label, prefs.keyFontSp - 16) { p, fromUser ->
             val v = 16 + p
             prefs.keyFontSp = v
+            if (fromUser) updateGlassLivePreview()
             "Cỡ chữ phím: $v sp"
         }
         bindSeekBar(R.id.sb_bottom_spacer, R.id.tv_bottom_spacer_label, prefs.bottomSpacerDp - 12) { p, _ ->
@@ -506,12 +535,12 @@ class SettingsActivity : AppCompatActivity() {
         bindSeekBar(R.id.sb_vibrate, R.id.tv_vibrate_label, prefs.vibrateMs) { p, fromUser ->
             prefs.vibrateMs = p
             if (fromUser && p > 0) haptics.perform(p, HapticFeedbackEngine.Intensity.LETTER)
-            "Độ rung (Haptic): $p ms"
+            "Độ rung: $p ms"
         }
         bindSeekBar(R.id.sb_sound_volume, R.id.tv_sound_label, prefs.soundVolumePct) { p, fromUser ->
             prefs.soundVolumePct = p
             if (fromUser && p > 0) soundEngine.play(p, GlassSoundEngine.ToneType.LETTER)
-            "Âm thanh kính: $p%"
+            "Tiếng gõ: $p%"
         }
     }
 
@@ -555,9 +584,10 @@ class SettingsActivity : AppCompatActivity() {
         bindSwitch(R.id.sw_dual_language, prefs.dualLanguageSuggestions) { prefs.dualLanguageSuggestions = it }
         bindSwitch(R.id.sw_inline_calc, prefs.inlineCalculatorEnabled) { prefs.inlineCalculatorEnabled = it }
         bindSwitch(R.id.sw_per_app_lang, prefs.perAppLanguage) { prefs.perAppLanguage = it }
-        bindSwitch(R.id.sw_sub_hints, prefs.showSubHints) { prefs.showSubHints = it }
+        bindSwitch(R.id.sw_sub_hints, prefs.showSubHints) { prefs.showSubHints = it; updateGlassLivePreview() }
         bindSwitch(R.id.sw_flick_up_hint, prefs.flickUpSubHintEnabled) { prefs.flickUpSubHintEnabled = it }
-        bindSwitch(R.id.sw_number_row, prefs.showNumberRow) { prefs.showNumberRow = it }
+        bindSwitch(R.id.sw_two_rows, prefs.separateSuggestionRow) { prefs.separateSuggestionRow = it }
+        bindSwitch(R.id.sw_number_row, prefs.showNumberRow) { prefs.showNumberRow = it; updateGlassLivePreview() }
         bindSwitch(R.id.sw_quick_action_row, prefs.showQuickActionRow) { prefs.showQuickActionRow = it }
         bindSwitch(R.id.sw_auto_cap, prefs.autoCap) { prefs.autoCap = it }
         bindSwitch(R.id.sw_double_space, prefs.doubleSpacePeriod) { prefs.doubleSpacePeriod = it }
@@ -570,6 +600,8 @@ class SettingsActivity : AppCompatActivity() {
         bindSwitch(R.id.sw_clipboard_suggestion, prefs.clipboardSuggestionEnabled) { prefs.clipboardSuggestionEnabled = it }
         bindSwitch(R.id.sw_recompose_backspace, prefs.recomposeOnBackspace) { prefs.recomposeOnBackspace = it }
         bindSwitch(R.id.sw_autocorrect_space, prefs.autoCorrectOnSpace) { prefs.autoCorrectOnSpace = it }
+        bindSwitch(R.id.sw_ai_sentence_fix, prefs.aiSentenceFix) { prefs.aiSentenceFix = it }
+        bindSwitch(R.id.sw_ai_cloud_clip, prefs.aiCloudClipboard) { prefs.aiCloudClipboard = it }
         bindSwitch(R.id.sw_ai_auto_style, prefs.aiAutoSuggestStyle) { prefs.aiAutoSuggestStyle = it }
         bindSwitch(R.id.sw_ai_gemini_translate, prefs.aiGeminiTranslate) { prefs.aiGeminiTranslate = it }
         bindSwitch(R.id.sw_incognito_mode, prefs.incognitoMode) { prefs.incognitoMode = it }
@@ -630,14 +662,20 @@ class SettingsActivity : AppCompatActivity() {
             localApkPickerLauncher.launch(arrayOf("application/vnd.android.package-archive", "*/*"))
         }
 
-        findViewById<Button>(R.id.btn_save_gemini_key).setOnClickListener {
+        val status = findViewById<TextView>(R.id.tv_gemini_status)
+        fun idle() { status.text = if (prefs.geminiApiKey.isBlank()) "Chưa có khóa nên AI chạy ngay trong máy, không cần mạng. Lấy khóa ở aistudio.google.com." else "Đã lưu khóa. Bấm Lưu và thử để kiểm tra lại." }
+        idle()
+        findViewById<Button>(R.id.btn_save_gemini_key).setOnClickListener { button ->
             prefs.geminiApiKey = etGemini.text.toString().trim()
-            val msg = if (prefs.geminiApiKey.isNotEmpty()) {
-                "Đã lưu Gemini API Key cho AI Viết lại!"
-            } else {
-                "Đã xóa Key — AI Viết lại chạy chế độ ngoại tuyến tức thì"
+            SmartRewriteEngine.clearCache()
+            refreshTileSummaries()
+            if (prefs.geminiApiKey.isBlank()) { idle(); return@setOnClickListener }
+            button.isEnabled = false
+            status.text = "Đang hỏi thử Gemini…"
+            kotlin.concurrent.thread(name = "thu-khoa") {
+                val answer = try { SmartRewriteEngine.testKey(prefs.geminiApiKey) } catch (_: Throwable) { "Không thử được khóa lúc này" }
+                runOnUiThread { if (!isDestroyed) { status.text = answer; button.isEnabled = true } }
             }
-            Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
         }
 
         findViewById<Button>(R.id.btn_reset_insights).setOnClickListener {
@@ -653,30 +691,24 @@ class SettingsActivity : AppCompatActivity() {
         val defaultIme = Settings.Secure.getString(contentResolver, Settings.Secure.DEFAULT_INPUT_METHOD).orEmpty()
         val isSelected = defaultIme.startsWith("$packageName/")
 
-        val badge = findViewById<TextView>(R.id.tv_ime_state_badge)
-        badge.text = when {
-            isEnabled && isSelected -> "● Đã kích hoạt & đang là bàn phím mặc định"
-            isEnabled -> "● Đã bật · Bấm '2. Chọn mặc định' để dùng ngay"
-            else -> "● Chưa bật · Bấm '1. Bật IME' để kích hoạt"
-        }
-
-        val hasMic = ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) ==
-            PackageManager.PERMISSION_GRANTED
-        findViewById<Button>(R.id.btn_grant_mic).text = if (hasMic) {
-            "✓ Micro sẵn sàng (chạm nút Mic trên bàn phím để nói)"
-        } else {
-            "3. Cấp quyền Micro để nói trực tiếp"
-        }
+        val hasMic = ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
+        setStep(R.id.btn_enable_ime, R.id.tv_step1, isEnabled, "Đã bật bàn phím", "Bật bàn phím", "Bật")
+        setStep(R.id.btn_choose_ime, R.id.tv_step2, isSelected, "Đang là bàn phím chính", "Chọn làm bàn phím chính", "Chọn")
+        setStep(R.id.btn_grant_mic, R.id.tv_step3, hasMic, "Micro sẵn sàng", "Cho phép micro", "Cho phép")
 
         val hasWp = WallpaperFrostManager.hasWallpaper(this)
-        findViewById<Button>(R.id.btn_pick_wallpaper).text = if (hasWp) "✓ Đổi ảnh nền kính mờ" else "Chọn ảnh nền kính mờ"
+        findViewById<Button>(R.id.btn_pick_wallpaper).text = if (hasWp) "Đổi ảnh nền" else "Chọn ảnh nền"
 
-        val learnedCount = prefs.getLearnedWords().size
-        val shortcutCount = prefs.getShortcutMap().size
-        val micLabel = if (hasMic) "Mic bật" else "Chưa cấp Mic"
-        tvSmartStatus.text = "✦ $learnedCount từ học · $shortcutCount gõ tắt · $micLabel"
-
-        val (verName, verCode) = InAppUpdateManager.getCurrentVersionInfo(this)
+        val (verName, _) = InAppUpdateManager.getCurrentVersionInfo(this)
+        tvSmartStatus.text = when (activeTabIndex) {
+            0 -> "Phiên bản $verName"
+            1 -> if (GlassThemeEngine.isDarkEffective(this, prefs)) "Kính tối" else "Kính sáng"
+            2 -> if (prefs.inputMode == 2) "Tiếng Anh" else if (prefs.vietnameseMethod == 1) "VNI, tiếng Việt và tiếng Anh" else "Telex, tiếng Việt và tiếng Anh"
+            else -> AutoUpdate.status(this)
+        }
+        findViewById<TextView>(R.id.tv_stat_speed).text = prefs.averageWpm.toString()
+        findViewById<TextView>(R.id.tv_stat_learned).text = prefs.getLearnedWords().size.toString()
+        findViewById<TextView>(R.id.tv_stat_total).text = "%,d".format(prefs.totalWordsTyped).replace(',', '.')
         findViewById<TextView>(R.id.tv_top_bar_version).text = "v$verName"
         findViewById<TextView>(R.id.tv_updater_version).text = "Đang dùng bản $verName. Cài đặt, từ đã học và gõ tắt luôn được giữ nguyên."
         refreshUpdateTile()
@@ -685,6 +717,23 @@ class SettingsActivity : AppCompatActivity() {
         findViewById<TextView>(R.id.tv_insights_summary).text =
             "⚡ TB: ${prefs.averageWpm} WPM · Cao nhất: ${prefs.peakWpm} WPM\n" +
             "📝 Tổng từ: ${prefs.totalWordsTyped} · Phím bấm: ${prefs.totalKeystrokes} · Gõ lướt: ${prefs.totalGlideWords}"
+    }
+
+    /** Một bước thiết lập: xong thì nút chuyển thành chữ Xong. */
+    private fun setStep(button: Int, title: Int, done: Boolean, doneText: String, todoText: String, action: String) {
+        val dark = GlassThemeEngine.isDarkEffective(this, prefs)
+        findViewById<TextView>(title).text = if (done) doneText else todoText
+        findViewById<Button>(button).apply {
+            text = if (done) "Xong" else action
+            setTextColor(if (done) readableAccent(dark) else Color.WHITE)
+            background = if (done) pageGlass(dark).touch() else pageGlass(dark).accent()
+        }
+    }
+
+    private fun pageGlass(dark: Boolean): KeyGlass {
+        val p = GlassThemeEngine.buildPalette(this, prefs, hardwareBlurActive = false)
+        val accent = uiAccent()
+        return KeyGlass(p.copy(isDark = dark, keyAccentStart = accent, keyAccentEnd = LiquidStyle.mix(accent, Color.BLACK, 0.14f), keyAccentPressed = LiquidStyle.mix(accent, Color.BLACK, 0.3f)), 0.3f, resources.displayMetrics.density)
     }
 
     private fun refreshUpdateTile() {
@@ -701,7 +750,7 @@ class SettingsActivity : AppCompatActivity() {
         findViewById<BentoTile>(R.id.tile_speed).summary = if (prefs.averageWpm > 0) "${prefs.averageWpm} từ mỗi phút" else "Chưa có số liệu"
         findViewById<BentoTile>(R.id.tile_learned).summary = "${prefs.getLearnedWords().size} từ"
         findViewById<BentoTile>(R.id.tile_short).summary = "${prefs.getShortcutMap().size} gõ tắt"
-        findViewById<BentoTile>(R.id.tile_ai).summary = if (prefs.geminiApiKey.isBlank()) "Dịch ngoại tuyến" else "Dùng Gemini"
+        findViewById<BentoTile>(R.id.tile_ai).summary = if (prefs.geminiApiKey.isBlank()) "Chạy trong máy" else "Dùng Gemini"
         findViewById<BentoTile>(R.id.tile_size).summary = "Cao ${prefs.keyHeightDp} dp, bo ${prefs.keyCornerDp}"
     }
 
@@ -735,13 +784,18 @@ class SettingsActivity : AppCompatActivity() {
         }
 
         val bgColor = if (dark) Color.parseColor("#0B101D") else Color.parseColor("#E6EEF9")
-        findViewById<LinearLayout>(R.id.settings_root).background = aurora(bgColor, dark)
+        val sceneKey = listOf(dark, uiAccent())
+        if (sceneKey != appliedScene) {
+            appliedScene = sceneKey
+            val c = if (dark) listOf("#2C62D6", "#12808F", "#5B3FC4") else listOf("#A9C4FF", "#A6EBDD", "#CDBBFF")
+            LiquidScene.attach(findViewById(R.id.settings_root), LiquidSceneDrawable(aurora(bgColor, dark), LiquidRibbons(dark, Color.parseColor(c[0]), Color.parseColor(c[1]), Color.parseColor(c[2]))))
+        }
         findViewById<LinearLayout>(R.id.settings_top_bar).background = null
 
         val cardBg = if (dark) R.drawable.glass_card_dark else R.drawable.glass_card_light
-        listOf(R.id.card_setup, R.id.card_sandbox).forEach { findViewById<LinearLayout>(it).setBackgroundResource(cardBg) }
+        listOf(R.id.card_setup, R.id.card_stats).forEach { findViewById<LinearLayout>(it).setBackgroundResource(cardBg) }
         BentoTile.skin = { c -> TileSkin({ ContextCompat.getDrawable(c, cardBg)!! }, if (dark) Color.parseColor("#F3F6FF") else Color.parseColor("#141C2B"), if (dark) Color.parseColor("#9FB0D2") else Color.parseColor("#4B5B78"), uiAccent(), dark) }
-        pageIds.forEach { page -> findViewById<ViewGroup>(page).let { g -> for (i in 0 until g.childCount) (g.getChildAt(i) as? BentoTile)?.restyle() } }
+        pageIds.forEach { page -> findViewById<ViewGroup>(page).let { g -> for (i in 0 until g.childCount) (g.getChildAt(i) as? BentoTile)?.restyle(); (g as? BentoLayout)?.restyleGroups() } }
 
         findViewById<ImageView>(R.id.img_hero_icon).setImageResource(R.mipmap.ic_launcher)
 
@@ -754,12 +808,12 @@ class SettingsActivity : AppCompatActivity() {
         findViewById<TextView>(R.id.tv_top_bar_version).setTextColor(secondaryText)
         findViewById<TextView>(R.id.tv_updater_version).setTextColor(secondaryText)
         findViewById<TextView>(R.id.tv_blur_status_badge).setTextColor(secondaryText)
-        findViewById<TextView>(R.id.tv_ime_state_badge)
-            .setTextColor(if (dark) Color.parseColor("#7CC4FF") else Color.parseColor("#0A56D0"))
+        findViewById<TextView>(R.id.tv_gemini_status).setTextColor(secondaryText)
+        styleHome(dark, primaryText, secondaryText)
 
         listOf(
             R.id.tv_top_bar_title, R.id.tv_sandbox_label, R.id.tv_insights_summary,
-            R.id.tv_preset_label, R.id.tv_font_style_label, 
+            R.id.tv_preset_label, R.id.tv_key_style_label, R.id.tv_font_style_label, 
             R.id.tv_accent_picker_label, R.id.tv_panel_opacity_label, R.id.tv_opacity_label, R.id.tv_blur_label, R.id.tv_border_glow_label, R.id.tv_height_label, R.id.tv_corner_label, R.id.tv_font_label,
             R.id.tv_bottom_spacer_label, R.id.tv_landscape_height_label, R.id.tv_vibrate_label, R.id.tv_sound_label,
             R.id.tv_longpress_label,
@@ -774,7 +828,7 @@ class SettingsActivity : AppCompatActivity() {
             R.id.sw_dynamic_color, R.id.sw_glide_typing, R.id.sw_dual_language,
             R.id.sw_inline_calc, R.id.sw_per_app_lang, R.id.sw_sub_hints, R.id.sw_flick_up_hint,
             R.id.sw_legibility_guard, R.id.sw_landscape_number_row, R.id.sw_landscape_split,
-            R.id.sw_number_row, R.id.sw_quick_action_row, R.id.sw_auto_cap,
+            R.id.sw_number_row, R.id.sw_two_rows, R.id.sw_ai_sentence_fix, R.id.sw_ai_cloud_clip, R.id.sw_auto_update, R.id.sw_quick_action_row, R.id.sw_auto_cap,
             R.id.sw_double_space, R.id.sw_auto_abc_space, R.id.sw_key_preview,
             R.id.sw_new_style_tone, R.id.sw_telex_extended, R.id.sw_auto_restore_en,
             R.id.sw_dynamic_hitbox, R.id.sw_clipboard_suggestion, R.id.sw_recompose_backspace, R.id.sw_autocorrect_space, R.id.sw_ai_auto_style, R.id.sw_ai_gemini_translate, R.id.sw_incognito_mode
@@ -786,7 +840,7 @@ class SettingsActivity : AppCompatActivity() {
         }
 
         listOf(
-            R.id.btn_enable_ime, R.id.btn_grant_mic, R.id.btn_reset_insights,
+            R.id.btn_reset_insights,
             R.id.btn_apply_custom_accent, R.id.btn_pick_wallpaper, R.id.btn_clear_wallpaper, R.id.btn_install_local_apk,
             R.id.btn_save_shortcuts, R.id.btn_save_gemini_key, R.id.btn_export_json,
             R.id.btn_import_json, R.id.btn_clear_learned
@@ -854,6 +908,26 @@ class SettingsActivity : AppCompatActivity() {
         updateGlassLivePreview()
     }
 
+    private fun styleHome(dark: Boolean, primary: Int, secondary: Int) {
+        val ink = readableAccent(dark)
+        fun walk(v: View) {
+            when (v.tag) {
+                "orb" -> {
+                    (v as ImageView).imageTintList = android.content.res.ColorStateList.valueOf(ink)
+                    v.background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(LiquidStyle.alpha(ink, if (dark) 0.17f else 0.13f)) }
+                }
+                "line" -> v.setBackgroundColor(LiquidStyle.alpha(primary, if (dark) 0.14f else 0.11f))
+                "sub" -> (v as TextView).setTextColor(secondary)
+            }
+            if (v is ViewGroup) for (i in 0 until v.childCount) walk(v.getChildAt(i))
+        }
+        walk(findViewById(R.id.page_home))
+        listOf(R.id.tv_step1, R.id.tv_step2, R.id.tv_step3).forEach { findViewById<TextView>(it).setTextColor(primary) }
+        listOf(R.id.tv_step1_sub, R.id.tv_step2_sub, R.id.tv_step3_sub).forEach { findViewById<TextView>(it).setTextColor(secondary) }
+        listOf(R.id.tv_stat_speed, R.id.tv_stat_learned, R.id.tv_stat_total).forEach { findViewById<TextView>(it).setTextColor(ink) }
+        refreshSmartStatus()
+    }
+
     /** Nền có hai quầng màu nhẹ để các tấm kính phía trên có cái mà bắt sáng. */
     private fun aurora(base: Int, dark: Boolean): android.graphics.drawable.Drawable {
         fun glow(c: Int, x: Float, y: Float) = android.graphics.drawable.GradientDrawable().apply {
@@ -869,104 +943,24 @@ class SettingsActivity : AppCompatActivity() {
         ))
     }
 
+    /** Xem trước bằng chính mặt phím thật, nên đổi gì ở dưới là thấy ngay. Chạm thử được. */
     private fun updateGlassLivePreview() {
-        try {
-            val d = resources.displayMetrics.density
-            val wallpaper = WallpaperFrostManager.loadWallpaper(this)
-            val hwSupported = GlassThemeEngine.isHardwareWindowBlurSupported(this)
-            val hwActive = hwSupported && prefs.lastImeHwBlurActive
-            val powerSave = GlassThemeEngine.isPowerSaveMode(this)
-            val blurStrength = prefs.glassBlurRadius
-
-            val palette = GlassThemeEngine.buildPalette(
-                context = this,
-                prefs = prefs,
-                incognitoActive = false,
-                hasWallpaper = wallpaper != null,
-                hardwareBlurActive = hwActive
-            )
-
-            val previewBox = findViewById<FrameLayout>(R.id.glass_live_preview_box)
-            val bgContent = findViewById<LinearLayout>(R.id.glass_preview_bg_content)
-            val sampleLine1 = findViewById<TextView>(R.id.glass_preview_sample_line1)
-            val sampleLine2 = findViewById<TextView>(R.id.glass_preview_sample_line2)
-            val backdrop = findViewById<View>(R.id.glass_preview_backdrop)
-            val sheet = findViewById<LinearLayout>(R.id.glass_preview_sheet)
-            val keyA = findViewById<TextView>(R.id.glass_preview_key_normal)
-            val keySpace = findViewById<TextView>(R.id.glass_preview_key_space)
-            val keyEnter = findViewById<TextView>(R.id.glass_preview_key_enter)
-            val statusBadge = findViewById<TextView>(R.id.tv_blur_status_badge)
-
-            val cornerPx = 16f * d
-            previewBox.clipToOutline = true
-
-            // Realistic sample underlying app (Facebook/Zalo style) matching light/dark contrast
-            bgContent.background = GradientDrawable(
-                GradientDrawable.Orientation.TL_BR,
-                if (palette.isDark) {
-                    intArrayOf(Color.parseColor("#2B313C"), Color.parseColor("#1B1F27"))
-                } else {
-                    intArrayOf(Color.parseColor("#FFFFFF"), Color.parseColor("#DCE6F5"))
-                }
-            ).apply { cornerRadius = cornerPx }
-            sampleLine1.setTextColor(if (palette.isDark) Color.parseColor("#E5E9F0") else Color.parseColor("#1E293B"))
-            sampleLine2.setTextColor(if (palette.isDark) Color.parseColor("#A3B1C6") else Color.parseColor("#475569"))
-
-            // HONEST 1:1 MIRRORING:
-            // Only blur the sample app text behind the glass if REAL Hardware Window Blur is active!
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                val realAppBlurPx = if (hwActive && blurStrength > 0) (blurStrength * 0.55f) else 0f
-                bgContent.setRenderEffect(
-                    if (realAppBlurPx >= 1f) RenderEffect.createBlurEffect(realAppBlurPx, realAppBlurPx, Shader.TileMode.CLAMP)
-                    else null
-                )
-            }
-
-            // Layer 0 & Layer 1: Exact same drawables as ColorOS17IME!
-            backdrop.background = LiquidGlassBackdropDrawable(
-                palette = palette,
-                wallpaperBitmap = wallpaper,
-                blurStrength = blurStrength
-            )
-            GlassThemeEngine.applyGpuGlassBlurToBackdrop(
-                backdropView = backdrop,
-                cornerRadiusPx = cornerPx,
-                roundAllCorners = true,
-                blurRadiusPx = blurStrength
-            )
-            sheet.background = FrostedGlassDrawable(
-                palette = palette,
-                topCornerRadiusPx = cornerPx,
-                bottomCornerRadiusPx = cornerPx,
-                density = d,
-                blurStrength = blurStrength
-            )
-
-            statusBadge.text = when {
-                hwActive && blurStrength > 0 ->
-                    "● Kính mờ xuyên app (GPU Blur): Đang hoạt động — Xem trước khớp 1:1 với bàn phím"
-                prefs.legibilityGuard && wallpaper == null ->
-                    "● Máy đang không làm mờ được ứng dụng phía sau → nền tự chuyển sang đặc để chữ không bị lẫn"
-                powerSave ->
-                    "● Đang bật Tiết kiệm pin (Android tự tắt Blur xuyên app) → Dùng Kính mờ Acrylic chống rối chữ"
-                !hwSupported ->
-                    "● Hệ thống đang tắt Blur xuyên app → Dùng Kính mờ Acrylic tự động theo thanh Độ nhòe"
-                else ->
-                    "● Đang dùng Kính mờ Acrylic (kéo thanh Độ nhòe để tăng lớp mờ phủ chống rối chữ phía sau)"
-            }
-
-            val keyR = prefs.keyCornerDp * d * 0.85f
-            val makeNormalKeyBg = {
-                LiquidSurfaceDrawable(palette.keyNormalTop, palette.keyNormalBottom, palette.keyBorderTop, palette.keyBorderBottom, keyR, d)
-            }
-            keyA.background = makeNormalKeyBg()
-            keyA.setTextColor(palette.textPrimary)
-            keySpace.background = makeNormalKeyBg()
-            keySpace.setTextColor(palette.textSecondary)
-
-            keyEnter.background = LiquidSurfaceDrawable(palette.keyAccentStart, palette.keyAccentEnd, palette.keyBorderTop, palette.keyBorderBottom, keyR, d)
-            keyEnter.setTextColor(palette.textOnAccent)
-        } catch (_: Throwable) {
+        val wallpaper = WallpaperFrostManager.hasWallpaper(this)
+        val hwActive = GlassThemeEngine.isHardwareWindowBlurSupported(this) && prefs.lastImeHwBlurActive
+        val palette = GlassThemeEngine.buildPalette(this, prefs, hasWallpaper = wallpaper, hardwareBlurActive = hwActive)
+        val metrics = KeyboardMetrics.compute(
+            windowHeightDp = 900f, isLandscape = false, preferredKeyHeightDp = (prefs.keyHeightDp * 0.72f).toInt(), preferredBottomSpacerDp = 0,
+            wantNumberRow = prefs.showNumberRow, wantNumberRowLandscape = false, wantQuickRow = false, landscapeSharePct = 55, oneSlab = prefs.keyStyle == 0
+        ).copy(rowGapDp = 4f, columnGapDp = 4f, homeRowInsetDp = 12f)
+        findViewById<LiquidGlassKeyboardView>(R.id.preview_keys).configure(KeyboardViewState(
+            palette = palette, metrics = metrics, mode = KeyboardMode.QWERTY, showSubHints = prefs.showSubHints, glideTypingEnabled = false, showKeyPreview = false,
+            spaceLabel = "Tiếng Việt", keyCornerDp = (prefs.keyCornerDp * 0.8f).toInt(), keyFontSp = (prefs.keyFontSp * 0.86f).toInt(), keyFontStyle = prefs.keyFontStyle,
+            keyStyle = prefs.keyStyle, fillNorm = OverlayPanelController.fillNorm(prefs)
+        ))
+        findViewById<TextView>(R.id.tv_blur_status_badge).text = when {
+            hwActive && prefs.glassBlurRadius > 0 -> "Máy đang làm mờ ứng dụng phía sau bàn phím"
+            prefs.legibilityGuard && !wallpaper -> "Máy không làm mờ được ứng dụng phía sau nên nền bàn phím dùng màu đặc"
+            else -> "Kéo Độ nhòe để nền đỡ rối"
         }
     }
 

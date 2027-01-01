@@ -10,7 +10,7 @@ import com.example.coloros17ime.KeyboardPrefs
 import com.example.coloros17ime.R
 import com.example.coloros17ime.core.emoji.EmojiRepository
 import com.example.coloros17ime.core.engine.VietnameseInputEngine
-import com.example.coloros17ime.ui.theme.glassPill
+import com.example.coloros17ime.ui.theme.KeyGlass
 import com.example.coloros17ime.ui.theme.GlassPalette
 
 /**
@@ -94,8 +94,9 @@ class EmojiSearchController(
 
     fun applyTheme(p: GlassPalette) {
         palette = p
-        queryView.background = pill(p.keyNormalTop, p.keyBorderTop)
-        closeButton.background = pill(p.keyAccentStart, p.keyBorderTop)
+        val g = KeyGlass(p, OverlayPanelController.fillNorm(prefs), context.resources.displayMetrics.density)
+        queryView.background = g.slab(99f)
+        closeButton.background = g.accent()
         closeButton.setTextColor(p.textOnAccent)
         if (isOpen) render()
     }
@@ -103,7 +104,7 @@ class EmojiSearchController(
     private fun render() {
         val p = palette ?: return
         val text = query.toString()
-        queryView.text = if (text.isEmpty()) "🔍 Tìm emoji" else text
+        queryView.text = if (text.isEmpty()) "Tìm emoji" else text
         queryView.setTextColor(if (text.isEmpty()) p.textSecondary else p.textPrimary)
         results.removeAllViews()
         val found = if (text.isBlank()) prefs.getRecentEmojis() else EmojiRepository.search(text)
@@ -127,8 +128,6 @@ class EmojiSearchController(
             })
         }
     }
-
-    private fun pill(fill: Int, stroke: Int) = glassPill(fill, stroke, dp(15f).toFloat(), context.resources.displayMetrics.density)
 
     private fun dp(value: Float): Int = (value * context.resources.displayMetrics.density).toInt()
 }

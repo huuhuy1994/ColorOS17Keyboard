@@ -28,6 +28,7 @@ import android.widget.LinearLayout
 import android.widget.Toast
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import com.example.coloros17ime.core.ai.SmartRewriteEngine
 import com.example.coloros17ime.core.engine.ClipboardSuggestionHelper
 import com.example.coloros17ime.core.engine.DictionaryManager
 import com.example.coloros17ime.core.engine.DynamicHitboxModel
@@ -39,6 +40,7 @@ import com.example.coloros17ime.core.engine.VietnameseInputEngine
 import com.example.coloros17ime.core.stats.TypingStatsTracker
 import com.example.coloros17ime.core.haptic.HapticFeedbackEngine
 import com.example.coloros17ime.core.sound.GlassSoundEngine
+import com.example.coloros17ime.core.voice.SpokenPunctuation
 import com.example.coloros17ime.core.voice.VoiceInputController
 import com.example.coloros17ime.ui.keyboard.EmojiSearchController
 import com.example.coloros17ime.ui.keyboard.FieldKind
@@ -52,6 +54,7 @@ import com.example.coloros17ime.ui.keyboard.ToolbarController
 import com.example.coloros17ime.ui.settings.SettingsActivity
 import com.example.coloros17ime.ui.theme.FrostedGlassDrawable
 import com.example.coloros17ime.ui.theme.LiquidGlassBackdropDrawable
+import com.example.coloros17ime.ui.theme.LiquidScene
 import com.example.coloros17ime.ui.theme.GlassPalette
 import com.example.coloros17ime.ui.theme.GlassThemeEngine
 import com.example.coloros17ime.ui.theme.WallpaperFrostManager
@@ -83,6 +86,8 @@ class ColorOS17IME : InputMethodService(),
     private lateinit var emojiSearch: EmojiSearchController
     private lateinit var stripRow: View
     private lateinit var emojiSearchRow: View
+    private lateinit var suggestionRow: View
+    private var appliedBackdrop: List<Any>? = null
 
     private var metrics: KeyboardMetrics? = null
     private var palette: GlassPalette? = null
@@ -247,6 +252,7 @@ class ColorOS17IME : InputMethodService(),
     override fun onCreateInputView(): View {
         val root = layoutInflater.inflate(R.layout.keyboard_view, null) as FrameLayout
         rootView = root
+        appliedBackdrop = null
         glassBackdropView = root.findViewById(R.id.glass_backdrop_view)
         keyboardContent = root.findViewById(R.id.keyboard_content)
         keysWrapper = root.findViewById(R.id.keys_wrapper)
@@ -256,6 +262,7 @@ class ColorOS17IME : InputMethodService(),
         keyboardView.popupHost = root
         stripRow = root.findViewById(R.id.toolbar_row)
         emojiSearchRow = root.findViewById(R.id.emoji_search_row)
+        suggestionRow = root.findViewById(R.id.suggestion_row)
 
         GlassThemeEngine.initImeWindowForBlur(window?.window)
         installBottomNavInsetGuards(root)
@@ -294,7 +301,24 @@ class ColorOS17IME : InputMethodService(),
             onReplaceContextText = { newText, wasSel, origLen -> replaceContextTextFromTool(newText, wasSel, origLen) },
             onGrabClipboardText = { grabLatestClipboardText() },
             onCopyText = { text -> copyTextToClipboard(text) },
-            onSearchEmoji = { emojiSearch.open() }
+            onSearchEmoji = { emojiSearch.open() },
+            onStopVoice = {
+                onHaptic(HapticFeedbackEngine.Intensity.SPECIAL)
+                finalizeVoicePartialIfAny()
+                voiceController.stopListening()
+            },
+            onDeleteLastSentence = { deleteLastSentence() },
+            onPanelChanged = { panel ->
+                if (::toolbar.isInitialized) toolbar.setActive(panel)
+                val open = panel != OverlayPanelController.ActivePanel.NONE
+                val own = (metrics?.suggestionRowDp ?: 0f) > 0f
+                suggestionRow.visibility = if (own && !open && !emojiSearch.isOpen) View.VISIBLE else View.GONE
+                if (panel == OverlayPanelController.ActivePanel.NONE && ::voiceController.isInitialized && voiceController.isListening) {
+                    finalizeVoicePartialIfAny()
+                    voiceController.stopListening()
+                }
+                if (own && open) dpToPx(metrics!!.suggestionRowDp) else 0
+            }
         )
 
         emojiSearch = EmojiSearchController(
@@ -375,7 +399,7 @@ class ColorOS17IME : InputMethodService(),
                 onHaptic(HapticFeedbackEngine.Intensity.SPECIAL)
                 prefs.incognitoMode = !prefs.incognitoMode
                 refreshAllUi()
-                if (isIncognitoEffective) suggestions.showIncognitoBanner() else suggestions.hide()
+                showIdleStrip()
             },
             onVoiceInput = {
                 onHaptic(HapticFeedbackEngine.Intensity.SPECIAL)
@@ -453,6 +477,12 @@ class ColorOS17IME : InputMethodService(),
                 onHaptic(HapticFeedbackEngine.Intensity.SPECIAL)
                 finalizeVoicePartialIfAny()
                 voiceController.stopListening()
+            },
+            onSentenceFix = { fixed -> applySentenceFix(fixed) },
+            onSentenceFixDismiss = {
+                onHaptic(HapticFeedbackEngine.Intensity.GESTURE_TICK)
+                sentenceFixMuted = true
+                showNextWordPredictions()
             }
         )
 
@@ -500,7 +530,9 @@ class ColorOS17IME : InputMethodService(),
             wantNumberRowLandscape = prefs.landscapeNumberRow || prefs.inputMode == 1,
             wantQuickRow = prefs.showQuickActionRow && !isPasswordField,
             landscapeSharePct = prefs.landscapeHeightPct,
-            navigationBarDp = navigationButtonsPx() / density
+            navigationBarDp = navigationButtonsPx() / density,
+            oneSlab = prefs.keyStyle == 0,
+            twoRows = prefs.separateSuggestionRow && !isPasswordField && fieldKind in TEXT_FIELDS
         )
     }
 
@@ -612,7 +644,7 @@ class ColorOS17IME : InputMethodService(),
         editorHasComposingSpan = false
         clearComposingState()
         if (::suggestions.isInitialized) {
-            if (isIncognitoEffective) suggestions.showIncognitoBanner() else suggestions.hide()
+            showIdleStrip()
         }
     }
 
@@ -702,6 +734,7 @@ class ColorOS17IME : InputMethodService(),
                 checkSmartClipboardSuggestion()
             }
             updateAutoCapitalization()
+            if (!suggestions.isShowingSmartPaste) showIdleStrip()
         }
     }
 
@@ -709,6 +742,7 @@ class ColorOS17IME : InputMethodService(),
         super.onWindowShown()
         if (::rootView.isInitialized && !isIncognitoEffective && composingWord.isEmpty()) {
             checkSmartClipboardSuggestion()
+            if (!suggestions.isShowingSmartPaste) showIdleStrip()
         }
     }
 
@@ -794,18 +828,25 @@ class ColorOS17IME : InputMethodService(),
         rootView.post { applyWindowFrostedBlurNow() }
 
         // Layer 0: Translucent Liquid Glass refraction + frosted scatter + optional user wallpaper
-        glassBackdropView.background = LiquidGlassBackdropDrawable(
-            palette = palette,
-            wallpaperBitmap = wallpaper,
-            blurStrength = blurStrength
-        )
-        GlassThemeEngine.applyGpuGlassBlurToBackdrop(
-            backdropView = glassBackdropView,
-            cornerRadiusPx = topCorner,
-            roundAllCorners = isFloating,
-            blurRadiusPx = blurStrength
-        )
-        glassBackdropView.invalidate()
+        // Kính phía trên bẻ cong chính lớp nền này, nên chỉ dựng lại khi màu, ảnh hoặc độ nhòe đổi
+        val backdropKey = listOf(palette, blurStrength, prefs.wallpaperRevision, prefs.glassPreset, isFloating)
+        if (backdropKey != appliedBackdrop) {
+            appliedBackdrop = backdropKey
+            LiquidScene.attach(glassBackdropView, LiquidGlassBackdropDrawable(
+                palette = palette,
+                wallpaperBitmap = wallpaper,
+                blurStrength = blurStrength,
+                ribbons = GlassThemeEngine.ribbons(prefs, palette, wallpaper != null)
+            ))
+            GlassThemeEngine.applyGpuGlassBlurToBackdrop(
+                backdropView = glassBackdropView,
+                cornerRadiusPx = topCorner,
+                roundAllCorners = isFloating,
+                // Dải sáng phải sắc nét thì nhìn qua kính mới thấy cong; chỉ làm nhòe ảnh nền của người dùng
+                blurRadiusPx = if (wallpaper != null) blurStrength else 0
+            )
+            glassBackdropView.invalidate()
+        }
 
         // Layer 1: Crisp unblurred frost micro-grain + sheen + luminous top specular bevel rim
         keyboardContent.background = FrostedGlassDrawable(
@@ -819,7 +860,7 @@ class ColorOS17IME : InputMethodService(),
 
         toolbar.updateLabels(isLandscape)
         toolbar.applyTheme(palette, m.showQuickRow, isIncognitoEffective)
-        suggestions.applyTheme(palette, resources.displayMetrics.density)
+        suggestions.applyTheme(palette, OverlayPanelController.fillNorm(prefs), resources.displayMetrics.density)
         suggestions.setWide(getWindowWidthPx() / resources.displayMetrics.density >= 640f)
         overlayPanel.applyTheme(palette, isIncognitoEffective)
         emojiSearch.applyTheme(palette)
@@ -828,6 +869,9 @@ class ColorOS17IME : InputMethodService(),
         keyboardContent.setPadding(padH, dpToPx(m.topPaddingDp), padH, dpToPx(m.bottomPaddingDp))
         setHeight(stripRow, dpToPx(m.stripHeightDp))
         setHeight(emojiSearchRow, dpToPx(m.stripHeightDp))
+        suggestions.setSeparateRow(m.suggestionRowDp > 0f)
+        if (m.suggestionRowDp > 0f) setHeight(suggestionRow, dpToPx(m.suggestionRowDp))
+        suggestionRow.visibility = if (m.suggestionRowDp > 0f && overlayPanel.activePanel == OverlayPanelController.ActivePanel.NONE && !emojiSearch.isOpen) View.VISIBLE else View.GONE
         setHeight(bottomNavSpacer, dpToPx(m.bottomSpacerDp))
         applyLayoutGeometry()
         refreshKeys()
@@ -855,7 +899,9 @@ class ColorOS17IME : InputMethodService(),
                 keyCornerDp = prefs.keyCornerDp,
                 keyFontSp = prefs.keyFontSp,
                 keyFontStyle = prefs.keyFontStyle,
-                longPressDelayMs = prefs.longPressDelayMs
+                longPressDelayMs = prefs.longPressDelayMs,
+                keyStyle = prefs.keyStyle,
+                fillNorm = OverlayPanelController.fillNorm(prefs)
             )
         )
     }
@@ -923,11 +969,12 @@ class ColorOS17IME : InputMethodService(),
             finalizeVoicePartialIfAny()
         }
         if (::toolbar.isInitialized) toolbar.setVoiceListening(listening)
+        if (!listening && ::overlayPanel.isInitialized) overlayPanel.hideVoice()
         if (::suggestions.isInitialized) {
             if (listening && statusText.isNotEmpty()) {
-                suggestions.showVoiceStatus(statusText)
+                overlayPanel.showVoice(statusText)
             } else if (!listening && composingWord.isEmpty()) {
-                if (isIncognitoEffective) suggestions.showIncognitoBanner() else suggestions.hide()
+                showIdleStrip()
             }
         }
     }
@@ -956,7 +1003,8 @@ class ColorOS17IME : InputMethodService(),
 
     override fun onVoiceFinalText(finalText: String) {
         val ic = currentInputConnection ?: return
-        val textToCommit = (if (voiceNeedsLeadingSpace) " " else "") + finalText
+        val spoken = SpokenPunctuation.apply(finalText)
+        val textToCommit = (if (voiceNeedsLeadingSpace && spoken.first() !in ",.;:?!…\n") " " else "") + spoken
         val prevPartial = activeVoicePartial
         activeVoicePartial = ""
         voiceNeedsLeadingSpace = false
@@ -975,6 +1023,23 @@ class ColorOS17IME : InputMethodService(),
         } finally {
             ic.endBatchEdit()
         }
+        updateAutoCapitalization()
+    }
+
+    override fun onVoiceLevel(rms: Float) { if (::overlayPanel.isInitialized) overlayPanel.voiceLevel(rms) }
+
+    /** Xóa câu vừa nói hoặc vừa gõ, giữ lại phần trước đó. */
+    private fun deleteLastSentence() {
+        onHaptic(HapticFeedbackEngine.Intensity.SPECIAL)
+        finalizeVoicePartialIfAny()
+        commitComposing()
+        val ic = currentInputConnection ?: return
+        val before = ic.getTextBeforeCursor(600, 0)?.toString().orEmpty()
+        val body = before.trimEnd()
+        if (body.isEmpty()) return
+        val cut = body.dropLast(1).indexOfLast { it == '.' || it == '!' || it == '?' || it == '\n' || it == '…' } + 1
+        val erased = before.substring(cut)
+        ic.deleteSurroundingText(erased.length, 0)
         updateAutoCapitalization()
     }
 
@@ -1903,7 +1968,7 @@ class ColorOS17IME : InputMethodService(),
 
     private fun updateSuggestionBar() {
         if (!usesComposing || composingWord.isEmpty()) {
-            if (isIncognitoEffective) suggestions.showIncognitoBanner() else suggestions.hide()
+            showIdleStrip()
             return
         }
         val current = composingWord.toString()
@@ -1944,13 +2009,81 @@ class ColorOS17IME : InputMethodService(),
         suggestions.showSuggestions(left, center, right)
     }
 
+    /** Chưa có gì để gợi ý: hàng riêng thì đoán từ kế tiếp, hàng chung thì nhường chỗ cho công cụ. */
+    private fun showIdleStrip() {
+        when {
+            isIncognitoEffective -> suggestions.showIncognitoBanner()
+            (metrics?.suggestionRowDp ?: 0f) > 0f && composingWord.isEmpty() -> showNextWordPredictions()
+            else -> suggestions.hide()
+        }
+    }
+
     private fun showNextWordPredictions() {
-        if (isPasswordField || prefs.inputMode == 2 || lastCommittedWord.isEmpty()) {
-            if (isIncognitoEffective) suggestions.showIncognitoBanner() else suggestions.hide()
+        if (isIncognitoEffective) {
+            suggestions.showIncognitoBanner()
+            return
+        }
+        if (isPasswordField || prefs.inputMode == 2 || (lastCommittedWord.isEmpty() && metrics?.suggestionRowDp == 0f)) {
+            suggestions.hide()
             return
         }
         val preds = DictionaryManager.predictNextWords(lastCommittedWord, prefs.getLearnedBigrams(), secondLastWord = secondLastCommittedWord)
-        if (preds.size >= 3) suggestions.showSuggestions(preds[0], preds[1], preds[2])
+            .map { if (isShifted && it.length > 0) it.replaceFirstChar { c -> c.uppercase() } else it }
+        if (preds.size >= 3) suggestions.showSuggestions(preds[1], preds[0], preds[2]) else suggestions.hide()
+        offerSentenceFix()
+    }
+
+    // ---- Thêm dấu cả câu ----
+
+    private val sentenceExecutor = java.util.concurrent.Executors.newSingleThreadExecutor()
+    private var sentenceTicket = 0
+    private var sentenceFixMuted = false
+    private var sentenceSource = ""
+
+    private fun sentenceBeforeCursor(): String {
+        val before = currentInputConnection?.getTextBeforeCursor(260, 0)?.toString().orEmpty()
+        return before.substring(before.trimEnd().indexOfLast { it in ".!?\n…" } + 1)
+    }
+
+    /** Người dùng đang gõ không dấu: đọc cả câu rồi đề nghị bản có dấu, chạm một lần là thay. */
+    private fun offerSentenceFix() {
+        if (!prefs.aiSentenceFix || prefs.inputMode == 2 || fieldKind != FieldKind.TEXT || emojiSearch.isOpen) return
+        val source = sentenceBeforeCursor()
+        if (source.trim().count { it == ' ' } < 2) { sentenceFixMuted = false; return }
+        if (sentenceFixMuted) return
+        val ticket = ++sentenceTicket
+        sentenceExecutor.execute {
+            val fixed = try { SmartRewriteEngine.suggestWholeSentence(source) } catch (_: Throwable) { null } ?: return@execute
+            uiHandler.post {
+                if (ticket != sentenceTicket || composingWord.isNotEmpty() || isPasswordField) return@post
+                sentenceSource = source
+                suggestions.showSentenceFix(fixed)
+            }
+        }
+    }
+
+    private fun applySentenceFix(fixed: String) {
+        onHaptic(HapticFeedbackEngine.Intensity.LETTER)
+        val ic = currentInputConnection ?: return
+        // Câu đã đổi trong lúc chờ thì thôi, không thay nhầm
+        if (sentenceSource.isEmpty() || sentenceBeforeCursor() != sentenceSource) { suggestions.hide(); return }
+        clearUndoAndGlide()
+        val lead = sentenceSource.takeWhile { it.isWhitespace() }
+        val tail = sentenceSource.takeLastWhile { it.isWhitespace() }
+        ic.beginBatchEdit()
+        try {
+            ic.finishComposingText()
+            ic.deleteSurroundingText(sentenceSource.length, 0)
+            ic.commitText(lead + fixed + tail, 1)
+        } finally {
+            ic.endBatchEdit()
+        }
+        val words = fixed.split(' ')
+        secondLastCommittedWord = words.getOrNull(words.size - 2).orEmpty()
+        lastCommittedWord = words.last()
+        sentenceSource = ""
+        sentenceTicket++
+        showNextWordPredictions()
     }
 
     private fun readSafeClipboardText(): String? {
@@ -2127,6 +2260,8 @@ class ColorOS17IME : InputMethodService(),
         TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, dp, resources.displayMetrics).toInt()
 
     private companion object {
+        /** Ô nhập chữ bình thường; ô số và ngày giờ không cần hàng gợi ý. */
+        val TEXT_FIELDS = setOf(FieldKind.TEXT, FieldKind.EMAIL, FieldKind.URL)
         const val SHORTCUT_CHARS = "@#/"
         const val OPENING_CHARS = "([{\"“‘/@#"
         const val CLOSING_PUNCTUATION = ".,!?;:)]}…"

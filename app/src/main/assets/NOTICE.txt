@@ -6,3 +6,8 @@ vi_words.txt, en_words.txt
 emoji.tsv
   Tu khoa emoji tieng Viet va tieng Anh lay tu emojibase-data (Miles Johnson, MIT)
   va Unicode CLDR (Unicode License v3).
+
+vi_lm.bin
+  Mo hinh ba tu tieng Viet tu xay tu: Vietnamese_text_dataset (Hoang Viet, MIT; gom van ban Wikipedia tieng Viet, CC BY-SA),
+  VNTC / Corpus (Vu Cong Duy Hoang, Anh Mai, MIT), everyday-english-conversations (CC BY 4.0, ban dich tieng Viet),
+  va cac cau hoi thoai tu viet. Chi luu tan suat cum tu, khong luu van ban goc.

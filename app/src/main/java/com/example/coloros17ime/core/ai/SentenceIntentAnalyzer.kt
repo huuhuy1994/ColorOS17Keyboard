@@ -55,9 +55,24 @@ object SentenceIntentAnalyzer {
         RegexOption.IGNORE_CASE
     )
 
+    /** "không sao đâu", "không có gì", "chẳng biết gì": they end like questions but are not. */
+    private val notQuestionRegex = Regex(
+        "(?<!\\p{L})(?:không|ko|k|khong|chẳng|chả|đừng)(?!\\p{L})[^?.,!]{0,24}(?:đâu|dau|gì|gi|ai|sao|nào)(?: (?:đâu|ạ|nhé|nha|bạn|em|anh|chị|cả|hết|mà))*[\\s.!]*$",
+        RegexOption.IGNORE_CASE
+    )
+
+    fun isVietnameseQuestion(text: String): Boolean {
+        val lower = text.trim().lowercase(viLocale)
+        if (lower.endsWith("?")) return true
+        if (notQuestionRegex.containsMatchIn(lower)) return false
+        val clean = lower.replace(Regex("(?:\\s+(?:ạ|vậy|thế|bạn|em|anh|chị|con|mẹ|bố|shop|nhỉ|ơi|nè|đấy|đó))+[\\s.!]*$"), "")
+        return viQuestionAnywhereRegex.containsMatchIn(lower) ||
+            (lower.contains(' ') && (viQuestionEndingRegex.containsMatchIn(lower) || viQuestionEndingRegex.containsMatchIn(clean)))
+    }
+
     private val greetingRegex = wordRegex("xin chào|chào bạn|chào anh|chào chị|chào em|chào mọi người|chào buổi|alo|hello|hi|hey|good morning|good evening|chao ban|chao anh|chao chi|chao em")
     private val thanksRegex = wordRegex("cảm ơn|cám ơn|cam on|tks|thx|thanks|thank you|biết ơn|đa tạ")
-    private val apologyRegex = wordRegex("xin lỗi|xin loi|sorry|thành thật xin lỗi|thông cảm|bỏ qua|trễ|muộn|chậm trễ")
+    private val apologyRegex = wordRegex("xin lỗi|xin loi|sorry|thành thật xin lỗi|mong .{0,12}thông cảm")
     private val confirmationRegex = wordRegex("ok|oke|okie|okela|được rồi|được ạ|vâng|dạ vâng|đã rõ|đã nhận|xác nhận|nhất trí|đồng ý|chốt|duoc roi|da nhan|xac nhan|confirmed|agreed|got it|sure|sounds good")
     private val requestRegex = wordRegex("nhờ|giúp|hỗ trợ|vui lòng|làm ơn|gửi giúp|gửi cho|cho mình|cho em|cho tôi|xem giúp|check giúp|kiểm tra giúp|giup minh|gui giup|cho em hoi|please|could you|can you|help me")
     private val schedulingRegex = wordRegex("hẹn|họp|lịch|gặp nhau|báo giá|báo cáo|hợp đồng|chuyển khoản|thanh toán|xin nghỉ|nghỉ phép|nghỉ ốm|deadline|meeting|schedule|report|invoice|bao gia|bao cao|xin nghi|hen gap|chuyen khoan")
@@ -116,8 +131,7 @@ object SentenceIntentAnalyzer {
 
         val explicitQuestionMark = text.endsWith("?")
         val isLikelyQuestion = explicitQuestionMark ||
-            (!isLikelyEnglish && (viQuestionAnywhereRegex.containsMatchIn(lower) ||
-                (wordCount >= 2 && viQuestionEndingRegex.containsMatchIn(lower)))) ||
+            (!isLikelyEnglish && isVietnameseQuestion(lower)) ||
             (isLikelyEnglish && enQuestionStartRegex.containsMatchIn(lower))
 
         val intent = when {

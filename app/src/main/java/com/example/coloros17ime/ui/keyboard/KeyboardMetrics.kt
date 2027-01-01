@@ -20,22 +20,26 @@ data class KeyboardMetrics(
     val showQuickRow: Boolean,
     val topPaddingDp: Float,
     val bottomPaddingDp: Float,
-    val bottomSpacerDp: Float
+    val bottomSpacerDp: Float,
+    /** Khoảng hở giữa tấm phím và thanh dưới cùng, khi các phím dính thành một tấm kính. */
+    val barGapDp: Float = 0f,
+    /** Hàng gợi ý riêng dưới thanh công cụ; 0 khi hai thứ dùng chung một hàng. */
+    val suggestionRowDp: Float = 0f
 ) {
     val showNumberRow: Boolean get() = numberRowHeightDp > 0f
 
     /** Height of the key area. The same for letters, symbols and number pads, so nothing jumps. */
     val stageHeightDp: Float
-        get() = LETTER_ROWS * (keyHeightDp + rowGapDp) + STAGE_TAIL_DP +
+        get() = LETTER_ROWS * (keyHeightDp + rowGapDp) + STAGE_TAIL_DP + barGapDp +
             if (showNumberRow) numberRowHeightDp + rowGapDp else 0f
 
     /** Row height when the whole stage is shared by [rows] equal rows. */
-    fun evenRowHeightDp(rows: Int): Float = (stageHeightDp - STAGE_TAIL_DP) / rows - rowGapDp
+    fun evenRowHeightDp(rows: Int): Float = (stageHeightDp - STAGE_TAIL_DP - barGapDp) / rows - rowGapDp
 
     val quickRowHeightDp: Float get() = if (showQuickRow) QUICK_ROW_DP else 0f
 
     val totalHeightDp: Float
-        get() = topPaddingDp + stripHeightDp + quickRowHeightDp + stageHeightDp + bottomPaddingDp + bottomSpacerDp
+        get() = topPaddingDp + stripHeightDp + suggestionRowDp + quickRowHeightDp + stageHeightDp + bottomPaddingDp + bottomSpacerDp
 
     companion object {
         const val LETTER_ROWS = 4
@@ -53,7 +57,9 @@ data class KeyboardMetrics(
             wantNumberRowLandscape: Boolean,
             wantQuickRow: Boolean,
             landscapeSharePct: Int,
-            navigationBarDp: Float = 0f
+            navigationBarDp: Float = 0f,
+            oneSlab: Boolean = false,
+            twoRows: Boolean = false
         ): KeyboardMetrics {
             val height = windowHeightDp.coerceAtLeast(200f)
             val compact = isLandscape && height < 560f
@@ -72,7 +78,8 @@ data class KeyboardMetrics(
                     topPaddingDp = 3f,
                     bottomPaddingDp = 2f,
                     // Gesture bar only needs a sliver; a real button bar needs its full height.
-                    bottomSpacerDp = (navigationBarDp + 4f).coerceIn(6f, 52f)
+                    bottomSpacerDp = (navigationBarDp + 4f).coerceIn(6f, 52f),
+                    barGapDp = if (oneSlab) 5f else 0f
                 )
             } else {
                 KeyboardMetrics(
@@ -82,18 +89,20 @@ data class KeyboardMetrics(
                     rowGapDp = 6f,
                     columnGapDp = 5f,
                     homeRowInsetDp = 14f,
-                    stripHeightDp = 38f,
+                    stripHeightDp = if (twoRows) 46f else 40f,
                     showQuickRow = wantQuickRow,
-                    topPaddingDp = 5f,
+                    topPaddingDp = if (twoRows) 7f else 5f,
                     bottomPaddingDp = 4f,
-                    bottomSpacerDp = preferredBottomSpacerDp.toFloat()
+                    bottomSpacerDp = preferredBottomSpacerDp.toFloat(),
+                    barGapDp = if (oneSlab) 8f else 0f,
+                    suggestionRowDp = if (twoRows) 42f else 0f
                 )
             }
 
             val numberRow = if (isLandscape) wantNumberRowLandscape else wantNumberRow
             // Number row : letter row, 36 : 46 at the default size
             val ratio = if (numberRow) 0.78f else 0f
-            val fixed = base.topPaddingDp + base.stripHeightDp + base.quickRowHeightDp + STAGE_TAIL_DP +
+            val fixed = base.topPaddingDp + base.stripHeightDp + base.suggestionRowDp + base.quickRowHeightDp + STAGE_TAIL_DP + base.barGapDp +
                 base.bottomPaddingDp + base.bottomSpacerDp
             val gaps = base.rowGapDp * (LETTER_ROWS + if (numberRow) 1 else 0)
             val roomForKeys = height * share - fixed - gaps

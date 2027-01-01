@@ -4,6 +4,11 @@ Bàn phím Android gõ tiếng Việt (Telex, VNI, T9), chạy ngoại tuyến, 
 
 ## Có gì mới trong v18.0
 
+### Bàn phím kính và AI theo ngữ cảnh
+- Bàn phím là hai khối kính bẻ cong nền; chọn Liền khối, Phím rời hoặc Viền mảnh.
+- Gõ không dấu cả câu, chạm gợi ý ✦ để thêm dấu theo ngữ cảnh ngay trong máy, không cần mạng.
+- AI viết lại câu đưa ra 3 phương án. Có khóa Gemini riêng thì dùng thêm Gemini; nội dung vừa chép chỉ gửi đi khi bạn cho phép.
+
 ### Sửa lỗi khi xoay ngang màn hình
 - Bàn phím không còn che hết ô nhập: tối đa 55% chiều cao màn hình (trước đây khoảng 85%). Chỉnh được từ 40% đến 65%.
 - Chữ của ứng dụng phía sau không còn lẫn vào phím. Khi máy không làm mờ được nền, nền bàn phím tự chuyển sang đặc.

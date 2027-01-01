@@ -80,6 +80,16 @@ class KeyboardPrefs(context: Context) {
         get() = prefs.getInt("vietnamese_method", if (inputMode == 1) 1 else 0).coerceIn(0, 1)
         set(value) = prefs.edit().putInt("vietnamese_method", value.coerceIn(0, 1)).apply()
 
+    /** 0: các phím dính thành một tấm kính, 1: phím rời, 2: viền mảnh. */
+    var keyStyle: Int
+        get() = prefs.getInt("key_style", 0).coerceIn(0, 2)
+        set(value) = prefs.edit().putInt("key_style", value.coerceIn(0, 2)).apply()
+
+    /** Gợi ý từ nằm trên hàng riêng, thanh công cụ luôn hiện. */
+    var separateSuggestionRow: Boolean
+        get() = prefs.getBoolean("separate_suggestion_row", true)
+        set(value) = prefs.edit().putBoolean("separate_suggestion_row", value).apply()
+
     /** Keeps the panel solid whenever the phone does not really blur the app behind it. */
     var legibilityGuard: Boolean
         get() = prefs.getBoolean("legibility_guard", true)
@@ -126,7 +136,7 @@ class KeyboardPrefs(context: Context) {
         set(value) = prefs.edit().putBoolean("show_number_row", value).apply()
 
     var showQuickActionRow: Boolean
-        get() = prefs.getBoolean("show_quick_action_row", true)
+        get() = prefs.getBoolean("show_quick_action_row", false)
         set(value) = prefs.edit().putBoolean("show_quick_action_row", value).apply()
 
     var showSubHints: Boolean
@@ -206,6 +216,16 @@ class KeyboardPrefs(context: Context) {
         get() = prefs.getBoolean("ai_gemini_translate", true)
         set(value) = prefs.edit().putBoolean("ai_gemini_translate", value).apply()
 
+    /** Copied messages go to Gemini only after the user said so once ("Luôn cho phép") or for that one time. */
+    var aiCloudClipboard: Boolean
+        get() = prefs.getBoolean("ai_cloud_clipboard", false)
+        set(value) = prefs.edit().putBoolean("ai_cloud_clipboard", value).apply()
+
+    /** Offer the whole sentence with accents while typing without them. */
+    var aiSentenceFix: Boolean
+        get() = prefs.getBoolean("ai_sentence_fix", true)
+        set(value) = prefs.edit().putBoolean("ai_sentence_fix", value).apply()
+
     var incognitoMode: Boolean
         get() = prefs.getBoolean("incognito_mode", false)
         set(value) = prefs.edit().putBoolean("incognito_mode", value).apply()
@@ -263,9 +283,9 @@ class KeyboardPrefs(context: Context) {
         get() = prefs.getInt("border_glow_pct", 70).coerceIn(0, 100)
         set(value) = prefs.edit().putInt("border_glow_pct", value.coerceIn(0, 100)).apply()
 
-    // Accent color for Enter/Shift: 0 = Dark Graphite (default), 1..8 = curated swatches, -1 = custom hex
+    // Accent color for Enter/Shift: 0..8 = curated swatches, 4 = ColorOS blue (default), -1 = custom hex
     var accentPresetIndex: Int
-        get() = prefs.getInt("accent_preset_index", 0).coerceIn(-1, 8)
+        get() = prefs.getInt("accent_preset_index", 4).coerceIn(-1, 8)
         set(value) = prefs.edit().putInt("accent_preset_index", value.coerceIn(-1, 8)).apply()
 
     var customAccentHex: String

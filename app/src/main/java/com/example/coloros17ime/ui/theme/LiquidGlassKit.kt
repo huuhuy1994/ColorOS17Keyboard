@@ -94,21 +94,25 @@ class LiquidStyle(
     val rimBright: Int,
     val rimDim: Int,
     val shadow: Int,
-    val blurDp: Float = 11f
+    val blurDp: Float = 5.5f,
+    /** Màu hắt ở mép dưới kính. */
+    val glow: Int = alpha(accent, 0.30f)
 ) {
     /** Cùng màu nhưng nền trong hơn, cho thanh chọn nằm ngay trong trang. */
-    fun inline(): LiquidStyle = LiquidStyle(surface, alpha(surface, if (Color.luminance(content) > 0.5f) 0.34f else 0.62f), content, accent, pill, rimBright, rimDim, shadow, blurDp)
+    fun inline(): LiquidStyle = LiquidStyle(surface, alpha(surface, if (Color.luminance(content) > 0.5f) 0.34f else 0.62f), content, accent, pill, rimBright, rimDim, shadow, blurDp, glow)
+
+    val dark: Boolean get() = Color.luminance(content) > 0.5f
 
     companion object {
         fun of(dark: Boolean, accent: Int, content: Int = if (dark) Color.WHITE else 0xFF1B2430.toInt(), hue: Int? = null): LiquidStyle {
             val base = if (dark) 0xFF45484D.toInt() else Color.WHITE
             val tinted = hue?.let { mix(base, it, if (dark) 0.22f else 0.06f) } ?: base
             return if (dark) LiquidStyle(
-                surface = alpha(tinted, 0.55f), surfaceSolid = alpha(mix(tinted, Color.BLACK, 0.34f), 0.97f),
+                surface = alpha(tinted, 0.34f), surfaceSolid = alpha(mix(tinted, Color.BLACK, 0.34f), 0.97f),
                 content = content, accent = accent, pill = alpha(Color.WHITE, 0.17f),
                 rimBright = alpha(Color.WHITE, 0.46f), rimDim = alpha(Color.WHITE, 0.07f), shadow = alpha(Color.BLACK, 0.34f)
             ) else LiquidStyle(
-                surface = alpha(tinted, 0.66f), surfaceSolid = alpha(tinted, 0.97f),
+                surface = alpha(tinted, 0.46f), surfaceSolid = alpha(tinted, 0.97f),
                 content = content, accent = accent, pill = alpha(0xFF10203A.toInt(), 0.085f),
                 rimBright = alpha(Color.WHITE, 0.95f), rimDim = alpha(0xFF8FA3C0.toInt(), 0.22f), shadow = alpha(0xFF1E3458.toInt(), 0.22f)
             )
@@ -174,7 +178,7 @@ internal object LiquidLens {
             float2 off = -outward(p, h, radius) * bend * refr.y;
             half4 c = content.eval(xy + off);
             if (chroma > 0.0 && t > 0.0) {
-                float2 e = off * 0.07 * chroma;
+                float2 e = off * 0.15 * chroma;
                 c.r = content.eval(xy + off + e).r;
                 c.b = content.eval(xy + off - e).b;
             }
@@ -251,8 +255,8 @@ internal class LiquidGlassPainter(private val host: View) {
             n.setRenderEffect(
                 if (Build.VERSION.SDK_INT >= 33) {
                     tmp.set(box); tmp.offset(-l.toFloat(), -t.toFloat())
-                    val deep = min(18f * d, box.height() * 0.5f)
-                    RenderEffect.createChainEffect(LiquidLens.effect(tmp, radius, deep, deep * 1.25f, 0.35f), soft)
+                    val deep = min(26f * d, min(box.width(), box.height()) * 0.46f)
+                    RenderEffect.createChainEffect(LiquidLens.effect(tmp, radius, deep, min(34f * d, min(box.width(), box.height()) * 0.56f), 1f), soft)
                 } else soft
             )
         }
@@ -281,7 +285,7 @@ internal class LiquidGlassPainter(private val host: View) {
         }
         fill.color = if (live) style.surface else style.surfaceSolid
         canvas.drawRoundRect(box, radius, radius, fill)
-        edge(canvas, box, radius, style.rimBright, style.rimDim, 1f)
+        LiquidGlass.skin(canvas, box, radius, style.glow, d, style.dark)
     }
 
     /** Viền sáng ở góc trên trái và dưới phải, tối dần ở hai góc còn lại, kèm quầng sáng mỏng bên trong mép. */
@@ -349,7 +353,6 @@ class LiquidDockView @JvmOverloads constructor(context: Context, attrs: Attribut
     private val painter = LiquidGlassPainter(this)
     private val text = TextPaint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER }
     private val pillPaint = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val lensShade = Paint(Paint.ANTI_ALIAS_FLAG)
     private val lensNode: Any? = if (Build.VERSION.SDK_INT >= 33) RenderNode("liquid-lens") else null
 
     private var tabs: List<Tab> = emptyList()
@@ -389,6 +392,7 @@ class LiquidDockView @JvmOverloads constructor(context: Context, attrs: Attribut
     private var touching = false
     private var dragging = false
     private var downX = 0f
+    private var downY = 0f
     private var lastHover = 0
     private var lastFrame = 0L
     private var running = false
@@ -530,15 +534,19 @@ class LiquidDockView @JvmOverloads constructor(context: Context, attrs: Attribut
         val at = ((e.x - EDGE * d) / cell() - 0.5f).coerceIn(0f, (tabs.size - 1).toFloat())
         when (e.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
-                parent?.requestDisallowInterceptTouchEvent(true)
-                touching = true; dragging = false; downX = e.x
+                // Thanh chọn nằm trong trang: để trang còn cuộn dọc được khi ngón tay bắt đầu ngay trên thanh
+                if (!compact) parent?.requestDisallowInterceptTouchEvent(true)
+                touching = true; dragging = false; downX = e.x; downY = e.y
                 lastHover = at.roundToInt()
                 if (!LiquidEnv.still(context)) swell()
                 pos.target = lastHover.toFloat()
                 kick()
             }
             MotionEvent.ACTION_MOVE -> {
-                if (!dragging && abs(e.x - downX) > slop) dragging = true
+                if (!dragging && abs(e.x - downX) > slop && abs(e.x - downX) > abs(e.y - downY)) {
+                    dragging = true
+                    parent?.requestDisallowInterceptTouchEvent(true)
+                }
                 if (dragging) {
                     pos.target = at
                     val over = at.roundToInt()
@@ -577,14 +585,20 @@ class LiquidDockView @JvmOverloads constructor(context: Context, attrs: Attribut
         val live = painter.live(canvas)
         painter.locate()
         if (live && Build.VERSION.SDK_INT >= 31) painter.refresh(cap, r, style)
+        val scene = !live && LiquidGlass.canBend(canvas, this)
         if (!compact) painter.dropShadow(canvas, cap, r, style)
-        painter.body(canvas, cap, r, style, live)
+        if (scene) LiquidGlass.draw(canvas, this, cap, r, style.surface, LiquidStyle.alpha(style.surface, Color.alpha(style.surface) / 255f * 0.8f), style.glow, d, style.dark)
+        else painter.body(canvas, cap, r, style, live)
 
         placeLens(k, cx, cy, h)
         val lr = min(lens.height() / 2, lens.width() / 2)
         lensPath.rewind(); lensPath.addRoundRect(lens, lr, lr, Path.Direction.CW)
 
-        if (p < 1f) {
+        val glassLens = live && Build.VERSION.SDK_INT >= 33
+        if (scene) LiquidGlass.draw(
+            canvas, this, lens, lr, if (style.dark) 0x3AE2ECFF else 0xC8FFFFFF.toInt(), if (style.dark) 0x1E78A0FF else 0x96FFFFFF.toInt(),
+            LiquidStyle.alpha(style.accent, if (style.dark) 0.55f else 0.36f), d, style.dark, 1.5f
+        ) else if (p < 1f && !glassLens) {
             pillPaint.color = LiquidStyle.alpha(style.pill, Color.alpha(style.pill) / 255f * (1f - p))
             canvas.drawRoundRect(lens, lr, lr, pillPaint)
         }
@@ -594,18 +608,27 @@ class LiquidDockView @JvmOverloads constructor(context: Context, attrs: Attribut
         drawTabs(canvas, false)
         canvas.restore()
 
-        if (live && Build.VERSION.SDK_INT >= 33 && p > 0.01f) drawLens(canvas, k, cx, cy, lr, p)
+        if (live && Build.VERSION.SDK_INT >= 33) drawLens(canvas, k, cx, cy, lr, 0.62f + 0.38f * p)
         else {
             canvas.save(); canvas.clipPath(lensPath); canvas.scale(k, k, cx, cy); drawTabs(canvas, true); canvas.restore()
         }
-        if (p > 0.01f) {
-            lensShade.color = LiquidStyle.alpha(if (Color.luminance(style.content) > 0.5f) Color.BLACK else Color.WHITE, 0.05f * p)
-            canvas.drawRoundRect(lens, lr, lr, lensShade)
-            val dark = Color.luminance(style.content) > 0.5f
-            val hi = if (dark) LiquidStyle.alpha(Color.WHITE, 0.82f) else LiquidStyle.alpha(Color.WHITE, 1f)
-            val lo = if (dark) LiquidStyle.alpha(Color.WHITE, 0.10f) else LiquidStyle.alpha(0xFF6B7F9E.toInt(), 0.42f)
-            painter.edge(canvas, lens, lr, hi, lo, p)
-        }
+        if (scene) drop(canvas, lens, lr)
+        else if (glassLens || p > 0.01f) {
+            lensGlow.set(lens)
+            LiquidGlass.skin(canvas, lensGlow, lr, LiquidStyle.alpha(style.accent, if (style.dark) 0.55f else 0.36f), d, style.dark, if (glassLens) 1f else p)
+            drop(canvas, lens, lr)
+        } else LiquidGlass.skin(canvas, lens, lr, LiquidStyle.alpha(style.accent, 0.34f), d, style.dark, 0.8f)
+    }
+
+    private val lensGlow = RectF()
+    private val dropPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+
+    /** Vệt sáng cong ở phần trên của giọt kính. */
+    private fun drop(canvas: Canvas, box: RectF, r: Float) {
+        val w = box.width() * 0.46f; val h = (box.height() * 0.12f).coerceAtLeast(3f * d)
+        val x = box.left + box.width() * 0.16f; val y = box.top + box.height() * 0.08f
+        dropPaint.shader = LinearGradient(x, 0f, x + w, 0f, intArrayOf(LiquidStyle.alpha(Color.WHITE, 0f), LiquidStyle.alpha(Color.WHITE, if (style.dark) 0.55f else 0.95f), LiquidStyle.alpha(Color.WHITE, 0f)), null, Shader.TileMode.CLAMP)
+        canvas.drawRoundRect(x, y, x + w, y + h, h / 2, h / 2, dropPaint)
     }
 
     private fun placeLens(k: Float, cx: Float, cy: Float, h: Float) {
@@ -631,7 +654,7 @@ class LiquidDockView @JvmOverloads constructor(context: Context, attrs: Attribut
         rec.save(); rec.scale(k, k, cx, cy); drawTabs(rec, true); rec.restore()
         n.endRecording()
         val box = RectF(lens).apply { offset(-l.toFloat(), -t.toFloat()) }
-        n.setRenderEffect(LiquidLens.effect(box, lr, 7f * d * p, 6f * d * p, 1f))
+        n.setRenderEffect(LiquidLens.effect(box, lr, 11f * d * p, 9f * d * p, 0.8f))
         canvas.drawRenderNode(n)
     }
 
@@ -706,7 +729,11 @@ open class LiquidPane @JvmOverloads constructor(context: Context, attrs: Attribu
     }
 }
 
-/** Chất kính cho thẻ, nút và viên chọn nằm trong danh sách cuộn. Vẽ bằng gradient nên không tốn GPU. */
+/**
+ * Chất kính cho thẻ, nút và viên chọn nằm trong danh sách cuộn.
+ * Có [LiquidScene] trong cửa sổ thì bẻ cong nền thật ở mép; không có thì dùng gradient, vẫn giữ vệt sáng và viền.
+ * Màu phủ gần đặc (nút nhấn mạnh) được xem là thủy tinh màu.
+ */
 class LiquidSurfaceDrawable(
     private val top: Int,
     private val bottom: Int,
@@ -714,41 +741,27 @@ class LiquidSurfaceDrawable(
     private val rimDim: Int,
     private val radiusPx: Float,
     private val density: Float,
-    private val glowStrength: Float = 1f
+    private val glowStrength: Float = 1f,
+    private val glow: Int = LiquidStyle.alpha(Color.WHITE, 0.16f),
+    private val bend: Float = 1f,
+    private val dark: Boolean? = null
 ) : Drawable() {
-    private val fill = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val glow = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
-    private val rim = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = (0.85f * density).coerceAtLeast(1f) }
     private val box = RectF()
-    private val inner = RectF()
+    private var fade = 255
 
-    override fun onBoundsChange(b: Rect) {
-        box.set(b)
-        fill.shader = LinearGradient(0f, box.top, 0f, box.bottom, top, bottom, Shader.TileMode.CLAMP)
-        // Trục sáng chạy chéo nhưng không quá dẹt ở thẻ rộng, để góc trên trái và dưới phải luôn bắt sáng.
-        val reach = min(box.width(), box.height() * 2.4f)
-        rim.shader = LinearGradient(
-            box.left, box.top, box.left + reach, box.bottom,
-            intArrayOf(rimBright, rimDim, rimDim, LiquidStyle.alpha(rimBright, Color.alpha(rimBright) / 255f * 0.55f)),
-            floatArrayOf(0f, 0.42f, 0.7f, 1f), Shader.TileMode.MIRROR
-        )
-        glow.color = LiquidStyle.alpha(rimBright, Color.alpha(rimBright) / 255f * 0.045f * glowStrength)
-    }
+    /** Drawable bọc ngoài, khi chất kính này nằm trong một drawable khác. */
+    var owner: Drawable? = null
+
+    /** Chữ trên kính sáng hay tối suy ra từ màu phủ: phủ trắng là nền sáng. */
+    private val light = dark?.not() ?: (Color.luminance(top or (0xFF shl 24)) > 0.62f && Color.alpha(top) >= 80)
+
+    override fun onBoundsChange(b: Rect) { box.set(b) }
 
     override fun draw(canvas: Canvas) {
-        if (box.isEmpty) return
-        val r = min(radiusPx, min(box.width(), box.height()) / 2)
-        canvas.drawRoundRect(box, r, r, fill)
-        if (glowStrength > 0f && Color.alpha(glow.color) > 0) for (i in 1..3) {
-            val g = 0.8f * density * i
-            inner.set(box); inner.inset(g, g)
-            if (inner.width() <= 0 || inner.height() <= 0) break
-            glow.strokeWidth = g * 2
-            canvas.drawRoundRect(inner, (r - g).coerceAtLeast(0f), (r - g).coerceAtLeast(0f), glow)
-        }
-        val s = rim.strokeWidth / 2
-        inner.set(box); inner.inset(s, s)
-        canvas.drawRoundRect(inner, (r - s).coerceAtLeast(0f), (r - s).coerceAtLeast(0f), rim)
+        if (box.isEmpty || fade == 0) return
+        val save = if (fade < 255) canvas.saveLayerAlpha(box, fade) else -1
+        LiquidGlass.draw(canvas, LiquidScene.hostOf(owner ?: this), box, min(radiusPx, min(box.width(), box.height()) / 2), top, bottom, glow, density, !light, bend, if (glowStrength <= 0f) 0.55f else glowStrength.coerceIn(0.55f, 1.25f))
+        if (save >= 0) canvas.restoreToCount(save)
     }
 
     override fun getOutline(outline: android.graphics.Outline) {
@@ -756,8 +769,9 @@ class LiquidSurfaceDrawable(
         outline.alpha = 0f
     }
 
-    override fun setAlpha(alpha: Int) { fill.alpha = alpha; rim.alpha = alpha }
-    override fun setColorFilter(colorFilter: ColorFilter?) { fill.colorFilter = colorFilter }
+    override fun setAlpha(alpha: Int) { if (fade != alpha) { fade = alpha; invalidateSelf() } }
+    override fun getAlpha(): Int = fade
+    override fun setColorFilter(colorFilter: ColorFilter?) = Unit
     @Deprecated("Deprecated in Java")
     override fun getOpacity(): Int = PixelFormat.TRANSLUCENT
 }

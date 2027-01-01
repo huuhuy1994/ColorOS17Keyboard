@@ -38,8 +38,7 @@ class V14FeaturesTest {
         assertTrue(fixed.endsWith("."))
 
         val formal = SmartRewriteEngine.rewriteOffline("ok nhe", SmartRewriteEngine.Style.FORMAL)
-        assertTrue(formal.contains("Vâng, đã rõ"))
-        assertTrue(formal.contains("Xin cảm ơn"))
+        assertTrue("Expected a short polite yes in: $formal", formal.startsWith("Vâng") && formal.contains("ạ"))
 
         val concise = SmartRewriteEngine.rewriteOffline("nói chung là tôi thực sự là rất thích", SmartRewriteEngine.Style.CONCISE)
         assertTrue(!concise.lowercase().contains("nói chung là"))

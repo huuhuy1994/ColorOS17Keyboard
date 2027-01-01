@@ -5,7 +5,6 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.LinearGradient
 import android.graphics.Paint
-import android.graphics.RadialGradient
 import android.graphics.RectF
 import android.graphics.Shader
 import android.graphics.Typeface
@@ -22,6 +21,10 @@ import com.example.coloros17ime.core.engine.GlideTypingDecoder
 import com.example.coloros17ime.core.haptic.HapticFeedbackEngine
 import com.example.coloros17ime.core.sound.GlassSoundEngine
 import com.example.coloros17ime.ui.theme.GlassPalette
+import com.example.coloros17ime.ui.theme.KeyGlass
+import com.example.coloros17ime.ui.theme.LiquidEnv
+import com.example.coloros17ime.ui.theme.LiquidGlass
+import com.example.coloros17ime.ui.theme.LiquidStyle
 import kotlin.math.abs
 import kotlin.math.hypot
 
@@ -42,7 +45,11 @@ data class KeyboardViewState(
     val keyCornerDp: Int = 13,
     val keyFontSp: Int = 19,
     val keyFontStyle: Int = 0,
-    val longPressDelayMs: Int = 300
+    val longPressDelayMs: Int = 300,
+    /** 0: một tấm kính liền, 1: phím rời, 2: viền mảnh. */
+    val keyStyle: Int = 0,
+    /** 0 là trong nhất, 1 là đục nhất. */
+    val fillNorm: Float = 0.54f
 )
 
 /**
@@ -89,22 +96,25 @@ class LiquidGlassKeyboardView @JvmOverloads constructor(
     private var isCapsLock = false
     private var boostedHitboxKeys: Set<String> = emptySet()
 
-    /** Shaders of one key; created once, reused every frame. */
-    private class KeyFace {
-        var normal: Shader? = null
-        var pressed: Shader? = null
-        var accent: Shader? = null
-        var gloss: Shader? = null
-        var border: Shader? = null
-    }
-
     private val drawnKeys = ArrayList<DrawnKey>(52)
-    private val faces = ArrayList<KeyFace>(52)
+
+    /** Các tấm kính lớn: một tấm cho phần phím chữ (hai tấm khi tách đôi) và thanh dưới cùng. */
+    private val slabs = ArrayList<RectF>(2)
+    private var bar: RectF? = null
+    private class Hair(val x0: Float, val y0: Float, val x1: Float, val y1: Float, val shader: Shader)
+    private val hairs = ArrayList<Hair>(40)
+    private val hairPaint = Paint().apply { style = Paint.Style.STROKE }
+    private val borders = ArrayList<Shader?>(52)
+
+    /** Giọt kính dưới mỗi ngón tay: nở ra khi chạm, tan dần khi nhấc. */
+    private class Drop(val key: DrawnKey, val bornMs: Long) { var goneMs = 0L }
+    private val drops = ArrayList<Drop>(4)
+    private val dropBox = RectF()
+    private var glass: KeyGlass? = null
     private val letterCenterMap = HashMap<Char, GlideTypingDecoder.Point2D>(32)
     private var averageLetterKeyWidth = 90f
 
     private val activePointers = LinkedHashMap<Int, PointerSession>()
-    private val springStates = HashMap<String, SpringState>()
     private val handler = Handler(Looper.getMainLooper())
     private var lastKeyTapCommitMs = 0L
     private var lastTappedKeyCode = ""
@@ -126,15 +136,11 @@ class LiquidGlassKeyboardView @JvmOverloads constructor(
     private val ownLocation = IntArray(2)
 
     private val icons = KeyIconPainter()
-    private val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val glossPaint = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val glowPaint = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val glossRect = RectF()
+    private val lightPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val borderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
         strokeWidth = dp(1f).coerceAtLeast(1f)
     }
-    private val shadowPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         textAlign = Paint.Align.CENTER
         typeface = Typeface.create("sans-serif", Typeface.NORMAL)
@@ -156,13 +162,6 @@ class LiquidGlassKeyboardView @JvmOverloads constructor(
         strokeCap = Paint.Cap.ROUND
     }
 
-    private class SpringState(
-        val startTimeMs: Long,
-        val fromScale: Float,
-        val toScale: Float,
-        val durationMs: Long
-    )
-
     private class PointerSession(
         val key: DrawnKey,
         val downX: Float,
@@ -183,15 +182,16 @@ class LiquidGlassKeyboardView @JvmOverloads constructor(
     fun configure(newState: KeyboardViewState) {
         val old = state
         state = newState
+        if (old?.palette != newState.palette || old.fillNorm != newState.fillNorm) glass = null
         val layoutChanged = old == null || old.metrics != newState.metrics || old.mode != newState.mode ||
-            old.field != newState.field || old.isSplit != newState.isSplit
+            old.field != newState.field || old.isSplit != newState.isSplit || old.keyStyle != newState.keyStyle
         if (old == null || old.keyFontStyle != newState.keyFontStyle) applyFontStyle(newState.keyFontStyle)
         if (layoutChanged) {
             if (old?.mode != newState.mode) cancelAllTouches()
             if (old?.metrics != newState.metrics) requestLayout()
             rebuildGeometry(width)
         } else if (old?.palette != newState.palette) {
-            clearFaces()
+            buildGlass()
         }
         invalidate()
     }
@@ -244,7 +244,7 @@ class LiquidGlassKeyboardView @JvmOverloads constructor(
 
     private fun rebuildGeometry(totalWidth: Int) {
         drawnKeys.clear()
-        faces.clear()
+        drops.clear()
         letterCenterMap.clear()
         val st = state ?: return
         if (totalWidth <= 0) return
@@ -274,7 +274,7 @@ class LiquidGlassKeyboardView @JvmOverloads constructor(
         }
         val rowH = dp(if (isLetters) m.keyHeightDp else m.evenRowHeightDp(rows.size))
         rows.forEachIndexed { idx, row ->
-            topY += gapY
+            topY += gapY + if (idx == rows.lastIndex) dp(m.barGapDp) else 0f
             val inset = if (idx == 1 && isLetters && !canSplit) dp(m.homeRowInsetDp) else 0f
             layoutRow(row, availWidth, topY, rowH, inset, gapX, splitGap, isNumberRow = false)
             topY += rowH
@@ -291,6 +291,52 @@ class LiquidGlassKeyboardView @JvmOverloads constructor(
             }
         }
         if (wCnt > 0) averageLetterKeyWidth = wSum / wCnt
+        buildGlass()
+    }
+
+    /** Khung của các tấm kính và các vạch mảnh chia phím. Chỉ tính lại khi bố cục hoặc màu đổi. */
+    private fun buildGlass() {
+        slabs.clear(); hairs.clear(); bar = null
+        borders.clear(); repeat(drawnKeys.size) { borders.add(null) }
+        val st = state ?: return
+        if (drawnKeys.isEmpty() || width <= 0) return
+        val lastTop = drawnKeys.last().bounds.top
+        val upper = drawnKeys.filter { it.bounds.top < lastTop }
+        val low = drawnKeys.filter { it.bounds.top == lastTop }
+        val edgeL = paddingLeft + dp(1f); val edgeR = width - paddingRight - dp(1f)
+        val enter = low.lastOrNull()?.takeIf { it.spec.type == KeyType.ENTER }
+        val grow = dp(1.5f)
+        if (low.isNotEmpty()) bar = RectF(edgeL, lastTop - grow, if (enter != null) enter.bounds.left - dp(3f) else edgeR, low.last().bounds.bottom + grow)
+        enter?.bounds?.right = edgeR
+        if (st.keyStyle != 0 || upper.isEmpty()) return
+        val top = upper.first().bounds.top - dp(3f); val bottom = upper.last().bounds.bottom + dp(5f)
+        val rows = upper.groupBy { it.bounds.top }.values.toList()
+        // Bàn phím tách đôi: mỗi nửa một tấm
+        val seam = rows.firstOrNull { it.size >= 6 }?.let { row -> row.zipWithNext().maxByOrNull { (a, b) -> b.bounds.left - a.bounds.right } }
+        val split = seam != null && seam.second.bounds.left - seam.first.bounds.right > dp(30f)
+        if (split) {
+            val mid = (seam!!.first.bounds.right + seam.second.bounds.left) / 2f
+            val l = upper.filter { it.bounds.centerX() < mid }.maxOf { it.bounds.right } + dp(6f)
+            val r = upper.filter { it.bounds.centerX() > mid }.minOf { it.bounds.left } - dp(6f)
+            slabs.add(RectF(edgeL, top, l, bottom)); slabs.add(RectF(r, top, edgeR, bottom))
+        } else slabs.add(RectF(edgeL, top, edgeR, bottom))
+
+        val ink = LiquidStyle.alpha(st.palette.textPrimary, if (st.palette.isDark) 0.15f else 0.13f)
+        val none = LiquidStyle.alpha(st.palette.textPrimary, 0f)
+        val grid = st.mode != KeyboardMode.QWERTY
+        for (s in slabs) {
+            for (i in 1 until rows.size) {
+                val y = (rows[i - 1].first().bounds.bottom + rows[i].first().bounds.top) / 2f
+                val x0 = s.left + dp(14f); val x1 = s.right - dp(14f)
+                hairs.add(Hair(x0, y, x1, y, LinearGradient(x0, 0f, x1, 0f, intArrayOf(none, ink, ink, none), HAIR_STOPS, Shader.TileMode.CLAMP)))
+            }
+            if (grid) for (row in rows) row.zipWithNext().forEach { (a, b) ->
+                val x = (a.bounds.right + b.bounds.left) / 2f
+                if (x < s.left || x > s.right) return@forEach
+                val y0 = a.bounds.top; val y1 = a.bounds.bottom
+                hairs.add(Hair(x, y0, x, y1, LinearGradient(0f, y0, 0f, y1, intArrayOf(none, ink, ink, none), HAIR_STOPS, Shader.TileMode.CLAMP)))
+            }
+        }
     }
 
     private fun layoutRow(
@@ -312,13 +358,8 @@ class LiquidGlassKeyboardView @JvmOverloads constructor(
             if (hasSplit && i == splitIndex) x += splitGap
             val kw = usableWidth * (spec.weight / totalWeight)
             drawnKeys.add(DrawnKey(spec, RectF(x, topY, x + kw, topY + rowHeight), isNumberRow))
-            faces.add(KeyFace())
             x += kw + gapX
         }
-    }
-
-    private fun clearFaces() {
-        for (i in faces.indices) faces[i] = KeyFace()
     }
 
     private fun isLetterKey(dk: DrawnKey): Boolean =
@@ -332,62 +373,57 @@ class LiquidGlassKeyboardView @JvmOverloads constructor(
         val p = st.palette
         val m = st.metrics
         val now = SystemClock.uptimeMillis()
-        var needsNextFrame = false
+        val g = glass ?: KeyGlass(p, st.fillNorm, density).also { glass = it }
+        val top = g.top; val bottom = g.bottom; val glow = g.glow; val shine = g.shine
 
-        val isLetters = st.mode == KeyboardMode.QWERTY
+        if (st.keyStyle == 0) {
+            for (s in slabs) LiquidGlass.draw(canvas, this, s, dp(SLAB_RADIUS_DP), top, bottom, glow, density, p.isDark, 1f, shine)
+            hairPaint.strokeWidth = dp(0.8f)
+            for (h in hairs) { hairPaint.shader = h.shader; canvas.drawLine(h.x0, h.y0, h.x1, h.y1, hairPaint) }
+            bar?.let { LiquidGlass.draw(canvas, this, it, it.height() / 2f, top, bottom, glow, density, p.isDark, 1f, shine) }
+        }
         for (i in drawnKeys.indices) {
             val dk = drawnKeys[i]
-            val face = faces[i]
             val r = dk.bounds
-            val radius = minOf(dp(st.keyCornerDp.toFloat()), r.height() * 0.42f)
-            val session = if (isGlideActive) null else sessionOf(dk)
-            val pressed = session != null
-            val shiftActive = dk.spec.code == "SHIFT" && (isShifted || isCapsLock)
-            val accented = dk.spec.type == KeyType.ENTER || shiftActive
-
-            val scale = springScale(dk.spec.code, pressed, now)
-            if (springStates.containsKey(dk.spec.code) && !pressed) needsNextFrame = true
-            if (pressed && scale > PRESSED_SCALE) needsNextFrame = true
-
-            val saved = canvas.save()
-            if (scale != 1f) canvas.scale(scale, scale, r.centerX(), r.centerY())
-
-            shadowPaint.color = p.keyShadowColor
-            canvas.drawRoundRect(r.left, r.top + dp(1.5f), r.right, r.bottom + dp(1.5f), radius, radius, shadowPaint)
-
-            fillPaint.shader = fillShader(face, dk, p, pressed, accented)
-            canvas.drawRoundRect(r, radius, radius, fillPaint)
-
-            // Soft sheen on the upper part. Accent keys get a much fainter one than before:
-            // at full strength it cut Shift and Enter into two visible bands.
-            val inset = dp(1.2f)
-            glossRect.set(r.left + inset, r.top + inset, r.right - inset, r.top + r.height() * 0.5f)
-            val gloss = face.gloss ?: LinearGradient(
-                0f, glossRect.top, 0f, glossRect.bottom,
-                p.keyGlossTop, Color.argb(0, Color.red(p.keyGlossTop), Color.green(p.keyGlossTop), Color.blue(p.keyGlossTop)),
-                Shader.TileMode.CLAMP
-            ).also { face.gloss = it }
-            glossPaint.shader = gloss
-            glossPaint.alpha = if (accented) 120 else 255
-            val innerR = (radius - inset).coerceAtLeast(2f)
-            canvas.drawRoundRect(glossRect, innerR, innerR, glossPaint)
-
-            if (session != null) {
-                val glowR = (maxOf(r.width(), r.height()) * 0.85f).coerceAtLeast(16f)
-                glowPaint.shader = RadialGradient(
-                    session.touchX.coerceIn(r.left, r.right), session.touchY.coerceIn(r.top, r.bottom), glowR,
-                    p.specularGlowColor, Color.TRANSPARENT, Shader.TileMode.CLAMP
-                )
-                canvas.drawRoundRect(r, radius, radius, glowPaint)
+            val accent = isAccented(dk)
+            val round = st.keyStyle == 0
+            val radius = if (round && dk.spec.type != KeyType.NORMAL) r.height() / 2f else minOf(dp(st.keyCornerDp.toFloat()), r.height() * 0.44f)
+            when {
+                dk.spec.type == KeyType.ENTER || accent && !round -> {
+                    val held = sessionOf(dk) != null
+                    LiquidGlass.draw(
+                        canvas, this, r, radius, if (held) p.keyAccentPressed else LiquidStyle.mix(p.keyAccentStart, Color.WHITE, 0.10f),
+                        if (held) p.keyAccentPressed else p.keyAccentEnd, 0, density, true, 1f, 1f
+                    )
+                }
+                accent -> {
+                    dropBox.set(r.left + dp(2f), r.top + dp(1f), r.right - dp(2f), r.bottom - dp(1f))
+                    LiquidGlass.draw(canvas, this, dropBox, minOf(dropBox.width(), dropBox.height()) / 2f, p.keyAccentStart, p.keyAccentEnd, 0, density, true)
+                }
+                round && dk.spec.type == KeyType.SPACE -> {
+                    dropBox.set(r.left, r.top + dp(3f), r.right, r.bottom - dp(3f))
+                    LiquidGlass.draw(
+                        canvas, this, dropBox, dropBox.height() / 2f,
+                        if (p.isDark) Color.argb(40, 255, 255, 255) else Color.argb(150, 255, 255, 255),
+                        if (p.isDark) Color.argb(16, 190, 206, 255) else Color.argb(90, 255, 255, 255), glow, density, p.isDark, 1.3f, shine
+                    )
+                }
+                st.keyStyle == 1 -> LiquidGlass.draw(canvas, this, r, radius, top, bottom, glow, density, p.isDark, 1f, shine * 0.9f)
+                st.keyStyle == 2 -> {
+                    borderPaint.shader = borders[i] ?: LinearGradient(
+                        r.left, r.top, r.left + minOf(r.width(), r.height() * 2.2f), r.bottom,
+                        rimColors(p), RIM_STOPS, Shader.TileMode.MIRROR
+                    ).also { borders[i] = it }
+                    canvas.drawRoundRect(r, radius, radius, borderPaint)
+                }
             }
+        }
+        val moving = drawDrops(canvas, st, p, now, glow)
 
-            borderPaint.shader = face.border ?: LinearGradient(
-                r.left, r.top, r.left + minOf(r.width(), r.height() * 2.2f), r.bottom,
-                intArrayOf(p.keyBorderTop, p.keyBorderBottom, p.keyBorderBottom, fade(p.keyBorderTop, 0.6f)),
-                RIM_STOPS, Shader.TileMode.MIRROR
-            ).also { face.border = it }
-            canvas.drawRoundRect(r, radius, radius, borderPaint)
-
+        val isLetters = st.mode == KeyboardMode.QWERTY
+        for (dk in drawnKeys) {
+            val r = dk.bounds
+            val accented = isAccented(dk)
             // Digits stay visible even with hints off: with the number row hidden they are the only sign
             // of where the numbers went.
             val hint = dk.spec.subHint
@@ -397,15 +433,68 @@ class LiquidGlassKeyboardView @JvmOverloads constructor(
                 subHintPaint.textAlign = Paint.Align.RIGHT
                 subHintPaint.textSize = minOf(sp(9.5f), r.height() * 0.26f)
                 subHintPaint.color = p.subHintColor
-                canvas.drawText(hint, r.right - dp(5f), r.top + dp(2f) + subHintPaint.textSize, subHintPaint)
+                // Hàng cuối nằm trong thanh bo tròn nên ký tự phụ lùi vào, khỏi chạm viền
+                val low = st.keyStyle == 0 && r.top >= drawnKeys.last().bounds.top
+                canvas.drawText(hint, r.right - dp(if (low) 9f else 5f), r.top + dp(if (low) 4f else 1f) + subHintPaint.textSize, subHintPaint)
             }
-
-            drawKeyFaceContent(canvas, st, p, m, dk, r, accented, shiftActive)
-            canvas.restoreToCount(saved)
+            val held = sessionOf(dk) != null && !isGlideActive
+            val saved = if (held) canvas.save() else -1
+            if (held) canvas.scale(HELD_SCALE, HELD_SCALE, r.centerX(), r.centerY())
+            drawKeyFaceContent(canvas, st, p, m, dk, r, accented, dk.spec.code == "SHIFT" && accented)
+            if (held) canvas.restoreToCount(saved)
         }
 
-        if (glideTrail.isNotEmpty() && drawLiquidGlideTrail(canvas, p, now)) needsNextFrame = true
-        if (needsNextFrame) postInvalidateOnAnimation()
+        val trail = glideTrail.isNotEmpty() && drawLiquidGlideTrail(canvas, p, now)
+        if (moving || trail) postInvalidateOnAnimation()
+    }
+
+    private fun isAccented(dk: DrawnKey) = dk.spec.type == KeyType.ENTER || dk.spec.code == "SHIFT" && (isShifted || isCapsLock)
+
+    private fun rimColors(p: GlassPalette): IntArray {
+        val hi = if (p.isDark) p.keyBorderTop else LiquidStyle.mix(p.keyBorderBottom, Color.WHITE, 0.2f)
+        return intArrayOf(hi, p.keyBorderBottom, p.keyBorderBottom, fade(hi, 0.6f))
+    }
+
+    /** Vẽ giọt kính của từng ngón. Trả về true khi còn giọt đang nở hoặc đang tan. */
+    private fun drawDrops(canvas: Canvas, st: KeyboardViewState, p: GlassPalette, now: Long, glow: Int): Boolean {
+        var moving = false
+        val it = drops.iterator()
+        while (it.hasNext()) {
+            val drop = it.next()
+            val r = drop.key.bounds
+            val gone = if (drop.goneMs == 0L) 0f else (now - drop.goneMs) / DROP_OUT_MS
+            if (gone >= 1f) { it.remove(); continue }
+            val age = ((now - drop.bornMs) / DROP_IN_MS).coerceIn(0f, 1f)
+            if (age < 1f || drop.goneMs != 0L) moving = true
+            // Nở nhanh rồi vượt nhẹ trước khi về cỡ thật, như giọt nước
+            val u = 1f - age
+            val grow = 1f - u * u * u + 0.10f * kotlin.math.sin(age * Math.PI.toFloat())
+            val out = 1f + 0.10f * gone
+            val wide = drop.key.spec.type == KeyType.SPACE
+            val w = (r.width() + if (wide) dp(6f) else dp(7f)) * (0.72f + 0.28f * grow) * out
+            val h = (r.height() + if (wide) dp(2f) else dp(5f)) * (0.72f + 0.28f * grow) * out
+            dropBox.set(r.centerX() - w / 2, r.centerY() - h / 2, r.centerX() + w / 2, r.centerY() + h / 2)
+            val radius = if (wide || drop.key.spec.type == KeyType.ENTER) h / 2f else minOf(w, h) * 0.44f
+            val accent = isAccented(drop.key)
+            val a = 1f - gone
+            val save = if (a < 1f) canvas.saveLayerAlpha(dropBox, (255 * a * a).toInt()) else -1
+            if (accent) LiquidGlass.skin(canvas, dropBox, radius, LiquidStyle.alpha(Color.WHITE, 0.5f), density, true, 1.1f)
+            else LiquidGlass.draw(
+                canvas, this, dropBox, radius,
+                if (p.isDark) Color.argb(58, 226, 236, 255) else Color.argb(206, 255, 255, 255),
+                if (p.isDark) Color.argb(30, 120, 160, 255) else Color.argb(150, 255, 255, 255),
+                LiquidStyle.alpha(Color.rgb(Color.red(glow), Color.green(glow), Color.blue(glow)), if (p.isDark) 0.62f else 0.36f),
+                density, p.isDark, 1.7f, 1.15f
+            )
+            if (!accent) {
+                // Vệt sáng cong ở đỉnh giọt
+                val lw = dropBox.width() * 0.46f; val x = dropBox.left + dropBox.width() * 0.18f; val y = dropBox.top + dropBox.height() * 0.07f
+                lightPaint.shader = LinearGradient(x, 0f, x + lw, 0f, intArrayOf(0x00FFFFFF, if (p.isDark) 0x80FFFFFF.toInt() else -1, 0x00FFFFFF), null, Shader.TileMode.CLAMP)
+                canvas.drawRoundRect(x, y, x + lw, y + dp(3.5f), dp(2f), dp(2f), lightPaint)
+            }
+            if (save >= 0) canvas.restoreToCount(save)
+        }
+        return moving
     }
 
     private fun drawKeyFaceContent(
@@ -469,28 +558,6 @@ class LiquidGlassKeyboardView @JvmOverloads constructor(
 
     private fun fade(c: Int, k: Float): Int = Color.argb((Color.alpha(c) * k).toInt(), Color.red(c), Color.green(c), Color.blue(c))
 
-    private fun fillShader(face: KeyFace, dk: DrawnKey, p: GlassPalette, pressed: Boolean, accented: Boolean): Shader {
-        val r = dk.bounds
-        if (accented) {
-            if (pressed) return LinearGradient(0f, r.top, 0f, r.bottom, p.keyAccentPressed, p.keyAccentPressed, Shader.TileMode.CLAMP)
-            return face.accent ?: LinearGradient(
-                0f, r.top, 0f, r.bottom, p.keyAccentStart, p.keyAccentEnd, Shader.TileMode.CLAMP
-            ).also { face.accent = it }
-        }
-        val special = dk.spec.type == KeyType.SPECIAL
-        if (pressed) {
-            return face.pressed ?: (if (special) p.keySpecialPressed else p.keyNormalPressed).let { c ->
-                LinearGradient(0f, r.top, 0f, r.bottom, c, c, Shader.TileMode.CLAMP).also { face.pressed = it }
-            }
-        }
-        return face.normal ?: LinearGradient(
-            0f, r.top, 0f, r.bottom,
-            if (special) p.keySpecialTop else p.keyNormalTop,
-            if (special) p.keySpecialBottom else p.keyNormalBottom,
-            Shader.TileMode.CLAMP
-        ).also { face.normal = it }
-    }
-
     private fun drawLiquidGlideTrail(canvas: Canvas, p: GlassPalette, now: Long): Boolean {
         val ttl = 230L
         glideTrail.removeAll { now - it.timeMs > ttl }
@@ -517,32 +584,15 @@ class LiquidGlassKeyboardView @JvmOverloads constructor(
 
     // ---- Press animation ----
 
-    /**
-     * A key can only stay small while a finger is on it. Before, fast typing skipped the release
-     * animation and left keys shrunk for good (visible on "0" and backspace in the bug video).
-     */
-    private fun springScale(code: String, pressed: Boolean, now: Long): Float {
-        val s = springStates[code] ?: return if (pressed) PRESSED_SCALE else 1f
-        val elapsed = (now - s.startTimeMs).coerceAtLeast(0L)
-        if (elapsed >= s.durationMs) {
-            springStates.remove(code)
-            return if (pressed) PRESSED_SCALE else 1f
-        }
-        if (!pressed && s.toScale < 1f) {
-            springStates.remove(code)
-            return 1f
-        }
-        val t = elapsed.toFloat() / s.durationMs
-        val eased = 1f - (1f - t) * (1f - t) * (1f - t)
-        return s.fromScale + (s.toScale - s.fromScale) * eased
+    private fun growDrop(key: DrawnKey) {
+        drops.removeAll { it.key === key }
+        drops.add(Drop(key, SystemClock.uptimeMillis() - if (LiquidEnv.still(context)) 1000L else 0L))
     }
 
-    private fun startPressSpring(code: String) {
-        springStates[code] = SpringState(SystemClock.uptimeMillis(), 1f, PRESSED_SCALE, 50L)
-    }
-
-    private fun startReleaseSpring(code: String) {
-        springStates[code] = SpringState(SystemClock.uptimeMillis(), PRESSED_SCALE, 1f, 80L)
+    /** Thả phím: giọt tan dần. Giọt luôn biến mất theo thời gian nên gõ nhanh cũng không để lại vệt. */
+    private fun fadeDrop(key: DrawnKey) {
+        val now = SystemClock.uptimeMillis()
+        drops.forEach { if (it.key === key && it.goneMs == 0L) it.goneMs = now }
     }
 
     // ---- Touch ----
@@ -595,7 +645,7 @@ class LiquidGlassKeyboardView @JvmOverloads constructor(
 
         val session = PointerSession(hit, x, y)
         activePointers[pointerId] = session
-        startPressSpring(hit.spec.code)
+        growDrop(hit)
 
         callback?.onHaptic(
             if (hit.spec.type == KeyType.NORMAL) HapticFeedbackEngine.Intensity.LETTER
@@ -636,7 +686,7 @@ class LiquidGlassKeyboardView @JvmOverloads constructor(
             }
             cancelRunnable(session)
             iterator.remove()
-            startReleaseSpring(session.key.spec.code)
+            fadeDrop(session.key)
             if (!session.isDragging && !session.longPressTriggered) toCommit.add(session)
         }
         toCommit.forEach { commitTap(it) }
@@ -741,6 +791,7 @@ class LiquidGlassKeyboardView @JvmOverloads constructor(
     private fun beginGlide(id: Int, session: PointerSession, now: Long) {
         isGlideActive = true
         glidePointerId = id
+        fadeDrop(session.key)
         session.isDragging = true
         cancelRunnable(session)
         popup.clear()
@@ -769,7 +820,7 @@ class LiquidGlassKeyboardView @JvmOverloads constructor(
         }
         if (session == null) return
         cancelRunnable(session)
-        startReleaseSpring(session.key.spec.code)
+        fadeDrop(session.key)
 
         when {
             session.key.spec.code == "SHIFT" && session.shiftChorded -> callback?.onShiftHold(false)
@@ -817,7 +868,7 @@ class LiquidGlassKeyboardView @JvmOverloads constructor(
             if (s.shiftChorded) releaseShift = true
         }
         activePointers.clear()
-        springStates.clear()
+        drops.clear()
         handler.removeCallbacks(hidePreviewRunnable)
         popup.clear()
         if (releaseShift) callback?.onShiftHold(false)
@@ -935,6 +986,7 @@ class LiquidGlassKeyboardView @JvmOverloads constructor(
         if (popupAttachedTo !== host) {
             popupAttachedTo?.overlay?.remove(popup)
             host.overlay.add(popup)
+            popup.host = host
             popupAttachedTo = host
         }
         return host
@@ -1000,7 +1052,11 @@ class LiquidGlassKeyboardView @JvmOverloads constructor(
     companion object {
         /** Viền phím sáng ở góc trên trái và dưới phải, tối ở hai góc còn lại, cùng quy tắc với dock. */
         private val RIM_STOPS = floatArrayOf(0f, 0.45f, 0.68f, 1f)
-        private const val PRESSED_SCALE = 0.94f
+        private val HAIR_STOPS = floatArrayOf(0f, 0.18f, 0.82f, 1f)
+        private const val HELD_SCALE = 1.06f
+        private const val SLAB_RADIUS_DP = 25f
+        private const val DROP_IN_MS = 110f
+        private const val DROP_OUT_MS = 170f
         const val WORD_DELETE_AFTER = 18
     }
 }

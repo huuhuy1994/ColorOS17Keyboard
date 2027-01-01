@@ -3,6 +3,7 @@ package com.example.coloros17ime.ui.theme
 import android.animation.ValueAnimator
 import android.content.Context
 import android.graphics.Canvas
+import android.graphics.Color
 import android.graphics.ColorFilter
 import android.graphics.Paint
 import android.graphics.Path
@@ -25,24 +26,62 @@ import kotlin.math.max
 class BentoLayout @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : LinearLayout(context, attrs) {
     var gapPx = (12f * resources.displayMetrics.density).toInt()
 
-    init { orientation = VERTICAL }
+    init { orientation = VERTICAL; setWillNotDraw(false) }
 
     private fun half(v: View) = v in halves
+    private fun isRow(v: View) = v is BentoTile || v in rows
     private class Cell(val v: View, val x: Int, val y: Int, val w: Int, val h: Int)
     private val cells = ArrayList<Cell>()
+
+    /** Các ô [BentoTile] đứng liền nhau dính thành một tấm kính, mỗi ô là một hàng. */
+    private class Group(val top: Int, var bottom: Int) { val lines = ArrayList<Int>() }
+    private val groups = ArrayList<Group>()
+    private val cards = ArrayList<Drawable>()
+    private var cardKey: Any? = null
+    private val linePaint = Paint()
+
+    /** Đọc lại màu khi ứng dụng đổi nền sáng, tối hoặc màu nhấn. */
+    fun restyleGroups() { cardKey = null; invalidate() }
+
+    override fun onDraw(canvas: Canvas) {
+        super.onDraw(canvas)
+        if (groups.isEmpty()) return
+        val d = resources.displayMetrics.density
+        val skin = BentoTile.skin(context)
+        if (cardKey == null || cards.size != groups.size) {
+            cards.clear(); repeat(groups.size) { cards += skin.card(26f * d).also { c -> c.callback = this } }
+            cardKey = Unit
+        }
+        linePaint.color = LiquidStyle.alpha(skin.text, if (skin.dark) 0.12f else 0.10f)
+        groups.forEachIndexed { i, g ->
+            cards[i].setBounds(paddingLeft, g.top, width - paddingRight, g.bottom)
+            cards[i].draw(canvas)
+            for (y in g.lines) canvas.drawRect(paddingLeft + 67f * d, y - 0.4f * d, width - paddingRight - 16f * d, y + 0.4f * d, linePaint)
+        }
+    }
+
+    override fun verifyDrawable(who: Drawable): Boolean = who in cards || super.verifyDrawable(who)
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val w = MeasureSpec.getSize(widthMeasureSpec)
         val inner = w - paddingLeft - paddingRight
         val col = (inner - gapPx) / 2
-        cells.clear()
+        cells.clear(); groups.clear()
         var y = paddingTop
         val kids = (0 until childCount).map { getChildAt(it) }.filter { it.visibility != View.GONE }
         var i = 0
         while (i < kids.size) {
             val a = kids[i]
             val b = kids.getOrNull(i + 1)
-            if (half(a) && b != null && half(b)) {
+            if (isRow(a)) {
+                a.measure(MeasureSpec.makeMeasureSpec(inner, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED))
+                if (i > 0 && isRow(kids[i - 1]) && kids[i - 1] !in breaks) groups.last().lines += y else groups += Group(y, y)
+                cells += Cell(a, paddingLeft, y, inner, a.measuredHeight)
+                y += a.measuredHeight
+                groups.last().bottom = y
+                if (b == null || !isRow(b) || a in breaks) y += gapPx
+                i++
+            } else if (half(a) && b != null && half(b)) {
                 fun size(v: View) = v.measure(MeasureSpec.makeMeasureSpec(col, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED))
                 size(a); size(b)
                 val h = max(a.measuredHeight, b.measuredHeight)
@@ -71,13 +110,19 @@ class BentoLayout @JvmOverloads constructor(context: Context, attrs: AttributeSe
         if (!isLaidOut || LiquidEnv.still(context)) return
         TransitionManager.beginDelayedTransition(this, AutoTransition().apply {
             ordering = AutoTransition.ORDERING_TOGETHER
-            duration = 260L
+            duration = 240L
             interpolator = PathInterpolator(0.2f, 0.9f, 0.2f, 1f)
         })
     }
 
     companion object {
         private val halves: MutableSet<View> = java.util.Collections.newSetFromMap(java.util.WeakHashMap())
+        private val rows: MutableSet<View> = java.util.Collections.newSetFromMap(java.util.WeakHashMap())
+        private val breaks: MutableSet<View> = java.util.Collections.newSetFromMap(java.util.WeakHashMap())
+        /** View này là một hàng: các hàng liền nhau dính thành một tấm kính. */
+        fun setRow(v: View, on: Boolean = true) { if (on) rows.add(v) else rows.remove(v); v.requestLayout() }
+        /** Kết thúc tấm kính sau hàng này; hàng kế tiếp mở tấm mới. */
+        fun breakAfter(v: View) { breaks.add(v); v.requestLayout() }
         /** Ô này chiếm nửa hàng hay cả hàng. */
         fun setHalf(v: View, on: Boolean) { if (on) halves.add(v) else halves.remove(v); v.requestLayout() }
     }
@@ -104,18 +149,14 @@ class LiquidGroupDrawable(
 
     override fun draw(canvas: Canvas) {
         val b = bounds
-        val sw = (0.85f * density).coerceAtLeast(1f)
-        val over = radiusPx + 4 * density
+        val over = radiusPx + 26 * density
         box.set(b.left.toFloat(), b.top - (if (first) 0f else over), b.right.toFloat(), b.bottom + (if (last) 0f else over))
         canvas.save()
         canvas.clipRect(b)
-        p.style = Paint.Style.FILL; p.shader = null; p.color = fill
-        canvas.drawRoundRect(box, radiusPx, radiusPx, p)
-        p.style = Paint.Style.STROKE; p.strokeWidth = sw
-        box.inset(sw / 2, sw / 2)
-        p.shader = android.graphics.LinearGradient(box.left, 0f, box.right, 0f, intArrayOf(rimBright, rimDim, rimDim, rimBright), floatArrayOf(0f, 0.32f, 0.68f, 1f), android.graphics.Shader.TileMode.CLAMP)
-        p.alpha = if (first || last) 255 else 150
-        canvas.drawRoundRect(box, radiusPx, radiusPx, p)
+        if (Color.alpha(rimBright) == 0) {
+            p.shader = null; p.style = Paint.Style.FILL; p.color = fill
+            canvas.drawRoundRect(box, radiusPx, radiusPx, p)
+        } else LiquidGlass.draw(canvas, LiquidScene.hostOf(this), box, radiusPx, fill, fill, rimDim, density, Color.red(line) > 128, 1f, 0.9f, false)
         canvas.restore()
         if (!last) {
             p.shader = null; p.style = Paint.Style.FILL; p.color = line

@@ -17,7 +17,7 @@ import android.widget.TextView
 import com.example.coloros17ime.KeyboardPrefs
 import com.example.coloros17ime.R
 import com.example.coloros17ime.ui.theme.GlassPalette
-import com.example.coloros17ime.ui.theme.glassPill
+import com.example.coloros17ime.ui.theme.KeyGlass
 
 class ToolbarController(
     private val context: Context,
@@ -55,6 +55,7 @@ class ToolbarController(
     private val settingsBtn: ImageButton = rootView.findViewById(R.id.btn_open_settings)
     private val hideBtn: ImageButton = rootView.findViewById(R.id.btn_hide_keyboard)
 
+    private val pill: View = rootView.findViewById(R.id.toolbar_pill)
     private val quickActionScroll: HorizontalScrollView = rootView.findViewById(R.id.quick_action_scroll)
     private val quickActionStrip: LinearLayout = rootView.findViewById(R.id.quick_action_strip)
 
@@ -120,9 +121,9 @@ class ToolbarController(
 
     fun updateLabels(isLandscape: Boolean) {
         langToggle.text = when (prefs.inputMode) {
-            0 -> "VI · Telex"
-            1 -> "VI · VNI"
-            else -> "EN"
+            0 -> "Telex"
+            1 -> "VNI"
+            else -> "English"
         }
         if (isLandscape) {
             oneHandLabel.text = if (prefs.landscapeSplit) "Tách đôi" else "Liền"
@@ -142,74 +143,75 @@ class ToolbarController(
 
     fun setVoiceListening(listening: Boolean) {
         voiceListening = listening
-        val p = lastPalette ?: return
-        styleVoiceButton(p)
+        styleVoiceButton()
     }
 
+    private var glass: KeyGlass? = null
+    private var active = OverlayPanelController.ActivePanel.NONE
+
     fun applyTheme(palette: GlassPalette, showQuickRow: Boolean, incognitoActive: Boolean) {
-        val key = listOf(palette, showQuickRow, incognitoActive, prefs.keyCornerDp)
+        val fill = OverlayPanelController.fillNorm(prefs)
+        val key = listOf(palette, showQuickRow, incognitoActive, fill)
         if (key == lastThemeKey) return
         lastThemeKey = key
         lastPalette = palette
-        val pillRadius = dp(16f)
+        val g = KeyGlass(palette, fill, dp(1f)).also { glass = it }
 
+        pill.background = g.slab(99f)
+        pill.clipToOutline = true
         listOf(langToggle, emojiBtn, clipBtn, textEditBtn, translateBtn, aiRewriteBtn, oneHandBtn, incognitoBtn, settingsBtn, hideBtn)
-            .forEach { view ->
-                view.background = glassPill(palette.toolbarPillFill, palette.toolbarPillBorder, pillRadius, dp(1f))
-            }
+            .forEach { it.background = g.touch(99f) }
+        langToggle.setTextColor(g.ink)
+        oneHandLabel.setTextColor(palette.textPrimary)
+        listOf(oneHandIcon, settingsBtn, hideBtn).forEach { it.setColorFilter(palette.textPrimary, PorterDuff.Mode.SRC_IN) }
+        incognitoBtn.setColorFilter(if (incognitoActive) g.ink else palette.textPrimary, PorterDuff.Mode.SRC_IN)
+        if (incognitoActive) incognitoBtn.background = g.lens()
 
-        listOf(langToggle, clipLabel, oneHandLabel).forEach { it.setTextColor(palette.textPrimary) }
-        listOf(emojiBtn, clipIcon, textEditBtn, translateBtn, aiRewriteBtn, oneHandIcon, settingsBtn, hideBtn)
-            .forEach { it.setColorFilter(palette.textPrimary, PorterDuff.Mode.SRC_IN) }
-
-        if (incognitoActive) {
-            incognitoBtn.background = glassPill(palette.keyAccentStart, palette.toolbarPillBorder, pillRadius, dp(1f))
-        }
-        incognitoBtn.setColorFilter(
-            if (incognitoActive) palette.textOnAccent else palette.textPrimary,
-            PorterDuff.Mode.SRC_IN
-        )
-
-        styleVoiceButton(palette)
-        rebuildQuickActionRow(palette, showQuickRow)
+        styleVoiceButton()
+        markActive()
+        rebuildQuickActionRow(palette, g, showQuickRow)
     }
 
-    private fun styleVoiceButton(palette: GlassPalette) {
-        voiceBtn.background =
-            if (voiceListening) glassPill(Color.parseColor("#E53935"), Color.argb(200, 255, 255, 255), dp(16f), dp(1f))
-            else glassPill(palette.toolbarPillFill, palette.toolbarPillBorder, dp(16f), dp(1f))
-        voiceBtn.setColorFilter(
-            if (voiceListening) Color.WHITE else palette.textPrimary,
-            PorterDuff.Mode.SRC_IN
-        )
+    /** Biểu tượng của bảng đang mở mang màu nhấn. */
+    fun setActive(panel: OverlayPanelController.ActivePanel) {
+        active = panel
+        markActive()
     }
 
-    private fun rebuildQuickActionRow(palette: GlassPalette, showQuickRow: Boolean) {
+    private fun markActive() {
+        val g = glass ?: return
+        val plain = g.palette.textPrimary
+        listOf(
+            emojiBtn to OverlayPanelController.ActivePanel.EMOJI, clipIcon to OverlayPanelController.ActivePanel.CLIPBOARD,
+            translateBtn to OverlayPanelController.ActivePanel.TRANSLATE, aiRewriteBtn to OverlayPanelController.ActivePanel.AI_REWRITE,
+            textEditBtn to OverlayPanelController.ActivePanel.TEXT_EDIT
+        ).forEach { (icon, panel) -> icon.setColorFilter(if (panel == active) g.ink else plain, PorterDuff.Mode.SRC_IN) }
+    }
+
+    private fun styleVoiceButton() {
+        val g = glass ?: return
+        voiceBtn.background = if (voiceListening) g.red() else g.slab(99f)
+        voiceBtn.setColorFilter(if (voiceListening) Color.WHITE else g.palette.textPrimary, PorterDuff.Mode.SRC_IN)
+    }
+
+    private fun rebuildQuickActionRow(palette: GlassPalette, g: KeyGlass, showQuickRow: Boolean) {
         quickActionStrip.removeAllViews()
-        if (!showQuickRow) {
-            quickActionScroll.visibility = View.GONE
-            return
-        }
-        quickActionScroll.visibility = View.VISIBLE
-        val radiusPx = dp((prefs.keyCornerDp - 3).coerceAtLeast(8).toFloat())
-
+        quickActionScroll.visibility = if (showQuickRow) View.VISIBLE else View.GONE
+        if (!showQuickRow) return
         quickItems.forEach { (label, action) ->
-            val chip = TextView(context).apply {
+            quickActionStrip.addView(TextView(context).apply {
                 text = label
                 gravity = Gravity.CENTER
                 setTextColor(palette.textPrimary)
-                textSize = if (label.length <= 2) 13.5f else 11.5f
-                setTypeface(typeface, Typeface.BOLD)
-                val padH = dp(if (label.length <= 2) 11f else 9f).toInt()
+                textSize = if (label.length <= 2) 14.5f else 12.5f
+                typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+                val padH = dp(if (label.length <= 2) 14f else 12f).toInt()
                 setPadding(padH, 0, padH, 0)
-                background = glassPill(palette.toolbarPillFill, palette.toolbarPillBorder, radiusPx, dp(1f))
-                layoutParams = LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.WRAP_CONTENT,
-                    dp(28f).toInt()
-                ).apply { marginEnd = dp(5f).toInt() }
+                background = g.slab(99f)
+                layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.MATCH_PARENT)
+                    .apply { marginEnd = dp(5f).toInt() }
                 setOnClickListener { onQuickCommand(action) }
-            }
-            quickActionStrip.addView(chip)
+            })
         }
     }
 
