@@ -96,6 +96,9 @@ class LiquidStyle(
     val shadow: Int,
     val blurDp: Float = 11f
 ) {
+    /** Cùng màu nhưng nền trong hơn, cho thanh chọn nằm ngay trong trang. */
+    fun inline(): LiquidStyle = LiquidStyle(surface, alpha(surface, if (Color.luminance(content) > 0.5f) 0.34f else 0.62f), content, accent, pill, rimBright, rimDim, shadow, blurDp)
+
     companion object {
         fun of(dark: Boolean, accent: Int, content: Int = if (dark) Color.WHITE else 0xFF1B2430.toInt(), hue: Int? = null): LiquidStyle {
             val base = if (dark) 0xFF45484D.toInt() else Color.WHITE
@@ -364,6 +367,10 @@ class LiquidDockView @JvmOverloads constructor(context: Context, attrs: Attribut
     var showLabels = true
         set(v) { field = v; invalidate() }
 
+    /** Cỡ nhỏ, nằm trong nội dung trang: giọt kính nở ít hơn, không đổ bóng. */
+    var compact = false
+        set(v) { field = v; invalidate() }
+
     var selected = 0; private set
     var onSelect: ((Int) -> Unit)? = null
     var onReselect: ((Int) -> Unit)? = null
@@ -562,7 +569,7 @@ class LiquidDockView @JvmOverloads constructor(context: Context, attrs: Attribut
         if (tabs.isEmpty() || width == 0 || height == 0) return
         val w = width.toFloat(); val h = height.toFloat()
         val p = press.value.coerceIn(0f, 1f)
-        val k = 1f + 13f * d / w * growX.value.coerceIn(0f, 1.2f)
+        val k = 1f + (if (compact) 4f else 13f) * d / w * growX.value.coerceIn(0f, 1.2f)
         val cx = w / 2; val cy = h / 2
         cap.set(cx - w / 2 * k, cy - h / 2 * k, cx + w / 2 * k, cy + h / 2 * k)
         val r = cap.height() / 2
@@ -570,7 +577,7 @@ class LiquidDockView @JvmOverloads constructor(context: Context, attrs: Attribut
         val live = painter.live(canvas)
         painter.locate()
         if (live && Build.VERSION.SDK_INT >= 31) painter.refresh(cap, r, style)
-        painter.dropShadow(canvas, cap, r, style)
+        if (!compact) painter.dropShadow(canvas, cap, r, style)
         painter.body(canvas, cap, r, style, live)
 
         placeLens(k, cx, cy, h)
@@ -604,8 +611,8 @@ class LiquidDockView @JvmOverloads constructor(context: Context, attrs: Attribut
     private fun placeLens(k: Float, cx: Float, cy: Float, h: Float) {
         val rest = (EDGE - GAP) * d
         val gx = growX.value; val gy = growY.value
-        val lw = (cell() + 2 * rest + 24f * d * gx) / (1f - squash)
-        val lh = (h - 2 * GAP * d + 16f * d * gy) * (1f - squash * 0.5f)
+        val lw = (cell() + 2 * rest + (if (compact) 8f else 24f) * d * gx) / (1f - squash)
+        val lh = (h - 2 * GAP * d + (if (compact) 7f else 16f) * d * gy) * (1f - squash * 0.5f)
         val x = cx + (EDGE * d + cell() * (pos.value + 0.5f) - cx) * k
         lens.set(x - lw / 2, cy - lh / 2, x + lw / 2, cy + lh / 2)
     }

@@ -1,0 +1,147 @@
+package com.example.coloros17ime.ui.theme
+
+import android.animation.ValueAnimator
+import android.content.Context
+import android.graphics.Canvas
+import android.graphics.ColorFilter
+import android.graphics.Paint
+import android.graphics.Path
+import android.graphics.PixelFormat
+import android.graphics.RectF
+import android.graphics.drawable.Drawable
+import android.transition.AutoTransition
+import android.transition.TransitionManager
+import android.util.AttributeSet
+import android.view.View
+import android.view.ViewGroup
+import android.view.animation.PathInterpolator
+import android.widget.LinearLayout
+import kotlin.math.max
+
+/**
+ * Lưới ô kính: con được [setHalf] chiếm nửa hàng, còn lại chiếm cả hàng. Ô lẻ cuối hàng tự giãn ra hết chiều ngang.
+ * Kế thừa LinearLayout dọc nên mã cũ thêm con như thường; chỉ cách xếp là khác.
+ */
+class BentoLayout @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : LinearLayout(context, attrs) {
+    var gapPx = (12f * resources.displayMetrics.density).toInt()
+
+    init { orientation = VERTICAL }
+
+    private fun half(v: View) = v in halves
+    private class Cell(val v: View, val x: Int, val y: Int, val w: Int, val h: Int)
+    private val cells = ArrayList<Cell>()
+
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        val w = MeasureSpec.getSize(widthMeasureSpec)
+        val inner = w - paddingLeft - paddingRight
+        val col = (inner - gapPx) / 2
+        cells.clear()
+        var y = paddingTop
+        val kids = (0 until childCount).map { getChildAt(it) }.filter { it.visibility != View.GONE }
+        var i = 0
+        while (i < kids.size) {
+            val a = kids[i]
+            val b = kids.getOrNull(i + 1)
+            if (half(a) && b != null && half(b)) {
+                fun size(v: View) = v.measure(MeasureSpec.makeMeasureSpec(col, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED))
+                size(a); size(b)
+                val h = max(a.measuredHeight, b.measuredHeight)
+                for (v in arrayOf(a, b)) v.measure(MeasureSpec.makeMeasureSpec(col, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(h, MeasureSpec.EXACTLY))
+                cells += Cell(a, paddingLeft, y, col, h); cells += Cell(b, paddingLeft + col + gapPx, y, col, h)
+                y += h + gapPx; i += 2
+            } else {
+                val lp = a.layoutParams as? MarginLayoutParams
+                val ml = lp?.leftMargin ?: 0; val mr = lp?.rightMargin ?: 0
+                val spec = lp?.height?.takeIf { it > 0 }?.let { MeasureSpec.makeMeasureSpec(it, MeasureSpec.EXACTLY) } ?: MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED)
+                a.measure(MeasureSpec.makeMeasureSpec((inner - ml - mr).coerceAtLeast(0), MeasureSpec.EXACTLY), spec)
+                y += lp?.topMargin ?: 0
+                cells += Cell(a, paddingLeft + ml, y, a.measuredWidth, a.measuredHeight)
+                y += a.measuredHeight + max(gapPx, lp?.bottomMargin ?: 0); i++
+            }
+        }
+        setMeasuredDimension(w, (if (cells.isEmpty()) y else y - gapPx) + paddingBottom)
+    }
+
+    override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
+        for (c in cells) c.v.layout(c.x, c.y, c.x + c.w, c.y + c.h)
+    }
+
+    /** Gọi ngay trước khi đổi ô để lưới tự trượt sang chỗ mới. */
+    fun animateNext() {
+        if (!isLaidOut || LiquidEnv.still(context)) return
+        TransitionManager.beginDelayedTransition(this, AutoTransition().apply {
+            ordering = AutoTransition.ORDERING_TOGETHER
+            duration = 260L
+            interpolator = PathInterpolator(0.2f, 0.9f, 0.2f, 1f)
+        })
+    }
+
+    companion object {
+        private val halves: MutableSet<View> = java.util.Collections.newSetFromMap(java.util.WeakHashMap())
+        /** Ô này chiếm nửa hàng hay cả hàng. */
+        fun setHalf(v: View, on: Boolean) { if (on) halves.add(v) else halves.remove(v); v.requestLayout() }
+    }
+}
+
+/**
+ * Một khúc của tấm kính liền khối dùng cho danh sách: hàng đầu bo góc trên, hàng cuối bo góc dưới,
+ * các hàng giữa nối liền, cách nhau bằng một vạch mảnh.
+ */
+class LiquidGroupDrawable(
+    private val fill: Int,
+    private val rimBright: Int,
+    private val rimDim: Int,
+    private val line: Int,
+    private val radiusPx: Float,
+    private val density: Float,
+    private val first: Boolean,
+    private val last: Boolean,
+    private val insetStartPx: Float = 0f
+) : Drawable() {
+    private val p = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val box = RectF()
+    private val path = Path()
+
+    override fun draw(canvas: Canvas) {
+        val b = bounds
+        val sw = (0.85f * density).coerceAtLeast(1f)
+        val over = radiusPx + 4 * density
+        box.set(b.left.toFloat(), b.top - (if (first) 0f else over), b.right.toFloat(), b.bottom + (if (last) 0f else over))
+        canvas.save()
+        canvas.clipRect(b)
+        p.style = Paint.Style.FILL; p.shader = null; p.color = fill
+        canvas.drawRoundRect(box, radiusPx, radiusPx, p)
+        p.style = Paint.Style.STROKE; p.strokeWidth = sw
+        box.inset(sw / 2, sw / 2)
+        p.shader = android.graphics.LinearGradient(box.left, 0f, box.right, 0f, intArrayOf(rimBright, rimDim, rimDim, rimBright), floatArrayOf(0f, 0.32f, 0.68f, 1f), android.graphics.Shader.TileMode.CLAMP)
+        p.alpha = if (first || last) 255 else 150
+        canvas.drawRoundRect(box, radiusPx, radiusPx, p)
+        canvas.restore()
+        if (!last) {
+            p.shader = null; p.style = Paint.Style.FILL; p.color = line
+            canvas.drawRect(b.left + insetStartPx, b.bottom - (0.6f * density).coerceAtLeast(1f), b.right - 16f * density, b.bottom.toFloat(), p)
+        }
+    }
+
+    override fun setAlpha(alpha: Int) = Unit
+    override fun setColorFilter(colorFilter: ColorFilter?) = Unit
+    @Deprecated("Deprecated in Java") override fun getOpacity(): Int = PixelFormat.TRANSLUCENT
+}
+
+/** Thanh chọn dùng đúng giọt kính của dock, cỡ nhỏ, không có hình. */
+fun liquidSegment(context: Context, items: List<String>, selected: Int, style: LiquidStyle, heightDp: Float = 44f, textSp: Float = 13.5f, onSelect: (Int) -> Unit): LiquidDockView =
+    LiquidDockView(context).apply {
+        compact = true
+        iconSizePx = 0f
+        labelSizePx = textSp * resources.displayMetrics.scaledDensity.coerceAtMost(resources.displayMetrics.density * 1.25f)
+        setStyle(style.inline())
+        setTabs(items.map { LiquidDockView.Tab(it, null) }, selected)
+        this.onSelect = onSelect
+        layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, (heightDp * resources.displayMetrics.density).toInt())
+    }
+
+/** Đếm số chạy lên, dùng cho các ô thống kê. */
+fun countUp(from: Int, to: Int, still: Boolean, show: (Int) -> Unit) {
+    if (still || from == to) { show(to); return }
+    ValueAnimator.ofInt(from, to).apply { duration = 520L; interpolator = PathInterpolator(0.2f, 0.8f, 0.2f, 1f); addUpdateListener { show(it.animatedValue as Int) }; start() }
+}

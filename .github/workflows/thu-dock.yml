@@ -1,0 +1,57 @@
+name: Chup thu dock kinh long (tam thoi)
+on:
+  push:
+    branches: [ 'claude/dock-kinh-long' ]
+permissions:
+  contents: write
+concurrency:
+  group: thu-dock
+  cancel-in-progress: true
+jobs:
+  thu:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - run: sudo apt-get install -y -q python3-pil && mkdir -p /tmp/out
+      - name: KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '9.3.1' }
+      - run: |
+          SDK="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}"; M="$SDK/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$M" --licenses >/dev/null 2>&1 || true
+          "$M" --install "platforms;android-37.0" "build-tools;36.0.0" || "$M" --install "platforms;android-37" "build-tools;36.0.0"
+          if [ -d "$SDK/platforms/android-37.0" ] && [ ! -e "$SDK/platforms/android-37" ]; then ln -sfn "$SDK/platforms/android-37.0" "$SDK/platforms/android-37"; fi
+      - name: Build
+        run: |
+          set -o pipefail
+          gradle assembleRelease -PciBuildNumber=66 --no-daemon --stacktrace 2>&1 | tee /tmp/out/build.log | tail -40
+          cp app/build/outputs/apk/release/app-release.apk /tmp/out/app.apk
+          B=$(ls -d ${ANDROID_HOME:-$ANDROID_SDK_ROOT}/build-tools/* | sort -V | tail -1); $B/apksigner verify --print-certs /tmp/out/app.apk | grep SHA-256 | head -3 | tee /tmp/out/chuky.txt; $B/aapt2 dump badging /tmp/out/app.apk | grep -E "^package|application-label:" | tee -a /tmp/out/chuky.txt
+          curl -fsSL -o /tmp/cu.apk https://github.com/huuhuy1994/ColorOS17Keyboard/releases/download/v17.1.66/ColorOS17Keyboard-v17.1.66.apk && echo "ban dang phat hanh v17.1.66:" | tee -a /tmp/out/chuky.txt && $B/apksigner verify --print-certs /tmp/cu.apk | grep SHA-256 | head -3 | tee -a /tmp/out/chuky.txt; $B/aapt2 dump badging /tmp/cu.apk | grep -E "^package" | tee -a /tmp/out/chuky.txt
+      - name: Unit test
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          (gradle testDebugUnitTest -PciBuildNumber=66 --no-daemon 2>&1 | tee /tmp/out/test.log | tail -30) && echo OK > /tmp/out/test.ok
+      - name: Emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: false
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: /usr/bin/python3 tools/ci/thu.py
+      - name: Dua ket qua len nhanh tam
+        if: always()
+        run: |
+          cd /tmp/out && git init -q && git config user.name ci && git config user.email ci@users.noreply.github.com
+          git checkout -q -b claude/dock-ketqua && git add -A && git commit -qm "ket qua ${{ github.sha }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" claude/dock-ketqua

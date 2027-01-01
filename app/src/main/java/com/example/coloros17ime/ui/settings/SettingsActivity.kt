@@ -1,5 +1,10 @@
 package com.example.coloros17ime.ui.settings
 
+import com.example.coloros17ime.core.update.AutoUpdate
+import com.example.coloros17ime.ui.theme.BentoTile
+import com.example.coloros17ime.ui.theme.TileSkin
+import com.example.coloros17ime.ui.theme.liquidSegment
+import android.view.ViewGroup
 import com.example.coloros17ime.ui.theme.LiquidBackdrop
 import com.example.coloros17ime.ui.theme.LiquidDockView
 import com.example.coloros17ime.ui.theme.LiquidStyle
@@ -159,9 +164,11 @@ class SettingsActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         WindowCompat.setDecorFitsSystemWindows(window, false)
-        setContentView(R.layout.activity_settings)
-
         prefs = KeyboardPrefs(this)
+        BentoTile.skin = { c -> TileSkin({ ContextCompat.getDrawable(c, R.drawable.glass_card_light)!! }, Color.BLACK, Color.DKGRAY, Color.parseColor("#1874F8"), false) }
+        setContentView(R.layout.activity_settings)
+        AutoUpdate.start(this)
+        window.decorView.postDelayed({ askAutoUpdate() }, 1800L)
         haptics = HapticFeedbackEngine(this)
         soundEngine = GlassSoundEngine()
         tvSmartStatus = findViewById(R.id.tv_smart_status)
@@ -214,6 +221,18 @@ class SettingsActivity : AppCompatActivity() {
         super.onDestroy()
     }
 
+    private val typingTiles = mapOf(
+        R.id.tile_viet to listOf(R.id.sw_new_style_tone, R.id.sw_telex_extended, R.id.sw_auto_restore_en),
+        R.id.tile_lang to listOf(R.id.sw_dual_language, R.id.sw_per_app_lang),
+        R.id.tile_smart to listOf(R.id.sw_glide_typing, R.id.sw_inline_calc, R.id.sw_clipboard_suggestion),
+        R.id.tile_fix to listOf(R.id.sw_dynamic_hitbox, R.id.sw_recompose_backspace, R.id.sw_autocorrect_space),
+        R.id.tile_rows to listOf(R.id.sw_number_row, R.id.sw_quick_action_row, R.id.sw_landscape_number_row, R.id.sw_landscape_split),
+        R.id.tile_keys to listOf(R.id.sw_sub_hints, R.id.sw_flick_up_hint, R.id.sw_key_preview),
+        R.id.tile_auto to listOf(R.id.sw_auto_cap, R.id.sw_double_space, R.id.sw_auto_abc_space),
+        R.id.tile_private to listOf(R.id.sw_incognito_mode)
+    )
+    private val tabTitles = listOf("Bàn phím", "Giao diện", "Bộ gõ", "Tiện ích")
+
     private fun setupTabs() {
         dock.source = findViewById<LiquidBackdrop>(R.id.settings_backdrop)
         dock.setTabs(listOf(
@@ -239,9 +258,13 @@ class SettingsActivity : AppCompatActivity() {
         pageIds.forEachIndexed { idx, pageId ->
             findViewById<View>(pageId).visibility = if (idx == activeTabIndex) View.VISIBLE else View.GONE
         }
+        findViewById<View>(R.id.preview_host).visibility = if (activeTabIndex == 1) View.VISIBLE else View.GONE
+        findViewById<TextView>(R.id.tv_top_bar_title).text = tabTitles[activeTabIndex]
         settingsScroll.scrollTo(0, 0)
         updateTabStyles(GlassThemeEngine.isDarkEffective(this, prefs))
     }
+
+    private var themeSegment: LiquidDockView? = null
 
     private fun updateTabStyles(dark: Boolean) {
         dock.select(activeTabIndex)
@@ -252,6 +275,7 @@ class SettingsActivity : AppCompatActivity() {
             !dark && Color.luminance(accent) > 0.22f -> LiquidStyle.mix(accent, Color.BLACK, 0.38f)
             else -> accent
         }
+        themeSegment?.setStyle(LiquidStyle.of(dark, ink, if (dark) Color.WHITE else Color.parseColor("#141C2B")).inline())
         dock.setStyle(LiquidStyle.of(dark, ink, if (dark) Color.WHITE else Color.parseColor("#141C2B"), accent))
     }
 
@@ -278,6 +302,15 @@ class SettingsActivity : AppCompatActivity() {
     }
 
     private fun setupThemeAndPresets() {
+        // Giọt kính trượt thay cho ba nút tròn; nhóm cũ vẫn giữ phần lưu lựa chọn
+        val modes = listOf(R.id.rb_theme_auto, R.id.rb_theme_light, R.id.rb_theme_dark)
+        findViewById<FrameLayout>(R.id.seg_theme).post {
+            val dark = GlassThemeEngine.isDarkEffective(this, prefs)
+            val now = modes.indexOfFirst { findViewById<RadioButton>(it).isChecked }.coerceAtLeast(0)
+            themeSegment = liquidSegment(this, listOf("Tự động", "Kính sáng", "Kính tối"), now, LiquidStyle.of(dark, uiAccent(), if (dark) Color.WHITE else Color.parseColor("#141C2B")), 46f, 14f) { i ->
+                findViewById<RadioButton>(modes[i]).isChecked = true
+            }.also { findViewById<FrameLayout>(R.id.seg_theme).addView(it) }
+        }
         val rgTheme = findViewById<RadioGroup>(R.id.rg_theme_mode)
         when (prefs.themeMode) {
             1 -> findViewById<RadioButton>(R.id.rb_theme_light).isChecked = true
@@ -543,7 +576,7 @@ class SettingsActivity : AppCompatActivity() {
     private fun bindSwitch(id: Int, initial: Boolean, onChange: (Boolean) -> Unit) {
         findViewById<LiquidSwitch>(id).apply {
             isChecked = initial
-            setOnCheckedChangeListener { _, checked -> onChange(checked) }
+            setOnCheckedChangeListener { _, checked -> onChange(checked); refreshTileSummaries() }
         }
     }
 
@@ -573,46 +606,21 @@ class SettingsActivity : AppCompatActivity() {
     }
 
     private fun setupUpdaterAndInsights() {
-        val etRepo = findViewById<EditText>(R.id.et_github_repo)
         val tvVer = findViewById<TextView>(R.id.tv_updater_version)
         val etGemini = findViewById<EditText>(R.id.et_gemini_key)
-        etRepo.setText(prefs.githubUpdateRepo)
         etGemini.setText(prefs.geminiApiKey)
 
-        findViewById<Button>(R.id.btn_check_github_update).setOnClickListener {
-            prefs.githubUpdateRepo = etRepo.text.toString().trim()
-            val repo = prefs.githubUpdateRepo
-            etRepo.setText(repo)
-            if (!InAppUpdateManager.canRequestPackageInstalls(this)) {
-                Toast.makeText(this, "Vui lòng bật 'Cho phép từ nguồn này' để tự cài cập nhật", Toast.LENGTH_LONG).show()
-                InAppUpdateManager.openInstallPermissionSettings(this)
-                return@setOnClickListener
-            }
-            tvVer.text = "Đang kiểm tra bản mới trên GitHub ($repo)..."
-            InAppUpdateManager.checkGitHubRelease(this, repo) { res ->
-                res.onSuccess { info ->
-                    if (!info.isNewer) {
-                        val (curName, curCode) = InAppUpdateManager.getCurrentVersionInfo(this)
-                        tvVer.text = "✓ Bạn đang dùng bản mới nhất (v$curName · build $curCode)."
-                        Toast.makeText(this, "Đã là phiên bản mới nhất!", Toast.LENGTH_SHORT).show()
-                    } else {
-                        tvVer.text = "Tìm thấy ${info.tagName}! Đang tải ${info.apkName}..."
-                        InAppUpdateManager.downloadAndInstallApk(
-                            context = this,
-                            downloadUrl = info.apkDownloadUrl,
-                            onProgress = { pct -> tvVer.text = "Đang tải ${info.tagName}: $pct%" },
-                            onFinished = { dl ->
-                                dl.onSuccess {
-                                    tvVer.text = "✓ Đã tải ${info.tagName}. Chọn 'Cập nhật' để cài đè không mất dữ liệu!"
-                                }.onFailure { err ->
-                                    tvVer.text = "Lỗi tải bản cập nhật: ${err.message}"
-                                }
-                            }
-                        )
-                    }
-                }.onFailure { err ->
-                    tvVer.text = "Không kiểm tra được: ${err.message}"
-                }
+        findViewById<LiquidSwitch>(R.id.sw_auto_update).apply {
+            isChecked = AutoUpdate.enabled(this@SettingsActivity)
+            setOnCheckedChangeListener { _, on -> AutoUpdate.setEnabled(this@SettingsActivity, on); refreshUpdateTile() }
+        }
+        val btnNow = findViewById<Button>(R.id.btn_check_github_update)
+        btnNow.setOnClickListener {
+            if (!AutoUpdate.canInstall(this)) { AutoUpdate.openPermission(this); return@setOnClickListener }
+            btnNow.isEnabled = false
+            AutoUpdate.checkNow(this) { state, _, text ->
+                tvVer.text = text
+                if (state == AutoUpdate.LATEST || state == AutoUpdate.FAILED || state == AutoUpdate.NEED_PERMISSION) { btnNow.isEnabled = true; refreshUpdateTile() }
             }
         }
 
@@ -668,12 +676,39 @@ class SettingsActivity : AppCompatActivity() {
 
         val (verName, verCode) = InAppUpdateManager.getCurrentVersionInfo(this)
         findViewById<TextView>(R.id.tv_top_bar_version).text = "v$verName"
-        findViewById<TextView>(R.id.tv_updater_version).text =
-            "Phiên bản hiện tại: v$verName (build $verCode) · Ký cố định — cài đè giữ nguyên dữ liệu"
+        findViewById<TextView>(R.id.tv_updater_version).text = "Đang dùng bản $verName. Cài đặt, từ đã học và gõ tắt luôn được giữ nguyên."
+        refreshUpdateTile()
+        refreshTileSummaries()
 
         findViewById<TextView>(R.id.tv_insights_summary).text =
             "⚡ TB: ${prefs.averageWpm} WPM · Cao nhất: ${prefs.peakWpm} WPM\n" +
             "📝 Tổng từ: ${prefs.totalWordsTyped} · Phím bấm: ${prefs.totalKeystrokes} · Gõ lướt: ${prefs.totalGlideWords}"
+    }
+
+    private fun refreshUpdateTile() {
+        findViewById<BentoTile>(R.id.tile_update).summary = AutoUpdate.status(this)
+        findViewById<Button>(R.id.btn_check_github_update).text = if (AutoUpdate.canInstall(this)) "Cập nhật ngay" else "Cho phép cài"
+    }
+
+    /** Dòng phụ trên mỗi ô nói ngay đang bật gì, khỏi phải mở ra xem. */
+    private fun refreshTileSummaries() {
+        for ((tile, switches) in typingTiles) {
+            val on = switches.count { findViewById<LiquidSwitch>(it).isChecked }
+            findViewById<BentoTile>(tile).summary = if (switches.size == 1) (if (on == 1) "Đang bật" else "Đang tắt") else "Đang bật $on/${switches.size}"
+        }
+        findViewById<BentoTile>(R.id.tile_speed).summary = if (prefs.averageWpm > 0) "${prefs.averageWpm} từ mỗi phút" else "Chưa có số liệu"
+        findViewById<BentoTile>(R.id.tile_learned).summary = "${prefs.getLearnedWords().size} từ"
+        findViewById<BentoTile>(R.id.tile_short).summary = "${prefs.getShortcutMap().size} gõ tắt"
+        findViewById<BentoTile>(R.id.tile_ai).summary = if (prefs.geminiApiKey.isBlank()) "Dịch ngoại tuyến" else "Dùng Gemini"
+        findViewById<BentoTile>(R.id.tile_size).summary = "Cao ${prefs.keyHeightDp} dp, bo ${prefs.keyCornerDp}"
+    }
+
+    private fun askAutoUpdate() {
+        if (isFinishing || isDestroyed || !AutoUpdate.shouldAsk(this)) return
+        AutoUpdate.markAsked(this)
+        androidx.appcompat.app.AlertDialog.Builder(this).setTitle("Để bàn phím tự lên bản mới")
+            .setMessage("Bật “Cho phép cài ứng dụng từ nguồn này” một lần. Từ đó bàn phím tự tải và tự cài lúc bạn tắt màn hình, không mất dữ liệu.")
+            .setPositiveButton("Mở cài đặt") { _, _ -> AutoUpdate.openPermission(this) }.setNegativeButton("Để sau", null).show()
     }
 
     private fun applyLiquidGlassTheme() {
@@ -684,16 +719,13 @@ class SettingsActivity : AppCompatActivity() {
         }
 
         val bgColor = if (dark) Color.parseColor("#0B101D") else Color.parseColor("#E6EEF9")
-        findViewById<LinearLayout>(R.id.settings_root).setBackgroundColor(bgColor)
-        findViewById<LinearLayout>(R.id.settings_top_bar)
-            .setBackgroundColor(if (dark) Color.parseColor("#111829") else Color.parseColor("#EEF4FC"))
+        findViewById<LinearLayout>(R.id.settings_root).background = aurora(bgColor, dark)
+        findViewById<LinearLayout>(R.id.settings_top_bar).background = null
 
         val cardBg = if (dark) R.drawable.glass_card_dark else R.drawable.glass_card_light
-        listOf(
-            R.id.card_setup, R.id.card_sandbox, R.id.card_insights,
-            R.id.card_theme, R.id.card_sliders, R.id.card_smart_typing, R.id.card_gestures,
-            R.id.card_updater, R.id.card_dictionary
-        ).forEach { findViewById<LinearLayout>(it).setBackgroundResource(cardBg) }
+        listOf(R.id.card_setup, R.id.card_sandbox).forEach { findViewById<LinearLayout>(it).setBackgroundResource(cardBg) }
+        BentoTile.skin = { c -> TileSkin({ ContextCompat.getDrawable(c, cardBg)!! }, if (dark) Color.parseColor("#F3F6FF") else Color.parseColor("#141C2B"), if (dark) Color.parseColor("#9FB0D2") else Color.parseColor("#4B5B78"), uiAccent(), dark) }
+        pageIds.forEach { page -> findViewById<ViewGroup>(page).let { g -> for (i in 0 until g.childCount) (g.getChildAt(i) as? BentoTile)?.restyle() } }
 
         findViewById<ImageView>(R.id.img_hero_icon).setImageResource(R.mipmap.ic_launcher)
 
@@ -710,12 +742,12 @@ class SettingsActivity : AppCompatActivity() {
             .setTextColor(if (dark) Color.parseColor("#7CC4FF") else Color.parseColor("#0A56D0"))
 
         listOf(
-            R.id.tv_top_bar_title, R.id.tv_sandbox_label, R.id.tv_insights_title, R.id.tv_insights_summary,
-            R.id.tv_theme_title, R.id.tv_preset_label, R.id.tv_font_style_label, R.id.tv_sliders_title,
+            R.id.tv_top_bar_title, R.id.tv_sandbox_label, R.id.tv_insights_summary,
+            R.id.tv_preset_label, R.id.tv_font_style_label, 
             R.id.tv_accent_picker_label, R.id.tv_panel_opacity_label, R.id.tv_opacity_label, R.id.tv_blur_label, R.id.tv_border_glow_label, R.id.tv_height_label, R.id.tv_corner_label, R.id.tv_font_label,
             R.id.tv_bottom_spacer_label, R.id.tv_landscape_height_label, R.id.tv_vibrate_label, R.id.tv_sound_label,
-            R.id.tv_smart_typing_title, R.id.tv_gestures_title, R.id.tv_longpress_label,
-            R.id.tv_updater_title, R.id.tv_shortcuts_title, R.id.tv_quick_phrases_label, R.id.tv_gemini_key_label
+            R.id.tv_longpress_label,
+            R.id.tv_quick_phrases_label, R.id.tv_gemini_key_label
         ).forEach { findViewById<TextView>(it).setTextColor(primaryText) }
 
         listOf(R.id.rb_theme_auto, R.id.rb_theme_light, R.id.rb_theme_dark)
@@ -766,7 +798,7 @@ class SettingsActivity : AppCompatActivity() {
 
         listOf(
             R.id.et_test_area, R.id.et_test_number, R.id.et_live_preview_appearance, R.id.et_custom_accent_hex,
-            R.id.et_github_repo, R.id.et_shortcuts, R.id.et_quick_phrases, R.id.et_gemini_key
+            R.id.et_shortcuts, R.id.et_quick_phrases, R.id.et_gemini_key
         ).forEach { id ->
             findViewById<EditText>(id).apply {
                 setBackgroundResource(inputBg)
@@ -804,6 +836,21 @@ class SettingsActivity : AppCompatActivity() {
         refreshAccentSwatchStates(dark)
         updateTabStyles(dark)
         updateGlassLivePreview()
+    }
+
+    /** Nền có hai quầng màu nhẹ để các tấm kính phía trên có cái mà bắt sáng. */
+    private fun aurora(base: Int, dark: Boolean): android.graphics.drawable.Drawable {
+        fun glow(c: Int, x: Float, y: Float) = android.graphics.drawable.GradientDrawable().apply {
+            gradientType = android.graphics.drawable.GradientDrawable.RADIAL_GRADIENT
+            gradientRadius = 420f * resources.displayMetrics.density
+            setGradientCenter(x, y)
+            colors = intArrayOf(c, c and 0xFFFFFF)
+        }
+        return android.graphics.drawable.LayerDrawable(arrayOf(
+            android.graphics.drawable.ColorDrawable(base),
+            glow(LiquidStyle.alpha(uiAccent(), if (dark) 0.30f else 0.20f), 0.05f, 0f),
+            glow(if (dark) 0x3D2FBFA6 else 0x3322C7A9, 1f, 0.72f)
+        ))
     }
 
     private fun updateGlassLivePreview() {
