@@ -1,0 +1,43 @@
+name: Thu ban phat hanh that (tam thoi)
+on:
+  push:
+    branches: [ 'claude/dock-kinh-long' ]
+permissions:
+  contents: read
+jobs:
+  thu:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '9.3.1' }
+      - run: |
+          SDK="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}"; M="$SDK/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$M" --licenses >/dev/null 2>&1 || true
+          "$M" --install "platforms;android-37.0" "build-tools;36.0.0" || "$M" --install "platforms;android-37" "build-tools;36.0.0"
+          if [ -d "$SDK/platforms/android-37.0" ] && [ ! -e "$SDK/platforms/android-37" ]; then ln -sfn "$SDK/platforms/android-37.0" "$SDK/platforms/android-37"; fi
+      - name: Dung ban cu cung khoa
+        env: { KHOA_KY: "${{ secrets.KHOA_KY }}" }
+        run: |
+          set -eo pipefail; mkdir -p /tmp/out
+          gradle assembleRelease -PciBuildNumber=1 --no-daemon 2>&1 | tail -3; cp app/build/outputs/apk/release/app-release.apk /tmp/out/cu.apk
+          rm -f "$RUNNER_TEMP"/khoa*
+      - run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        env: { PKG: com.example.coloros17ime, REPO: ColorOS17Keyboard, TAT: '1' }
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          ram-size: 4096M
+          disk-size: 8192M
+          cores: 4
+          disable-animations: false
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: /usr/bin/python3 tools/ci/that.py
