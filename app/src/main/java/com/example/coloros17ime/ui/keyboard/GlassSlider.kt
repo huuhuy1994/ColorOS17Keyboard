@@ -16,6 +16,7 @@ import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.SeekBar
 import com.example.coloros17ime.ui.theme.KeyGlass
 import com.example.coloros17ime.ui.theme.LiquidGlass
+import com.example.coloros17ime.ui.theme.LiquidStyle
 
 /** Thanh kéo là một viên kính lớn: tên bên trái, mức bên phải, phần đã chọn sáng lên. */
 @SuppressLint("ViewConstructor")
@@ -32,7 +33,7 @@ class GlassSlider(
     private val box = RectF()
     private val grip = RectF()
     private val shape = Path()
-    private val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = if (dark) Color.argb(74, 255, 255, 255) else Color.argb(150, 255, 255, 255) }
+    private val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = if (dark) Color.argb(74, 255, 255, 255) else LiquidStyle.alpha(g.ink, 0.20f) }
     private val gripPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = if (dark) Color.argb(225, 255, 255, 255) else Color.argb(170, 24, 36, 58) }
     private val ink = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = g.palette.textPrimary
@@ -58,9 +59,9 @@ class GlassSlider(
         canvas.clipPath(shape)
         canvas.drawRect(box.left, box.top, x, box.bottom, fill)
         canvas.restore()
-        // Vạch tay nắm nằm trong phần đã chọn, ẩn khi mức quá thấp để không đè lên tên
+        // Vạch tay nắm ẩn đi khi sắp đè lên tên hoặc con số
         val gx = x - 9f * d
-        if (gx > box.left + r * 0.6f && gx < box.right - 4f * d) {
+        if (gx > box.left + 30f * d + ink.measureText(title) && gx < box.right - 30f * d - ink.measureText("100%")) {
             grip.set(gx - 1.6f * d, box.centerY() - box.height() * 0.2f, gx + 1.6f * d, box.centerY() + box.height() * 0.2f)
             canvas.drawRoundRect(grip, 2f * d, 2f * d, gripPaint)
         }

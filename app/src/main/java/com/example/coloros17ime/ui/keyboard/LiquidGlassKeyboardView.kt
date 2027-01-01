@@ -141,6 +141,7 @@ class LiquidGlassKeyboardView @JvmOverloads constructor(
         style = Paint.Style.STROKE
         strokeWidth = dp(1f).coerceAtLeast(1f)
     }
+    private val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         textAlign = Paint.Align.CENTER
         typeface = Typeface.create("sans-serif", Typeface.NORMAL)
@@ -412,6 +413,11 @@ class LiquidGlassKeyboardView @JvmOverloads constructor(
                 }
                 st.keyStyle == 1 -> LiquidGlass.draw(canvas, host, r, radius, top, bottom, glow, density, p.isDark, 1f, shine * 0.9f)
                 st.keyStyle == 2 -> {
+                    // Kính trong cần một lớp phủ mỏng để phím tách khỏi ứng dụng phía sau
+                    if (p.clear) {
+                        fillPaint.shader = LinearGradient(0f, r.top, 0f, r.bottom, top, bottom, Shader.TileMode.CLAMP)
+                        canvas.drawRoundRect(r, radius, radius, fillPaint)
+                    }
                     borderPaint.shader = borders[i] ?: LinearGradient(
                         r.left, r.top, r.left + minOf(r.width(), r.height() * 2.2f), r.bottom,
                         rimColors(p), RIM_STOPS, Shader.TileMode.MIRROR

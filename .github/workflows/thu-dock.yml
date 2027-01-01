@@ -27,6 +27,7 @@ jobs:
           yes | "$M" --licenses >/dev/null 2>&1 || true
           "$M" --install "platforms;android-37.0" "build-tools;36.0.0" || "$M" --install "platforms;android-37" "build-tools;36.0.0"
           if [ -d "$SDK/platforms/android-37.0" ] && [ ! -e "$SDK/platforms/android-37" ]; then ln -sfn "$SDK/platforms/android-37.0" "$SDK/platforms/android-37"; fi
+      - run: python3 tools/ci/extra.py
       - name: Build
         run: |
           set -o pipefail
