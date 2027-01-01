@@ -224,6 +224,16 @@ class SettingsActivity : AppCompatActivity() {
         dock.onReselect = { settingsScroll.smoothScrollTo(0, 0) }
     }
 
+    /**
+     * Màu nhấn cho màn hình cài đặt. Màu phím người dùng chọn có thể là xám hoặc gần đen (Graphite, Obsidian);
+     * dùng thẳng thì mục đang chọn và công tắc đang bật trông như bị tắt, nên các màu đó chuyển về xanh của ứng dụng.
+     */
+    private fun uiAccent(): Int {
+        val picked = GlassThemeEngine.resolvePrimaryAccentColor(this, prefs)
+        val hsv = FloatArray(3).also { Color.colorToHSV(picked, it) }
+        return if (hsv[1] < 0.45f || hsv[2] < 0.5f) Color.parseColor("#1874F8") else picked
+    }
+
     private fun selectTab(index: Int) {
         activeTabIndex = index.coerceIn(0, pageIds.lastIndex)
         pageIds.forEachIndexed { idx, pageId ->
@@ -235,11 +245,11 @@ class SettingsActivity : AppCompatActivity() {
 
     private fun updateTabStyles(dark: Boolean) {
         dock.select(activeTabIndex)
-        val accent = GlassThemeEngine.resolvePrimaryAccentColor(this, prefs)
-        // Màu nhấn người dùng chọn có thể chìm vào nền kính: đẩy sáng trên nền tối, đẩy đậm trên nền sáng.
+        val accent = uiAccent()
+        // Đẩy sáng trên nền tối, đẩy đậm trên nền sáng để chữ nhỏ của mục đang chọn luôn rõ.
         val ink = when {
-            dark && Color.luminance(accent) < 0.30f -> LiquidStyle.mix(accent, Color.WHITE, 0.42f)
-            !dark && Color.luminance(accent) > 0.28f -> LiquidStyle.mix(accent, Color.BLACK, 0.45f)
+            dark && Color.luminance(accent) < 0.40f -> LiquidStyle.mix(accent, Color.WHITE, 0.45f)
+            !dark && Color.luminance(accent) > 0.22f -> LiquidStyle.mix(accent, Color.BLACK, 0.38f)
             else -> accent
         }
         dock.setStyle(LiquidStyle.of(dark, ink, if (dark) Color.WHITE else Color.parseColor("#141C2B"), accent))
@@ -711,6 +721,7 @@ class SettingsActivity : AppCompatActivity() {
         listOf(R.id.rb_theme_auto, R.id.rb_theme_light, R.id.rb_theme_dark)
             .forEach { findViewById<RadioButton>(it).setTextColor(primaryText) }
 
+        val switchOn = uiAccent()
         listOf(
             R.id.sw_dynamic_color, R.id.sw_glide_typing, R.id.sw_dual_language,
             R.id.sw_inline_calc, R.id.sw_per_app_lang, R.id.sw_sub_hints, R.id.sw_flick_up_hint,
@@ -722,7 +733,7 @@ class SettingsActivity : AppCompatActivity() {
         ).forEach { id ->
             findViewById<LiquidSwitch>(id).apply {
                 setTextColor(primaryText)
-                setColors(if (dark) 0x806B7A8F.toInt() else 0x665A6E8C, GlassThemeEngine.resolvePrimaryAccentColor(this@SettingsActivity, prefs))
+                setColors(if (dark) 0x806B7A8F.toInt() else 0x665A6E8C, switchOn)
             }
         }
 

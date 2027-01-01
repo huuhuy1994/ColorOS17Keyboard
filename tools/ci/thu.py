@@ -15,7 +15,8 @@ try:
         n=next((x for x in nodes() if x.get("class","").endswith("EditText")),None)
         if n is None: scroll(700); n=next((x for x in nodes() if x.get("class","").endswith("EditText")),None)
         if n is not None:
-            x,y=center(n); sh(f"input tap {x} {y}"); time.sleep(3); shot(f"{tag}_6_banphim"); crash("bàn phím")
+            sh(f"ime enable {ime}"); say(sh(f"ime set {ime}")); time.sleep(2)
+            x,y=center(n); sh(f"input tap {x} {y}"); time.sleep(4); shot(f"{tag}_6_banphim"); crash("bàn phím")
             w,h=size(); sh(f"input motionevent DOWN {w*45//100} {h*76//100}"); shot(f"{tag}_7_giuphim",0.25); time.sleep(.6); shot(f"{tag}_8_giulau",0); sh(f"input motionevent UP {w*45//100} {h*76//100}")
             vis=[x for x in nodes() if x.get("content-desc","")=="Giao diện"]; say("dock khi gõ:", "ẩn" if not vis else "CÒN HIỆN"); 
             if vis: bad("dock không ẩn khi gõ")
