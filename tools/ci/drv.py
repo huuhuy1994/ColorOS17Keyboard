@@ -31,8 +31,8 @@ def shot(name, wait=0.8, crop=None):
         im.save(f"{OUT}/{name}.jpg", quality=90)
     except Exception as e: say("không chụp được", name, repr(e))
 def nodes():
-    for _ in range(4):
-        sh("uiautomator dump /sdcard/u.xml")
+    for _ in range(7):
+        sh("rm -f /sdcard/u.xml; uiautomator dump --windows /sdcard/u.xml")
         x = subprocess.run(["adb", "exec-out", "cat", "/sdcard/u.xml"], capture_output=True, timeout=60).stdout.decode("utf8", "replace")
         try: ns = list(ET.fromstring(x[x.index("<?xml"):]).iter("node"))
         except Exception: time.sleep(1); continue

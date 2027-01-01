@@ -28,6 +28,8 @@ class KeyGlass(val palette: GlassPalette, /** 0 là trong nhất, 1 là đục n
             else -> c
         }
     }
+    /** Chữ nằm trên giọt kính: sáng hơn hẳn trên nền tối, đậm hơn trên nền sáng. */
+    val onLens: Int = if (dark) LiquidStyle.mix(palette.keyAccentStart, Color.WHITE, 0.80f) else LiquidStyle.mix(palette.keyAccentStart, Color.BLACK, 0.30f)
     val danger: Int = if (dark) 0xFFFF9C98.toInt() else 0xFFB3201B.toInt()
 
     fun slab(radiusDp: Float): Drawable =

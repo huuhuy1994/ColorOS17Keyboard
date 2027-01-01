@@ -108,6 +108,8 @@ class LiquidGlassBackdropDrawable(
         }
         canvas.drawRect(rectF, basePaint)
         if (blurStrength > 0) {
+            // Đã có dải sáng thì chỉ phủ sương rất nhẹ, để nền giữ độ sâu và chữ trên kính rõ hơn
+            if (ribbons != null && palette.isDark) { orbPrimaryPaint.alpha = 120; orbSecondaryPaint.alpha = 120; frostScatterPaint.alpha = 50 }
             canvas.drawRect(rectF, orbPrimaryPaint)
             canvas.drawRect(rectF, orbSecondaryPaint)
             canvas.drawRect(rectF, frostScatterPaint)

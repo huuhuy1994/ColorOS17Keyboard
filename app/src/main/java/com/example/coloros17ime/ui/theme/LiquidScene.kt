@@ -96,7 +96,7 @@ class LiquidSceneDrawable(val base: Drawable?, val ribbons: LiquidRibbons) : Dra
 }
 
 /** Ảnh thu nhỏ của nền, gắn với một khung nhìn. Kính nằm trong cùng cửa sổ sẽ tự tìm thấy. */
-class LiquidScene private constructor(view: View, private val drawable: Drawable) {
+class LiquidScene private constructor(view: View, private var drawable: Drawable) {
     private val host = WeakReference(view)
     private val origin = IntArray(2)
     internal var shader: BitmapShader? = null; private set
@@ -171,6 +171,13 @@ class LiquidScene private constructor(view: View, private val drawable: Drawable
 
         fun of(view: View): LiquidScene? = scenes[view.rootView]
 
+        /** Đổi cảnh mà kính trong cửa sổ của [view] nhìn thấy, khi có một lớp nền khác phủ lên nền gốc. */
+        fun swap(view: View, drawable: Drawable) {
+            val s = of(view) ?: return
+            if (s.drawable === drawable) return
+            s.drawable = drawable; s.shader = null; s.build()
+        }
+
         /** Khung nhìn đang vẽ [drawable], kể cả khi drawable nằm trong drawable khác. */
         fun hostOf(drawable: Drawable): View? {
             var cb: Any? = drawable.callback
@@ -198,7 +205,7 @@ object LiquidGlass {
      */
     fun draw(
         canvas: Canvas, host: View?, box: RectF, radius: Float, top: Int, bottom: Int, glow: Int,
-        density: Float, dark: Boolean, bend: Float = 1f, shine: Float = 1f
+        density: Float, dark: Boolean, bend: Float = 1f, shine: Float = 1f, sheen: Boolean = true
     ) {
         if (box.width() < 2f || box.height() < 2f) return
         val r = min(radius, min(box.width(), box.height()) / 2f)
@@ -211,13 +218,13 @@ object LiquidGlass {
             fill.shader = LinearGradient(0f, box.top, 0f, box.bottom, top, bottom, Shader.TileMode.CLAMP)
             canvas.drawRoundRect(box, r, r, fill)
         }
-        skin(canvas, box, r, glow, density, dark, shine, solid)
+        skin(canvas, box, r, glow, density, dark, shine, solid, sheen)
     }
 
     /** Vệt sáng, quầng trong, ánh hắt và viền. Phủ lên bất kỳ tấm kính hay nút màu nào. */
-    fun skin(canvas: Canvas, box: RectF, r: Float, glow: Int, density: Float, dark: Boolean, shine: Float = 1f, tinted: Boolean = false) {
+    fun skin(canvas: Canvas, box: RectF, r: Float, glow: Int, density: Float, dark: Boolean, shine: Float = 1f, tinted: Boolean = false, sheen: Boolean = true) {
         if (Build.VERSION.SDK_INT >= 33 && canvas.isHardwareAccelerated) {
-            LiquidShaders.skin(canvas, box, r, glow, density, dark || tinted, shine, tinted)
+            LiquidShaders.skin(canvas, box, r, glow, density, dark || tinted, shine, tinted, sheen)
             return
         }
         val w = 1.1f * density
@@ -288,6 +295,7 @@ internal object LiquidShaders {
         uniform float dark;
         uniform float shine;
         uniform float tinted;
+        uniform float sheen;
         layout(color) uniform half4 glow;
         $SHAPE
         half4 over(half4 under, half3 rgb, float a) {
@@ -307,7 +315,7 @@ internal object LiquidShaders {
             half4 o = half4(0.0);
             float u = (p.x * 0.88 + p.y * 0.47) / (size.x * 0.88 + size.y * 0.47);
             float s1 = (1.0 - smoothstep(0.0, 0.30, u)) * mix(0.46, 0.17, dark) + smoothstep(0.66, 1.0, u) * mix(0.26, 0.08, dark);
-            o = over(o, half3(1.0), s1 * shine * mix(1.0, 0.45, tinted));
+            o = over(o, half3(1.0), s1 * shine * sheen * mix(1.0, 0.45, tinted));
             float halo = (1.0 - smoothstep(0.0, mix(8.0, 22.0, big) * px, in0)) * mix(0.34, 0.09, dark);
             o = over(o, half3(1.0), halo * shine);
             float low = (1.0 - smoothstep(0.0, mix(9.0, 20.0, big) * px, in0)) * max(n.y, 0.0);
@@ -355,7 +363,7 @@ internal object LiquidShaders {
         fillBox(canvas, box)
     }
 
-    fun skin(canvas: Canvas, box: RectF, r: Float, glow: Int, density: Float, dark: Boolean, shine: Float, tinted: Boolean) {
+    fun skin(canvas: Canvas, box: RectF, r: Float, glow: Int, density: Float, dark: Boolean, shine: Float, tinted: Boolean, sheen: Boolean) {
         val s = skinShader
         s.setFloatUniform("size", box.width(), box.height())
         s.setFloatUniform("radius", r)
@@ -363,6 +371,7 @@ internal object LiquidShaders {
         s.setFloatUniform("dark", if (dark) 1f else 0f)
         s.setFloatUniform("shine", shine)
         s.setFloatUniform("tinted", if (tinted) 1f else 0f)
+        s.setFloatUniform("sheen", if (sheen) 1f else 0f)
         s.setColorUniform("glow", glow)
         paint.shader = s
         fillBox(canvas, box)

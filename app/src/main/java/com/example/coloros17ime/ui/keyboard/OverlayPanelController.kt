@@ -308,8 +308,8 @@ class OverlayPanelController(
     /** Thanh chọn bằng giọt kính, dùng khi các mục vừa một hàng. */
     private fun segment(items: List<String>, selected: Int, onSelect: (Int) -> Unit): View {
         val p = currentPalette!!
-        val style = LiquidStyle.of(p.isDark, g.ink, p.textPrimary)
-        return liquidSegment(context, items, selected, LiquidStyle(g.top, g.top, p.textPrimary, g.ink, style.pill, style.rimBright, style.rimDim, 0, glow = g.glow), 42f, if (items.size > 4) 12.5f else 14f, onSelect)
+        val style = LiquidStyle.of(p.isDark, g.onLens, p.textPrimary)
+        return liquidSegment(context, items, selected, LiquidStyle(g.top, g.top, p.textPrimary, g.onLens, style.pill, style.rimBright, style.rimDim, 0, glow = g.glow), 42f, if (items.size > 4) 12.5f else 14f, onSelect)
             .apply { layoutParams = LinearLayout.LayoutParams(MATCH_PARENT, topRowPx) }
     }
 
@@ -324,7 +324,7 @@ class OverlayPanelController(
             addView(row)
         }
         items.forEachIndexed { i, label ->
-            row.addView(label(label, 14f, if (i == selected) g.ink else p.textPrimary, bold = i == selected).apply {
+            row.addView(label(label, 14f, if (i == selected) g.onLens else p.textPrimary, bold = i == selected).apply {
                 gravity = Gravity.CENTER
                 setPadding(dp(14f), 0, dp(14f), 0)
                 background = if (i == selected) g.lens() else g.touch()
@@ -541,7 +541,7 @@ class OverlayPanelController(
         fun cell(text: String, icon: Int, cmd: String): View {
             val on = cmd == "TOGGLE_SELECT" && selectionModeActive
             val v: View = if (icon != 0) iconButton(icon, text, p.textPrimary) { onEditCommand(cmd, selectionModeActive) }
-            else label(text, 16f, if (on) g.ink else p.textPrimary, bold = true).apply {
+            else label(text, 16f, if (on) g.onLens else p.textPrimary, bold = true).apply {
                 gravity = Gravity.CENTER
                 background = if (on) g.lens() else g.touch()
                 setOnClickListener {

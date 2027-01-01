@@ -41,6 +41,7 @@ try:
             n=find(desc,True)
             if n is None: bad(f"thanh công cụ thiếu {desc}"); continue
             a,b=center(n); sh(f"input tap {a} {b}"); time.sleep(2.2); shot(f"{tag}_{name}"); crash(desc); n=find(desc,True) or n; a,b=center(n); sh(f"input tap {a} {b}"); time.sleep(1)
+        pos_del=pos('<'); a,b=int(pos_del[0]*D),int(pos_del[1]*D); [sh(f'input tap {a} {b}') for _ in range(4)]; time.sleep(.5)
         typ("toi nay an com o nha "); time.sleep(1.2); shot(f"{tag}_e_cacau"); crash("gõ không dấu")
         n=find("✦ ")
         if n is None: bad("không thấy gợi ý cả câu")

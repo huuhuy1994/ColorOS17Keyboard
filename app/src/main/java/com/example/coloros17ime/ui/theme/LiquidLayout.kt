@@ -3,6 +3,7 @@ package com.example.coloros17ime.ui.theme
 import android.animation.ValueAnimator
 import android.content.Context
 import android.graphics.Canvas
+import android.graphics.Color
 import android.graphics.ColorFilter
 import android.graphics.Paint
 import android.graphics.Path
@@ -28,6 +29,7 @@ class BentoLayout @JvmOverloads constructor(context: Context, attrs: AttributeSe
     init { orientation = VERTICAL; setWillNotDraw(false) }
 
     private fun half(v: View) = v in halves
+    private fun isRow(v: View) = v is BentoTile || v in rows
     private class Cell(val v: View, val x: Int, val y: Int, val w: Int, val h: Int)
     private val cells = ArrayList<Cell>()
 
@@ -71,13 +73,13 @@ class BentoLayout @JvmOverloads constructor(context: Context, attrs: AttributeSe
         while (i < kids.size) {
             val a = kids[i]
             val b = kids.getOrNull(i + 1)
-            if (a is BentoTile) {
+            if (isRow(a)) {
                 a.measure(MeasureSpec.makeMeasureSpec(inner, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED))
-                if (kids.getOrNull(i - 1) is BentoTile) groups.last().lines += y else groups += Group(y, y)
+                if (i > 0 && isRow(kids[i - 1]) && kids[i - 1] !in breaks) groups.last().lines += y else groups += Group(y, y)
                 cells += Cell(a, paddingLeft, y, inner, a.measuredHeight)
                 y += a.measuredHeight
                 groups.last().bottom = y
-                if (b !is BentoTile) y += gapPx
+                if (b == null || !isRow(b) || a in breaks) y += gapPx
                 i++
             } else if (half(a) && b != null && half(b)) {
                 fun size(v: View) = v.measure(MeasureSpec.makeMeasureSpec(col, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED))
@@ -115,6 +117,12 @@ class BentoLayout @JvmOverloads constructor(context: Context, attrs: AttributeSe
 
     companion object {
         private val halves: MutableSet<View> = java.util.Collections.newSetFromMap(java.util.WeakHashMap())
+        private val rows: MutableSet<View> = java.util.Collections.newSetFromMap(java.util.WeakHashMap())
+        private val breaks: MutableSet<View> = java.util.Collections.newSetFromMap(java.util.WeakHashMap())
+        /** View này là một hàng: các hàng liền nhau dính thành một tấm kính. */
+        fun setRow(v: View, on: Boolean = true) { if (on) rows.add(v) else rows.remove(v); v.requestLayout() }
+        /** Kết thúc tấm kính sau hàng này; hàng kế tiếp mở tấm mới. */
+        fun breakAfter(v: View) { breaks.add(v); v.requestLayout() }
         /** Ô này chiếm nửa hàng hay cả hàng. */
         fun setHalf(v: View, on: Boolean) { if (on) halves.add(v) else halves.remove(v); v.requestLayout() }
     }
@@ -141,18 +149,14 @@ class LiquidGroupDrawable(
 
     override fun draw(canvas: Canvas) {
         val b = bounds
-        val sw = (0.85f * density).coerceAtLeast(1f)
-        val over = radiusPx + 4 * density
+        val over = radiusPx + 26 * density
         box.set(b.left.toFloat(), b.top - (if (first) 0f else over), b.right.toFloat(), b.bottom + (if (last) 0f else over))
         canvas.save()
         canvas.clipRect(b)
-        p.style = Paint.Style.FILL; p.shader = null; p.color = fill
-        canvas.drawRoundRect(box, radiusPx, radiusPx, p)
-        p.style = Paint.Style.STROKE; p.strokeWidth = sw
-        box.inset(sw / 2, sw / 2)
-        p.shader = android.graphics.LinearGradient(box.left, 0f, box.right, 0f, intArrayOf(rimBright, rimDim, rimDim, rimBright), floatArrayOf(0f, 0.32f, 0.68f, 1f), android.graphics.Shader.TileMode.CLAMP)
-        p.alpha = if (first || last) 255 else 150
-        canvas.drawRoundRect(box, radiusPx, radiusPx, p)
+        if (Color.alpha(rimBright) == 0) {
+            p.shader = null; p.style = Paint.Style.FILL; p.color = fill
+            canvas.drawRoundRect(box, radiusPx, radiusPx, p)
+        } else LiquidGlass.draw(canvas, LiquidScene.hostOf(this), box, radiusPx, fill, fill, rimDim, density, Color.red(line) > 128, 1f, 0.9f, false)
         canvas.restore()
         if (!last) {
             p.shader = null; p.style = Paint.Style.FILL; p.color = line

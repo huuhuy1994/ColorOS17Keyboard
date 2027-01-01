@@ -392,6 +392,7 @@ class LiquidDockView @JvmOverloads constructor(context: Context, attrs: Attribut
     private var touching = false
     private var dragging = false
     private var downX = 0f
+    private var downY = 0f
     private var lastHover = 0
     private var lastFrame = 0L
     private var running = false
@@ -533,15 +534,19 @@ class LiquidDockView @JvmOverloads constructor(context: Context, attrs: Attribut
         val at = ((e.x - EDGE * d) / cell() - 0.5f).coerceIn(0f, (tabs.size - 1).toFloat())
         when (e.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
-                parent?.requestDisallowInterceptTouchEvent(true)
-                touching = true; dragging = false; downX = e.x
+                // Thanh chọn nằm trong trang: để trang còn cuộn dọc được khi ngón tay bắt đầu ngay trên thanh
+                if (!compact) parent?.requestDisallowInterceptTouchEvent(true)
+                touching = true; dragging = false; downX = e.x; downY = e.y
                 lastHover = at.roundToInt()
                 if (!LiquidEnv.still(context)) swell()
                 pos.target = lastHover.toFloat()
                 kick()
             }
             MotionEvent.ACTION_MOVE -> {
-                if (!dragging && abs(e.x - downX) > slop) dragging = true
+                if (!dragging && abs(e.x - downX) > slop && abs(e.x - downX) > abs(e.y - downY)) {
+                    dragging = true
+                    parent?.requestDisallowInterceptTouchEvent(true)
+                }
                 if (dragging) {
                     pos.target = at
                     val over = at.roundToInt()

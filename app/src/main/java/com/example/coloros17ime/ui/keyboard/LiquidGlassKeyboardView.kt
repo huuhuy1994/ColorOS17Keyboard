@@ -433,7 +433,9 @@ class LiquidGlassKeyboardView @JvmOverloads constructor(
                 subHintPaint.textAlign = Paint.Align.RIGHT
                 subHintPaint.textSize = minOf(sp(9.5f), r.height() * 0.26f)
                 subHintPaint.color = p.subHintColor
-                canvas.drawText(hint, r.right - dp(5f), r.top + dp(1f) + subHintPaint.textSize, subHintPaint)
+                // Hàng cuối nằm trong thanh bo tròn nên ký tự phụ lùi vào, khỏi chạm viền
+                val low = st.keyStyle == 0 && r.top >= drawnKeys.last().bounds.top
+                canvas.drawText(hint, r.right - dp(if (low) 9f else 5f), r.top + dp(if (low) 4f else 1f) + subHintPaint.textSize, subHintPaint)
             }
             val held = sessionOf(dk) != null && !isGlideActive
             val saved = if (held) canvas.save() else -1
