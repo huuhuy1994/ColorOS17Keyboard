@@ -31,6 +31,7 @@ class ToolbarController(
     private val onToggleTranslate: () -> Unit,
     private val onToggleAiRewrite: () -> Unit,
     private val onCycleLayoutMode: () -> Unit,
+    private val onToggleGlass: () -> Unit,
     private val onToggleIncognito: () -> Unit,
     private val onVoiceInput: () -> Unit,
     private val onOpenSettings: () -> Unit,
@@ -50,6 +51,7 @@ class ToolbarController(
     private val oneHandBtn: View = rootView.findViewById(R.id.btn_one_hand)
     private val oneHandIcon: ImageView = rootView.findViewById(R.id.img_one_hand_icon)
     private val oneHandLabel: TextView = rootView.findViewById(R.id.tv_one_hand_label)
+    private val glassBtn: ImageButton = rootView.findViewById(R.id.btn_glass_bar)
     private val incognitoBtn: ImageButton = rootView.findViewById(R.id.btn_incognito)
     private val voiceBtn: ImageButton = rootView.findViewById(R.id.btn_voice_input)
     private val settingsBtn: ImageButton = rootView.findViewById(R.id.btn_open_settings)
@@ -93,6 +95,7 @@ class ToolbarController(
         translateBtn.setOnClickListener { onToggleTranslate() }
         aiRewriteBtn.setOnClickListener { onToggleAiRewrite() }
         oneHandBtn.setOnClickListener { onCycleLayoutMode() }
+        glassBtn.setOnClickListener { onToggleGlass() }
         incognitoBtn.setOnClickListener { onToggleIncognito() }
         voiceBtn.setOnClickListener { onVoiceInput() }
         settingsBtn.setOnClickListener { onOpenSettings() }
@@ -159,10 +162,11 @@ class ToolbarController(
 
         pill.background = g.slab(99f)
         pill.clipToOutline = true
-        listOf(langToggle, emojiBtn, clipBtn, textEditBtn, translateBtn, aiRewriteBtn, oneHandBtn, incognitoBtn, settingsBtn, hideBtn)
+        listOf(langToggle, emojiBtn, clipBtn, textEditBtn, translateBtn, aiRewriteBtn, oneHandBtn, glassBtn, incognitoBtn, settingsBtn, hideBtn)
             .forEach { it.background = g.touch(99f) }
         langToggle.setTextColor(g.ink)
         oneHandLabel.setTextColor(palette.textPrimary)
+        g.legible(langToggle); g.legible(oneHandLabel)
         listOf(oneHandIcon, settingsBtn, hideBtn).forEach { it.setColorFilter(palette.textPrimary, PorterDuff.Mode.SRC_IN) }
         incognitoBtn.setColorFilter(if (incognitoActive) g.ink else palette.textPrimary, PorterDuff.Mode.SRC_IN)
         if (incognitoActive) incognitoBtn.background = g.lens()
@@ -184,7 +188,7 @@ class ToolbarController(
         listOf(
             emojiBtn to OverlayPanelController.ActivePanel.EMOJI, clipIcon to OverlayPanelController.ActivePanel.CLIPBOARD,
             translateBtn to OverlayPanelController.ActivePanel.TRANSLATE, aiRewriteBtn to OverlayPanelController.ActivePanel.AI_REWRITE,
-            textEditBtn to OverlayPanelController.ActivePanel.TEXT_EDIT
+            textEditBtn to OverlayPanelController.ActivePanel.TEXT_EDIT, glassBtn to OverlayPanelController.ActivePanel.GLASS
         ).forEach { (icon, panel) -> icon.setColorFilter(if (panel == active) g.ink else plain, PorterDuff.Mode.SRC_IN) }
     }
 

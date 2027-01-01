@@ -186,6 +186,7 @@ class SuggestionStripController(
         listOf(leftCell, rightCell).forEach { it.background = g.touch() }
         listOf(leftCell, centerCell, rightCell).forEach { it.typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL) }
         centerCell.setTextColor(g.onLens)
+        listOf(leftCell, centerCell, rightCell).forEach { g.legible(it) }
         centerCell.background = g.lens()
         centerFor = null
         styleCenter()

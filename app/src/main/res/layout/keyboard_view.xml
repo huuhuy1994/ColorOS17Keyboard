@@ -190,6 +190,16 @@
                     </LinearLayout>
 
                     <ImageButton
+                        android:id="@+id/btn_glass_bar"
+                        android:layout_width="40dp"
+                        android:layout_height="match_parent"
+                        android:background="@android:color/transparent"
+                        android:contentDescription="Độ mờ và độ trong"
+                        android:padding="9dp"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/vec_ic_glass" />
+
+                    <ImageButton
                         android:id="@+id/btn_incognito"
                         android:layout_width="40dp"
                         android:layout_height="match_parent"

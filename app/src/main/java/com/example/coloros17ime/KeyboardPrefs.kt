@@ -2,6 +2,7 @@ package com.example.coloros17ime
 
 import android.content.Context
 import android.content.SharedPreferences
+import kotlin.math.roundToInt
 
 class KeyboardPrefs(context: Context) {
     private val safeContext: Context = context.createDeviceProtectedStorageContext()
@@ -259,19 +260,28 @@ class KeyboardPrefs(context: Context) {
         get() = prefs.getInt("long_press_delay_ms", 300).coerceIn(180, 450)
         set(value) = prefs.edit().putInt("long_press_delay_ms", value.coerceIn(180, 450)).apply()
 
-    // Separate Panel (Background) Opacity % & Keycap Opacity % (true ColorOS 17 Frosted Glass defaults)
-    var panelOpacityPct: Int
-        get() = prefs.getInt("panel_opacity_pct", 50).coerceIn(10, 95)
-        set(value) = prefs.edit().putInt("panel_opacity_pct", value.coerceIn(10, 95)).apply()
+    // Ba mức kính, 0..100. Mức gốc là "Trong vừa": thấy ứng dụng phía sau mà chữ trên phím vẫn dễ đọc.
+    /** Độ mờ của ứng dụng phía sau: 0 là nhìn rõ, 100 là nhòe hẳn. */
+    var glassBlurPct: Int
+        get() = prefs.getInt("glass_blur_pct", DEFAULT_BLUR_PCT).coerceIn(0, 100)
+        set(value) = prefs.edit().putInt("glass_blur_pct", value.coerceIn(0, 100)).apply()
 
-    var keyOpacityPct: Int
-        get() = prefs.getInt("key_opacity_pct", 58).coerceIn(15, 95)
-        set(value) = prefs.edit().putInt("key_opacity_pct", value.coerceIn(15, 95)).apply()
+    /** Độ trong của nền bàn phím: 0 là đặc, 100 là trong nhất. */
+    var glassClarityPct: Int
+        get() = prefs.getInt("glass_clarity_pct", DEFAULT_CLARITY_PCT).coerceIn(0, 100)
+        set(value) = prefs.edit().putInt("glass_clarity_pct", value.coerceIn(0, 100)).apply()
 
-    // Real Hardware Backdrop Blur Strength (0..80, default = 45 -> ~68px SurfaceFlinger Gaussian blur)
-    var glassBlurRadius: Int
-        get() = prefs.getInt("glass_blur_radius", 45).coerceIn(0, 80)
-        set(value) = prefs.edit().putInt("glass_blur_radius", value.coerceIn(0, 80)).apply()
+    /** Độ trong của mặt phím và thanh công cụ. */
+    var keyClarityPct: Int
+        get() = prefs.getInt("key_clarity_pct", DEFAULT_KEY_CLARITY_PCT).coerceIn(0, 100)
+        set(value) = prefs.edit().putInt("key_clarity_pct", value.coerceIn(0, 100)).apply()
+
+    /** Mức nhòe 0..80 dùng khi vẽ và khi gọi hệ thống làm mờ. */
+    val glassBlurRadius: Int get() = (glassBlurPct * 0.8f).roundToInt()
+
+    fun resetGlass() {
+        prefs.edit().remove("glass_blur_pct").remove("glass_clarity_pct").remove("key_clarity_pct").remove("border_glow_pct").apply()
+    }
 
     // Runtime flag written by ColorOS17IME so Settings Preview mirrors real IME blur 1:1
     var lastImeHwBlurActive: Boolean
@@ -512,6 +522,10 @@ class KeyboardPrefs(context: Context) {
         const val DEFAULT_UPDATE_REPO = "huuhuy1994/ColorOS17Keyboard"
 
         /** Data written while typing. None of it changes how the keyboard looks. */
+        const val DEFAULT_BLUR_PCT = 40
+        const val DEFAULT_CLARITY_PCT = 60
+        const val DEFAULT_KEY_CLARITY_PCT = 46
+
         fun affectsAppearance(key: String?): Boolean = when {
             key == null -> true
             key in setOf(

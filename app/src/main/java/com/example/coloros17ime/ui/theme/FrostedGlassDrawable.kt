@@ -107,6 +107,8 @@ class LiquidGlassBackdropDrawable(
             }
         }
         canvas.drawRect(rectF, basePaint)
+        // Kính trong: chỉ một lớp phủ, mọi thứ khác đều che mất ứng dụng phía sau
+        if (palette.clear) return
         if (blurStrength > 0) {
             // Đã có dải sáng thì chỉ phủ sương rất nhẹ, để nền giữ độ sâu và chữ trên kính rõ hơn
             if (ribbons != null && palette.isDark) { orbPrimaryPaint.alpha = 120; orbSecondaryPaint.alpha = 120; frostScatterPaint.alpha = 50 }
@@ -172,7 +174,9 @@ class FrostedGlassDrawable(
         clipPath.addRoundRect(rectF, radii, Path.Direction.CW)
 
         val h = bounds.height().toFloat().coerceAtLeast(1f)
-        val sheenAlpha = if (palette.isDark) {
+        val sheenAlpha = if (palette.clear) {
+            if (palette.isDark) 20 else 64
+        } else if (palette.isDark) {
             (14 + blurNorm * 54f).roundToInt().coerceIn(10, 72)
         } else {
             (40 + blurNorm * 118f).roundToInt().coerceIn(30, 165)
@@ -196,7 +200,7 @@ class FrostedGlassDrawable(
         val save = canvas.save()
         canvas.clipPath(clipPath)
         canvas.drawRect(rectF.left, rectF.top, rectF.right, rectF.top + (26f + blurNorm * 22f) * density, shimmerPaint)
-        if (blurStrength > 0) {
+        if (blurStrength > 0 && !palette.clear) {
             grainPaint.alpha = grainPaint.alpha.coerceAtMost(6)
             canvas.drawRect(rectF, grainPaint)
         }

@@ -56,10 +56,11 @@ class OverlayPanelController(
     private val onSearchEmoji: () -> Unit = {},
     private val onStopVoice: () -> Unit = {},
     private val onDeleteLastSentence: () -> Unit = {},
+    private val onOpenGlassSettings: () -> Unit = {},
     /** Báo bảng nào đang mở; trả về phần chiều cao bảng được dùng thêm ngoài khu phím. */
     private val onPanelChanged: (ActivePanel) -> Int = { 0 }
 ) {
-    enum class ActivePanel { NONE, EMOJI, TEXT_EDIT, CLIPBOARD, TRANSLATE, AI_REWRITE, VOICE }
+    enum class ActivePanel { NONE, EMOJI, TEXT_EDIT, CLIPBOARD, TRANSLATE, AI_REWRITE, VOICE, GLASS }
 
     var activePanel: ActivePanel = ActivePanel.NONE
         private set
@@ -71,6 +72,7 @@ class OverlayPanelController(
     private var selectionModeActive = false
     private var lastRecentClips: List<String> = emptyList()
     private var isIncognitoActive = false
+    private var glassDragging = false
 
     private var selectedTranslatePairIdx = 0
     private var translateSourceText = ""
@@ -118,8 +120,12 @@ class OverlayPanelController(
         if (changed) glass = KeyGlass(palette, fill, density)
         isIncognitoActive = incognito
         // Rebuilding an open panel for nothing threw the emoji list back to the top after every pick
-        if (changed && activePanel != ActivePanel.NONE) renderActivePanel()
+        // Đang kéo thanh Độ mờ, Độ trong thì không dựng lại bảng, nếu không ngón tay sẽ tuột khỏi thanh
+        if (changed && activePanel != ActivePanel.NONE && !glassDragging) renderActivePanel()
     }
+
+    /** Chỉnh kính ngay trên bàn phím, nhìn thẳng vào ứng dụng đang mở phía sau. */
+    fun toggleGlass() = toggle(ActivePanel.GLASS)
 
     fun toggleEmoji() = toggle(ActivePanel.EMOJI)
 
@@ -250,6 +256,7 @@ class OverlayPanelController(
         emojiScroll = null
         waveView = null
         voiceStatus = null
+        glassDragging = false
         val was = activePanel
         activePanel = ActivePanel.NONE
         selectionModeActive = false
@@ -285,6 +292,7 @@ class OverlayPanelController(
             ActivePanel.TRANSLATE -> buildTranslatePanel(p)
             ActivePanel.AI_REWRITE -> buildAiRewritePanel(p)
             ActivePanel.VOICE -> buildVoicePanel(p)
+            ActivePanel.GLASS -> buildGlassPanel(p)
             ActivePanel.NONE -> Unit
         }
     }
@@ -409,6 +417,7 @@ class OverlayPanelController(
         isSingleLine = true
         ellipsize = TextUtils.TruncateAt.END
         typeface = Typeface.create(if (bold) "sans-serif-medium" else "sans-serif", Typeface.NORMAL)
+        if (color != currentPalette?.textOnAccent) g.legible(this)
     }
 
     private fun hairline(inset: Float): View = View(context).apply {
@@ -421,6 +430,7 @@ class OverlayPanelController(
         this.text = text
         gravity = Gravity.CENTER
         setTextColor(currentPalette!!.textSecondary)
+        g.legible(this)
         setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
         setLineSpacing(0f, 1.15f)
         setPadding(dp(24f), dp(16f), dp(24f), dp(16f))
@@ -849,12 +859,34 @@ class OverlayPanelController(
         ))
     }
 
+    // ---- Độ mờ và độ trong ----
+
+    private fun buildGlassPanel(p: GlassPalette) {
+        if (!tight) container.addView(label(if (p.clear) "Kéo và nhìn ngay ứng dụng phía sau" else "Máy đang tắt làm mờ nên nền tạm dùng màu đặc", 13.5f, p.textSecondary).apply {
+            gravity = Gravity.CENTER
+            layoutParams = LinearLayout.LayoutParams(MATCH_PARENT, topRowPx)
+        })
+        fun slider(title: String, value: Int, set: (Int) -> Unit) = container.addView(
+            GlassSlider(context, g, title, value, { glassDragging = true; set(it) }) {
+                glassDragging = false
+                if (activePanel == ActivePanel.GLASS) container.post { if (activePanel == ActivePanel.GLASS) renderActivePanel() }
+            },
+            LinearLayout.LayoutParams(MATCH_PARENT, 0, 1f).apply { bottomMargin = dp(if (tight) 6f else 9f) }
+        )
+        slider("Độ mờ", prefs.glassBlurPct) { prefs.glassBlurPct = it }
+        slider("Độ trong", prefs.glassClarityPct) { prefs.glassClarityPct = it }
+        container.addView(bottomBar(
+            listOf(Command("Về mặc định") { prefs.resetGlass(); renderActivePanel() }, Command("Thêm") { close(); onOpenGlassSettings() }),
+            orb(R.drawable.ic_g_check, "Xong", g.accent(), p.textOnAccent) { close() }
+        ))
+    }
+
     private val density = context.resources.displayMetrics.density
 
     private fun dp(value: Float): Int =
         TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, value, context.resources.displayMetrics).toInt()
 
     companion object {
-        fun fillNorm(prefs: KeyboardPrefs): Float = ((prefs.keyOpacityPct - 15) / 80f).coerceIn(0f, 1f)
+        fun fillNorm(prefs: KeyboardPrefs): Float = 1f - prefs.keyClarityPct / 100f
     }
 }
