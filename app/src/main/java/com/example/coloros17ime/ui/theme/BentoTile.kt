@@ -142,7 +142,7 @@ class BentoTile @JvmOverloads constructor(context: Context, attrs: AttributeSet?
         titles.layoutParams = LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f).apply { marginEnd = dp(8f) }
         head.layoutParams = LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT)
         chevron.visibility = if (quick == null) VISIBLE else GONE
-        chevron.animate().rotation(if (w) 180f else 90f).setDuration(200L).start()
+        chevron.animate().rotation(if (w) 0f else -90f).setDuration(200L).start()
         body.visibility = if (w) VISIBLE else GONE
     }
 

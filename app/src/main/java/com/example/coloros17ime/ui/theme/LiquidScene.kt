@@ -277,7 +277,7 @@ internal object LiquidShaders {
             half l = dot(c, half3(0.299, 0.587, 0.114));
             c = clamp(mix(half3(l), c, half(tone.x)) * half(tone.y), half3(0.0), half3(s0.a));
             half4 tint = mix(top, bottom, half(p.y / size.y));
-            return half4(c * (1.0 - tint.a) + tint.rgb, s0.a * (1.0 - tint.a) + tint.a) * half(a);
+            return half4(c * (1.0 - tint.a) + tint.rgb * tint.a, s0.a * (1.0 - tint.a) + tint.a) * half(a);
         }
     """) }
 
@@ -311,7 +311,7 @@ internal object LiquidShaders {
             float halo = (1.0 - smoothstep(0.0, mix(8.0, 22.0, big) * px, in0)) * mix(0.34, 0.09, dark);
             o = over(o, half3(1.0), halo * shine);
             float low = (1.0 - smoothstep(0.0, mix(9.0, 20.0, big) * px, in0)) * max(n.y, 0.0);
-            o = over(o, glow.a > 0.0 ? glow.rgb / glow.a : half3(1.0), low * float(glow.a) * shine);
+            o = over(o, glow.rgb, low * float(glow.a) * shine);
             float hi = (1.0 - smoothstep(0.0, mix(7.0, 14.0, big) * px, in0)) * max(-n.y, 0.0);
             o = over(o, half3(1.0), hi * mix(0.62, mix(0.24, 0.50, tinted), dark) * shine);
             if (dark < 0.5) {
