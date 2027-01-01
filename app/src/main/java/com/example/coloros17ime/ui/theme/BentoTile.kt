@@ -17,7 +17,7 @@ import android.widget.TextView
 import com.example.coloros17ime.R
 
 /** Màu của ô kính, mỗi ứng dụng khai báo một lần trong [BentoTile.skin]. */
-class TileSkin(val card: (Float) -> Drawable, val text: Int, val sub: Int, val accent: Int, val dark: Boolean)
+class TileSkin(val card: (Float) -> Drawable, val text: Int, val sub: Int, val accent: Int, val dark: Boolean, val font: Typeface? = null)
 
 /**
  * Ô kính giãn được dùng trong XML: android:title, android:summary, android:icon, android:color, android:checked (mở sẵn).
@@ -27,7 +27,7 @@ class BentoTile @JvmOverloads constructor(context: Context, attrs: AttributeSet?
     private val d = resources.displayMetrics.density
     private fun dp(v: Float) = (v * d).toInt()
     private var skin = BentoTile.skin(context)
-    private val ownTint: Int?
+    private var ownTint: Int?
     private val iconIv = ImageView(context)
     private val head = LinearLayout(context)
     private val orb = FrameLayout(context)
@@ -71,6 +71,18 @@ class BentoTile @JvmOverloads constructor(context: Context, attrs: AttributeSet?
         arrange()
     }
 
+    /** Dựng ô từ mã thay vì XML. */
+    fun setup(id: Int, title: CharSequence, icon: Int, tint: Int, summary: CharSequence): BentoTile {
+        this.id = id
+        titleTv.text = title; head.contentDescription = title
+        iconIv.setImageResource(icon)
+        ownTint = tint
+        this.summary = summary
+        isOpen = id in opened
+        paint(); arrange()
+        return this
+    }
+
     /** View con khai báo trong XML nằm trong phần thân. */
     override fun addView(child: View, index: Int, params: ViewGroup.LayoutParams?) {
         body.addView(child, index, params)
@@ -81,6 +93,7 @@ class BentoTile @JvmOverloads constructor(context: Context, attrs: AttributeSet?
 
     private fun paint() {
         val tint = ownTint ?: skin.accent
+        skin.font?.let { titleTv.typeface = it }
         titleTv.setTextColor(skin.text)
         badgeTv.setTextColor(skin.sub)
         chevron.setColorFilter(skin.sub)

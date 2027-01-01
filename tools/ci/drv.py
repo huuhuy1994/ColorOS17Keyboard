@@ -15,6 +15,12 @@ def adb(*a, timeout=90):
         r = subprocess.run(["adb", *a], capture_output=True, timeout=timeout); return (r.stdout + r.stderr).decode("utf8", "replace")
     except subprocess.TimeoutExpired: say("timeout", a); return ""
 def sh(cmd, timeout=90): return adb("shell", cmd, timeout=timeout)
+# Launcher của máy ảo hay treo lúc mới khởi động; ẩn hộp thoại hệ thống để không che ứng dụng cần thử
+def quiet():
+    for i in range(60):
+        if sh("getprop sys.boot_completed").strip()=="1": break
+        time.sleep(2)
+    sh("settings put global hide_error_dialogs 1"); sh("am force-stop com.google.android.apps.nexuslauncher"); time.sleep(8)
 def shot(name, wait=0.8, crop=None):
     time.sleep(wait)
     raw = subprocess.run(["adb", "exec-out", "screencap", "-p"], capture_output=True, timeout=60).stdout
