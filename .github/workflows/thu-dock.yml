@@ -30,13 +30,15 @@ jobs:
       - name: Build
         run: |
           set -o pipefail
-          gradle assembleDebug -PciBuildNumber=900 --no-daemon --stacktrace 2>&1 | tee /tmp/out/build.log | tail -40
-          cp app/build/outputs/apk/debug/app-debug.apk /tmp/out/app.apk
+          gradle assembleRelease -PciBuildNumber=66 --no-daemon --stacktrace 2>&1 | tee /tmp/out/build.log | tail -40
+          cp app/build/outputs/apk/release/app-release.apk /tmp/out/app.apk
+          B=$(ls -d ${ANDROID_HOME:-$ANDROID_SDK_ROOT}/build-tools/* | sort -V | tail -1); $B/apksigner verify --print-certs /tmp/out/app.apk | grep SHA-256 | head -3 | tee /tmp/out/chuky.txt; $B/aapt2 dump badging /tmp/out/app.apk | grep -E "^package|application-label:" | tee -a /tmp/out/chuky.txt
+          curl -fsSL -o /tmp/cu.apk https://github.com/huuhuy1994/ColorOS17Keyboard/releases/download/v17.1.66/ColorOS17Keyboard-v17.1.66.apk && echo "ban dang phat hanh v17.1.66:" | tee -a /tmp/out/chuky.txt && $B/apksigner verify --print-certs /tmp/cu.apk | grep SHA-256 | head -3 | tee -a /tmp/out/chuky.txt; $B/aapt2 dump badging /tmp/cu.apk | grep -E "^package" | tee -a /tmp/out/chuky.txt
       - name: Unit test
         continue-on-error: true
         run: |
           set -o pipefail
-          (gradle testDebugUnitTest -PciBuildNumber=900 --no-daemon 2>&1 | tee /tmp/out/test.log | tail -30) && echo OK > /tmp/out/test.ok
+          (gradle testDebugUnitTest -PciBuildNumber=66 --no-daemon 2>&1 | tee /tmp/out/test.log | tail -30) && echo OK > /tmp/out/test.ok
       - name: Emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:
