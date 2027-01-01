@@ -229,7 +229,14 @@ class SettingsActivity : AppCompatActivity() {
         if (!from.getBooleanExtra(EXTRA_OPEN_GLASS, false)) return
         from.removeExtra(EXTRA_OPEN_GLASS)
         selectTab(1)
-        findViewById<BentoTile>(R.id.tile_blur).let { tile -> tile.post { tile.toggle(true) } }
+        val tile = findViewById<BentoTile>(R.id.tile_blur)
+        tile.post { tile.toggle(true) }
+        // Chờ ô mở hết rồi cuộn để hai thanh kéo nằm ngay dưới mặt phím mẫu
+        tile.postDelayed({
+            val at = android.graphics.Rect(0, 0, tile.width, tile.height)
+            settingsScroll.offsetDescendantRectToMyCoords(tile, at)
+            settingsScroll.smoothScrollTo(0, (at.top - 24 * resources.displayMetrics.density).toInt().coerceAtLeast(0))
+        }, 420L)
     }
 
     override fun onSaveInstanceState(outState: Bundle) {

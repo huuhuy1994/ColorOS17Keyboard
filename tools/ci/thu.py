@@ -77,8 +77,8 @@ try:
         if n is None: bad("nút Thêm không mở ô Độ mờ, độ trong")
         else:
             a=box(n); y=(a[1]+a[3])//2; w=a[2]-a[0]; sh(f"input swipe {int(a[0]+w*.42)} {y} {int(a[0]+w*.08)} {y} 700"); shot(f"{t}_l_caidat_mo"); say("cài đặt Độ mờ →",val("glass_blur_pct"))
-            n=find("sb_panel_opacity"); a=box(n); y=(a[1]+a[3])//2; sh(f"input swipe {int(a[0]+w*.6)} {y} {int(a[0]+w*.95)} {y} 700"); shot(f"{t}_m_caidat_trong"); say("cài đặt Độ trong →",val("glass_clarity_pct"))
-            scroll(500); tap("btn_glass_reset"); shot(f"{t}_n_caidat_goc"); say("gốc:",val("glass_blur_pct"),val("glass_clarity_pct")); crash("cài đặt")
+            n=find("sb_panel_opacity") or n; a=box(n); y=(a[1]+a[3])//2; sh(f"input swipe {int(a[0]+w*.6)} {y} {int(a[0]+w*.95)} {y} 700"); shot(f"{t}_m_caidat_trong"); say("cài đặt Độ trong →",val("glass_clarity_pct"))
+            shot(f"{t}_m2"); scroll(700); tap("btn_glass_reset"); shot(f"{t}_n_caidat_goc"); say("gốc:",val("glass_blur_pct"),val("glass_clarity_pct")); crash("cài đặt")
         sh("input keyevent 4"); time.sleep(1)
 except Exception: bad(traceback.format_exc())
 finish()

@@ -176,7 +176,7 @@ class ToolbarController(
         rebuildQuickActionRow(palette, g, showQuickRow)
     }
 
-    /** Biểu tượng của bảng đang mở mang màu nhấn. */
+    /** Biểu tượng của bảng đang mở nằm trong giọt kính và mang màu nhấn. */
     fun setActive(panel: OverlayPanelController.ActivePanel) {
         active = panel
         markActive()
@@ -189,7 +189,11 @@ class ToolbarController(
             emojiBtn to OverlayPanelController.ActivePanel.EMOJI, clipIcon to OverlayPanelController.ActivePanel.CLIPBOARD,
             translateBtn to OverlayPanelController.ActivePanel.TRANSLATE, aiRewriteBtn to OverlayPanelController.ActivePanel.AI_REWRITE,
             textEditBtn to OverlayPanelController.ActivePanel.TEXT_EDIT, glassBtn to OverlayPanelController.ActivePanel.GLASS
-        ).forEach { (icon, panel) -> icon.setColorFilter(if (panel == active) g.ink else plain, PorterDuff.Mode.SRC_IN) }
+        ).forEach { (icon, panel) ->
+            icon.setColorFilter(if (panel == active) g.ink else plain, PorterDuff.Mode.SRC_IN)
+            val button = if (icon === clipIcon) clipBtn else icon
+            button.background = if (panel == active) g.lens() else g.touch(99f)
+        }
     }
 
     private fun styleVoiceButton() {

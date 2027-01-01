@@ -27,6 +27,8 @@ class GlassPreviewFrame @JvmOverloads constructor(context: Context, attrs: Attri
     private val sheet = Sheet(context)
 
     init {
+        // Hai lớp nền phủ cả phần đệm
+        clipToPadding = false
         addView(app, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
         addView(sheet, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
         outlineProvider = object : ViewOutlineProvider() {

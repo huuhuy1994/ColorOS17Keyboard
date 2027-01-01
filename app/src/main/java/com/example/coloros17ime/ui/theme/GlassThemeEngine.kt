@@ -389,22 +389,6 @@ object GlassThemeEngine {
         }
     }
 
-    /** Dải sáng sau kính, theo bộ màu. Có ảnh nền riêng thì không vẽ. */
-    fun ribbons(prefs: KeyboardPrefs, palette: GlassPalette, hasWallpaper: Boolean, variant: Int = 0): LiquidRibbons? {
-        if (hasWallpaper) return null
-        fun c(a: String, b: String, d: String, k: Float = 1f) =
-            LiquidRibbons(palette.isDark, Color.parseColor(a), Color.parseColor(b), Color.parseColor(d), k, variant)
-        return when {
-            palette.isIncognito -> c("#5B3EC4", "#3B3F9E", "#7C3AA8")
-            palette.isDark && prefs.glassPreset == 3 -> c("#4A566B", "#323C4E", "#5A6175", 0.8f)
-            palette.isDark && prefs.glassPreset == 4 -> c("#7C4DFF", "#3E63C8", "#A8479C")
-            palette.isDark -> c("#2C62D6", "#12808F", "#5B3FC4")
-            prefs.glassPreset == 1 -> c("#C4D3EC", "#D5DFEF", "#CCD0EA", 0.8f)
-            prefs.glassPreset == 2 -> c("#8FC8FF", "#9FE3EE", "#B2C6FF")
-            else -> c("#A9C4FF", "#A6EBDD", "#CDBBFF")
-        }
-    }
-
     fun resolvePrimaryAccentColor(context: Context, prefs: KeyboardPrefs): Int =
         resolveAccentColors(context, prefs, incognitoActive = false).first
 

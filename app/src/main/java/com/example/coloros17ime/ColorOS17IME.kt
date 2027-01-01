@@ -844,7 +844,8 @@ class ColorOS17IME : InputMethodService(),
                 palette = palette,
                 wallpaperBitmap = wallpaper,
                 blurStrength = blurStrength,
-                ribbons = if (palette.clear) null else GlassThemeEngine.ribbons(prefs, palette, wallpaper != null)
+                // Lúc máy tắt làm mờ, nền đặc chỉ có quầng sáng nhẹ để không đổi hẳn màu so với lúc kính trong
+                ribbons = null
             )
             if (palette.clear) {
                 LiquidScene.detach(glassBackdropView)

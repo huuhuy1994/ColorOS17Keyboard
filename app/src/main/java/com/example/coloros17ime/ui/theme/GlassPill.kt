@@ -23,17 +23,21 @@ class KeyGlass(val palette: GlassPalette, /** 0 là trong nhất, 1 là đục n
     val glow: Int = LiquidStyle.alpha(if (dark) palette.glideTrailColor else palette.keyAccentStart, if (dark) 0.34f else 0.20f)
     val shine: Float = 0.55f + 0.65f * (Color.alpha(palette.keyBorderTop) / 255f)
 
+    /** Màu nhấn xám hoặc gần đen (Graphite, Obsidian): pha sáng lên chỉ ra màu xám, trông như nút bị tắt, nên dùng trắng. */
+    private val neutral: Boolean = FloatArray(3).also { Color.colorToHSV(palette.keyAccentStart, it) }.let { it[1] < 0.45f }
+
     /** Màu chữ nhấn, đủ tương phản trên kính. */
     val ink: Int = palette.keyAccentStart.let { c ->
         val l = Color.luminance(c)
         when {
+            dark && neutral -> Color.WHITE
             dark && l < 0.42f -> LiquidStyle.mix(c, Color.WHITE, if (l < 0.06f) 0.72f else 0.5f)
             !dark && l > 0.20f -> LiquidStyle.mix(c, Color.BLACK, 0.36f)
             else -> c
         }
     }
     /** Chữ nằm trên giọt kính: sáng hơn hẳn trên nền tối, đậm hơn trên nền sáng. */
-    val onLens: Int = if (dark) LiquidStyle.mix(palette.keyAccentStart, Color.WHITE, 0.80f) else LiquidStyle.mix(palette.keyAccentStart, Color.BLACK, 0.30f)
+    val onLens: Int = if (dark && neutral) Color.WHITE else if (dark) LiquidStyle.mix(palette.keyAccentStart, Color.WHITE, 0.80f) else LiquidStyle.mix(palette.keyAccentStart, Color.BLACK, 0.30f)
     val danger: Int = if (dark) 0xFFFF9C98.toInt() else 0xFFB3201B.toInt()
 
     fun slab(radiusDp: Float): Drawable =
