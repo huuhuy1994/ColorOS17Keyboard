@@ -1,0 +1,6 @@
+V2 Signer: certificate SHA-256 digest: a8c682b2e6a764fd67e3e83a986bf2d91aeedb0ee61bfaeebc6e60845bb8f246
+package: name='com.example.coloros17ime' versionCode='18068' versionName='18.0.68' platformBuildVersionName='17' platformBuildVersionCode='37' compileSdkVersion='37' compileSdkVersionCodename='17'
+application-label:'ColorOS 17 Keyboard'
+ban dang phat hanh v17.1.66:
+V2 Signer: certificate SHA-256 digest: a8c682b2e6a764fd67e3e83a986bf2d91aeedb0ee61bfaeebc6e60845bb8f246
+package: name='com.example.coloros17ime' versionCode='18066' versionName='18.0.66' platformBuildVersionName='17' platformBuildVersionCode='37' compileSdkVersion='37' compileSdkVersionCodename='17'
