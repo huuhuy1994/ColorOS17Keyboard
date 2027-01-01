@@ -185,6 +185,9 @@ class ColorOS17IME : InputMethodService(),
 
     override fun onCreate() {
         super.onCreate()
+        // Không thay bản mới trong lúc đang gõ
+        com.example.coloros17ime.core.update.AutoUpdate.setGate { isInputViewShown }
+        com.example.coloros17ime.core.update.AutoUpdate.start(this)
         prefs = KeyboardPrefs(this)
         haptics = HapticFeedbackEngine(this)
         soundEngine = GlassSoundEngine()

@@ -382,7 +382,9 @@ class LiquidGlassKeyboardView @JvmOverloads constructor(
             }
 
             borderPaint.shader = face.border ?: LinearGradient(
-                0f, r.top, 0f, r.bottom, p.keyBorderTop, p.keyBorderBottom, Shader.TileMode.CLAMP
+                r.left, r.top, r.left + minOf(r.width(), r.height() * 2.2f), r.bottom,
+                intArrayOf(p.keyBorderTop, p.keyBorderBottom, p.keyBorderBottom, fade(p.keyBorderTop, 0.6f)),
+                RIM_STOPS, Shader.TileMode.MIRROR
             ).also { face.border = it }
             canvas.drawRoundRect(r, radius, radius, borderPaint)
 
@@ -464,6 +466,8 @@ class LiquidGlassKeyboardView @JvmOverloads constructor(
         val textY = r.centerY() - (paint.descent() + paint.ascent()) / 2f
         canvas.drawText(label, r.centerX(), textY, paint)
     }
+
+    private fun fade(c: Int, k: Float): Int = Color.argb((Color.alpha(c) * k).toInt(), Color.red(c), Color.green(c), Color.blue(c))
 
     private fun fillShader(face: KeyFace, dk: DrawnKey, p: GlassPalette, pressed: Boolean, accented: Boolean): Shader {
         val r = dk.bounds
@@ -994,6 +998,8 @@ class LiquidGlassKeyboardView @JvmOverloads constructor(
         TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, value, resources.displayMetrics)
 
     companion object {
+        /** Viền phím sáng ở góc trên trái và dưới phải, tối ở hai góc còn lại, cùng quy tắc với dock. */
+        private val RIM_STOPS = floatArrayOf(0f, 0.45f, 0.68f, 1f)
         private const val PRESSED_SCALE = 0.94f
         const val WORD_DELETE_AFTER = 18
     }

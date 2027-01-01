@@ -1,1356 +1,211 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/settings_root"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="#E6EEF9"
-    android:orientation="vertical">
-
-    <!-- Sticky ColorOS 17 Header Bar -->
-    <LinearLayout
-        android:id="@+id/settings_top_bar"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:paddingStart="16dp"
-        android:paddingTop="10dp"
-        android:paddingEnd="16dp"
-        android:paddingBottom="8dp">
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
-
-            <ImageView
-                android:id="@+id/img_hero_icon"
-                android:layout_width="34dp"
-                android:layout_height="34dp"
-                android:contentDescription="ColorOS 17 Icon"
-                android:src="@mipmap/ic_launcher" />
-
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="10dp"
-                android:layout_weight="1"
-                android:orientation="vertical">
-
-                <TextView
-                    android:id="@+id/tv_top_bar_title"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="ColorOS 17 · Liquid Glass"
-                    android:textSize="17sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:id="@+id/tv_smart_status"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:ellipsize="end"
-                    android:singleLine="true"
-                    android:text="✦ Sẵn sàng · Kính mờ 120Hz"
-                    android:textSize="11.5sp" />
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/settings_frame" android:layout_width="match_parent" android:layout_height="match_parent">
+    <com.example.coloros17ime.ui.theme.LiquidBackdrop android:id="@+id/settings_backdrop" android:layout_width="match_parent" android:layout_height="match_parent">
+        <LinearLayout android:id="@+id/settings_root" android:layout_width="match_parent" android:layout_height="match_parent" android:background="#E6EEF9" android:orientation="vertical">
+            <LinearLayout android:id="@+id/settings_top_bar" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingStart="16dp" android:paddingTop="10dp" android:paddingEnd="16dp" android:paddingBottom="8dp">
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
+                    <ImageView android:id="@+id/img_hero_icon" android:layout_width="44dp" android:layout_height="44dp" android:contentDescription="ColorOS 17 Icon" android:src="@mipmap/ic_launcher" />
+                    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="10dp" android:layout_weight="1" android:orientation="vertical">
+                        <TextView android:id="@+id/tv_top_bar_title" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="ColorOS 17 · Liquid Glass" android:textSize="27sp" android:textStyle="bold" />
+                        <TextView android:id="@+id/tv_smart_status" android:layout_width="wrap_content" android:layout_height="wrap_content" android:ellipsize="end" android:singleLine="true" android:text="✦ Sẵn sàng · Kính mờ 120Hz" android:textSize="11.5sp" />
+                    </LinearLayout>
+                    <TextView android:id="@+id/tv_top_bar_version" android:layout_width="wrap_content" android:layout_height="wrap_content" android:paddingStart="8dp" android:text="v18.0" android:textSize="12sp" android:textStyle="bold" />
+                </LinearLayout>
             </LinearLayout>
-
-            <TextView
-                android:id="@+id/tv_top_bar_version"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:paddingStart="8dp"
-                android:text="v18.0"
-                android:textSize="12sp"
-                android:textStyle="bold" />
+            <LinearLayout android:id="@+id/preview_host" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingStart="16dp" android:paddingEnd="16dp" android:paddingBottom="8dp" android:visibility="gone">
+                <FrameLayout android:id="@+id/glass_live_preview_box" android:layout_width="match_parent" android:layout_height="104dp" android:layout_marginBottom="4dp">
+                    <LinearLayout android:id="@+id/glass_preview_bg_content" android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center_vertical" android:orientation="vertical" android:paddingStart="12dp" android:paddingEnd="12dp">
+                        <TextView android:id="@+id/glass_preview_sample_line1" android:layout_width="match_parent" android:layout_height="wrap_content" android:singleLine="true" android:text="Tin nhắn mẫu · 1,500,000đ · Bình luận mới" android:textSize="12.5sp" android:textStyle="bold" />
+                        <TextView android:id="@+id/glass_preview_sample_line2" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:singleLine="true" android:text="Nội dung ứng dụng phía sau bàn phím (Facebook / Zalo)" android:textSize="12sp" />
+                    </LinearLayout>
+                    <View android:id="@+id/glass_preview_backdrop" android:layout_width="match_parent" android:layout_height="match_parent" />
+                    <LinearLayout android:id="@+id/glass_preview_sheet" android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center" android:orientation="horizontal" android:padding="10dp">
+                        <TextView android:id="@+id/glass_preview_key_normal" android:layout_width="0dp" android:layout_height="40dp" android:layout_marginEnd="6dp" android:layout_weight="1" android:gravity="center" android:text="A" android:textSize="16sp" android:textStyle="bold" />
+                        <TextView android:id="@+id/glass_preview_key_space" android:layout_width="0dp" android:layout_height="40dp" android:layout_marginEnd="6dp" android:layout_weight="2.2" android:gravity="center" android:text="Tiếng Việt · Telex" android:textSize="12sp" />
+                        <TextView android:id="@+id/glass_preview_key_enter" android:layout_width="0dp" android:layout_height="40dp" android:layout_weight="1.15" android:gravity="center" android:text="Xong" android:textSize="13sp" android:textStyle="bold" />
+                    </LinearLayout>
+                </FrameLayout>
+                <TextView android:id="@+id/tv_blur_status_badge" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="4dp" android:text="● Chế độ kính mờ: Đang kiểm tra..." android:textSize="11.5sp" android:layout_marginTop="4dp" />
+            </LinearLayout>
+            <com.example.coloros17ime.ui.theme.TopFadeScrollView android:id="@+id/settings_scroll" android:requiresFadingEdge="vertical" android:fadingEdgeLength="22dp" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:clipToPadding="false" android:scrollbars="none" android:paddingStart="16dp" android:paddingTop="0dp" android:paddingEnd="16dp" android:paddingBottom="16dp">
+                <LinearLayout android:id="@+id/settings_container" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingTop="8dp">
+                    <com.example.coloros17ime.ui.theme.BentoLayout android:id="@+id/page_home" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:clipChildren="false">
+                        <LinearLayout android:id="@+id/card_setup" android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@drawable/glass_card_light" android:orientation="vertical" android:padding="18dp">
+                            <TextView android:id="@+id/tv_ime_state_badge" android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@drawable/glass_chip_smart" android:padding="10dp" android:text="● Trạng thái bàn phím: Đang kiểm tra..." android:textSize="12.5sp" android:textStyle="bold" />
+                            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:orientation="horizontal">
+                                <Button android:id="@+id/btn_enable_ime" android:layout_width="0dp" android:layout_height="46dp" android:layout_marginEnd="4dp" android:layout_weight="1" android:background="@drawable/key_special_light" android:text="1. Bật IME" android:textAllCaps="false" android:textSize="13sp" />
+                                <Button android:id="@+id/btn_choose_ime" android:layout_width="0dp" android:layout_height="46dp" android:layout_marginStart="4dp" android:layout_weight="1" android:background="@drawable/key_enter" android:text="2. Chọn mặc định" android:textAllCaps="false" android:textColor="#FFFFFF" android:textSize="13sp" android:textStyle="bold" />
+                            </LinearLayout>
+                            <Button android:id="@+id/btn_grant_mic" android:layout_width="match_parent" android:layout_height="46dp" android:layout_marginTop="8dp" android:background="@drawable/key_special_light" android:text="3. Cấp quyền Micro để nói trực tiếp" android:textAllCaps="false" android:textSize="12.5sp" />
+                        </LinearLayout>
+                        <LinearLayout android:id="@+id/card_sandbox" android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@drawable/glass_card_light" android:orientation="vertical" android:padding="18dp">
+                            <TextView android:id="@+id/tv_sandbox_label" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Gõ thử" android:textSize="14.5sp" android:textStyle="bold" />
+                            <EditText android:id="@+id/et_test_area" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:background="@drawable/key_special_light" android:gravity="top|start" android:hint="Thử gõ 'coloros17', '125000*3=', 'homnay', bấm nút ✨ AI hoặc lướt ngón tay..." android:minHeight="74dp" android:padding="11dp" android:textSize="14sp" />
+                            <EditText android:id="@+id/et_test_number" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:background="@drawable/key_special_light" android:hint="Thử bàn phím số" android:inputType="number" android:minHeight="44dp" android:padding="10dp" android:textSize="13.5sp" />
+                        </LinearLayout>
+                        <com.example.coloros17ime.ui.theme.BentoTile android:id="@+id/tile_speed" android:layout_width="match_parent" android:layout_height="wrap_content" android:title="Tốc độ gõ" android:icon="@drawable/ic_t_speed" android:color="@color/tile_blue">
+                            <TextView android:id="@+id/tv_insights_summary" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:background="@drawable/glass_chip_smart" android:padding="10dp" android:text="⚡ TB: 0 WPM · Cao nhất: 0 WPM&#10;📝 Tổng từ: 0 · Phím bấm: 0 · Gõ lướt: 0" android:textSize="12.5sp" android:textStyle="bold" />
+                            <Button android:id="@+id/btn_reset_insights" android:layout_width="match_parent" android:layout_height="46dp" android:background="@drawable/key_special_light" android:paddingStart="10dp" android:paddingEnd="10dp" android:text="Đặt lại thống kê" android:textAllCaps="false" android:textSize="11.5sp" android:layout_marginTop="10dp" />
+                        </com.example.coloros17ime.ui.theme.BentoTile>
+                        <com.example.coloros17ime.ui.theme.BentoTile android:id="@+id/tile_learned" android:layout_width="match_parent" android:layout_height="wrap_content" android:title="Từ đã học" android:icon="@drawable/ic_t_words" android:color="@color/tile_teal">
+                            <TextView android:id="@+id/tv_learned_note" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Bàn phím tự học từ và thói quen ghép từ của bạn để gợi ý đúng hơn. Dữ liệu chỉ nằm trong máy." android:textSize="13.5sp" />
+                            <Button android:id="@+id/btn_clear_learned" android:layout_width="match_parent" android:layout_height="46dp" android:layout_marginTop="12dp" android:background="@drawable/key_special_light" android:text="Xóa từ vựng &amp; thói quen ghép từ đã học" android:textAllCaps="false" android:textSize="12.5sp" />
+                        </com.example.coloros17ime.ui.theme.BentoTile>
+                    </com.example.coloros17ime.ui.theme.BentoLayout>
+                    <com.example.coloros17ime.ui.theme.BentoLayout android:id="@+id/page_appearance" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone" android:clipChildren="false">
+                        <com.example.coloros17ime.ui.theme.BentoTile android:id="@+id/tile_theme" android:layout_width="match_parent" android:layout_height="wrap_content" android:title="Chất kính" android:summary="Sáng, tối, bộ màu" android:icon="@drawable/ic_t_glass" android:color="@color/tile_blue" android:checked="true">
+                            <FrameLayout android:id="@+id/seg_theme" android:layout_width="match_parent" android:layout_height="46dp" android:clipChildren="false" />
+                            <RadioGroup android:id="@+id/rg_theme_mode" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:orientation="horizontal" android:visibility="gone">
+                                <RadioButton android:id="@+id/rb_theme_auto" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Tự động" android:textSize="13sp" />
+                                <RadioButton android:id="@+id/rb_theme_light" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Kính sáng" android:textSize="13sp" />
+                                <RadioButton android:id="@+id/rb_theme_dark" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Kính tối" android:textSize="13sp" />
+                            </RadioGroup>
+                            <TextView android:id="@+id/tv_preset_label" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="14dp" android:text="Bộ màu kính (Preset)" android:textSize="13sp" android:textStyle="bold" />
+                            <HorizontalScrollView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="5dp" android:scrollbars="none">
+                                <LinearLayout android:id="@+id/preset_chip_row" android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal">
+                                    <Button android:id="@+id/btn_preset_default" android:layout_width="wrap_content" android:layout_height="42dp" android:layout_marginEnd="6dp" android:paddingStart="11dp" android:paddingEnd="11dp" android:text="Mặc định" android:textAllCaps="false" android:textSize="12sp" />
+                                    <Button android:id="@+id/btn_preset_porcelain" android:layout_width="wrap_content" android:layout_height="42dp" android:layout_marginEnd="6dp" android:paddingStart="11dp" android:paddingEnd="11dp" android:text="Porcelain Ice" android:textAllCaps="false" android:textSize="12sp" />
+                                    <Button android:id="@+id/btn_preset_glacier" android:layout_width="wrap_content" android:layout_height="42dp" android:layout_marginEnd="6dp" android:paddingStart="11dp" android:paddingEnd="11dp" android:text="Glacier Blue" android:textAllCaps="false" android:textSize="12sp" />
+                                    <Button android:id="@+id/btn_preset_obsidian" android:layout_width="wrap_content" android:layout_height="42dp" android:layout_marginEnd="6dp" android:paddingStart="11dp" android:paddingEnd="11dp" android:text="Obsidian Smoke" android:textAllCaps="false" android:textSize="12sp" />
+                                    <Button android:id="@+id/btn_preset_aurora" android:layout_width="wrap_content" android:layout_height="42dp" android:paddingStart="11dp" android:paddingEnd="11dp" android:text="Aurora Lavender" android:textAllCaps="false" android:textSize="12sp" />
+                                </LinearLayout>
+                            </HorizontalScrollView>
+                        </com.example.coloros17ime.ui.theme.BentoTile>
+                        <com.example.coloros17ime.ui.theme.BentoTile android:id="@+id/tile_accent" android:layout_width="match_parent" android:layout_height="wrap_content" android:title="Màu nhấn" android:summary="Phím Enter, thanh chọn" android:icon="@drawable/ic_t_color" android:color="@color/tile_violet">
+                            <TextView android:id="@+id/tv_accent_picker_label" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:text="Màu nhấn phím Enter / Shift (mặc định: Tối Graphite)" android:textSize="13sp" android:textStyle="bold" />
+                            <HorizontalScrollView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:scrollbars="none">
+                                <LinearLayout android:id="@+id/accent_swatch_row" android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal" />
+                            </HorizontalScrollView>
+                            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:orientation="horizontal">
+                                <EditText android:id="@+id/et_custom_accent_hex" android:layout_width="0dp" android:layout_height="46dp" android:layout_marginEnd="6dp" android:layout_weight="1" android:background="@drawable/key_special_light" android:hint="Mã màu Hex tùy ý (vd: #2B3548)" android:inputType="textNoSuggestions" android:paddingStart="10dp" android:paddingEnd="10dp" android:singleLine="true" android:textSize="12.5sp" />
+                                <Button android:id="@+id/btn_apply_custom_accent" android:layout_width="wrap_content" android:layout_height="46dp" android:background="@drawable/key_special_light" android:paddingStart="12dp" android:paddingEnd="12dp" android:text="Áp dụng" android:textAllCaps="false" android:textSize="12sp" />
+                            </LinearLayout>
+                            <com.example.coloros17ime.ui.theme.LiquidSwitch android:id="@+id/sw_dynamic_color" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="Lấy màu theo hình nền" android:textSize="13.5sp" android:minHeight="48dp" />
+                        </com.example.coloros17ime.ui.theme.BentoTile>
+                        <com.example.coloros17ime.ui.theme.BentoTile android:id="@+id/tile_font" android:layout_width="match_parent" android:layout_height="wrap_content" android:title="Kiểu chữ" android:summary="Font trên mặt phím" android:icon="@drawable/ic_t_font" android:color="@color/tile_gold">
+                            <TextView android:id="@+id/tv_font_style_label" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:text="Kiểu chữ mặt phím" android:textSize="13sp" android:textStyle="bold" />
+                            <HorizontalScrollView android:layout_width="match_parent" android:layout_height="wrap_content" android:scrollbars="none" android:layout_marginTop="6dp">
+                                <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal">
+                                    <Button android:id="@+id/btn_font_sans" android:layout_width="wrap_content" android:layout_height="42dp" android:layout_marginEnd="6dp" android:paddingStart="11dp" android:paddingEnd="11dp" android:text="ColorOS Sans" android:textAllCaps="false" android:textSize="12sp" />
+                                    <Button android:id="@+id/btn_font_rounded" android:layout_width="wrap_content" android:layout_height="42dp" android:layout_marginEnd="6dp" android:paddingStart="11dp" android:paddingEnd="11dp" android:text="Mảnh mượt" android:textAllCaps="false" android:textSize="12sp" />
+                                    <Button android:id="@+id/btn_font_bold" android:layout_width="wrap_content" android:layout_height="42dp" android:layout_marginEnd="6dp" android:paddingStart="11dp" android:paddingEnd="11dp" android:text="Nét đậm" android:textAllCaps="false" android:textSize="12sp" />
+                                    <Button android:id="@+id/btn_font_mono" android:layout_width="wrap_content" android:layout_height="42dp" android:paddingStart="11dp" android:paddingEnd="11dp" android:text="Monospace" android:textAllCaps="false" android:textSize="12sp" />
+                                </LinearLayout>
+                            </HorizontalScrollView>
+                            <TextView android:id="@+id/tv_font_label" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="Cỡ chữ phím: 19 sp" android:textSize="13sp" android:textStyle="bold" />
+                            <SeekBar android:id="@+id/sb_key_font" android:layout_width="match_parent" android:layout_height="wrap_content" android:max="8" android:progress="3" />
+                        </com.example.coloros17ime.ui.theme.BentoTile>
+                        <com.example.coloros17ime.ui.theme.BentoTile android:id="@+id/tile_blur" android:layout_width="match_parent" android:layout_height="wrap_content" android:title="Độ trong" android:summary="Nền, phím, độ nhòe" android:icon="@drawable/ic_t_smart" android:color="@color/tile_teal">
+                            <TextView android:id="@+id/tv_panel_opacity_label" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="Độ mờ nền bàn phím: 50%" android:textSize="13sp" android:textStyle="bold" />
+                            <SeekBar android:id="@+id/sb_panel_opacity" android:layout_width="match_parent" android:layout_height="wrap_content" android:max="85" android:progress="40" />
+                            <TextView android:id="@+id/tv_opacity_label" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="Độ mờ mặt phím: 58%" android:textSize="13sp" android:textStyle="bold" />
+                            <SeekBar android:id="@+id/sb_key_opacity" android:layout_width="match_parent" android:layout_height="wrap_content" android:max="80" android:progress="43" />
+                            <TextView android:id="@+id/tv_blur_label" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="Độ nhòe kính mờ (Glass Blur): 45" android:textSize="13sp" android:textStyle="bold" />
+                            <SeekBar android:id="@+id/sb_glass_blur" android:layout_width="match_parent" android:layout_height="wrap_content" android:max="80" android:progress="45" />
+                            <TextView android:id="@+id/tv_border_glow_label" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="Độ sáng viền kính: 70%" android:textSize="13sp" android:textStyle="bold" />
+                            <SeekBar android:id="@+id/sb_border_glow" android:layout_width="match_parent" android:layout_height="wrap_content" android:max="100" android:progress="70" />
+                            <com.example.coloros17ime.ui.theme.LiquidSwitch android:id="@+id/sw_legibility_guard" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="Chống lẫn chữ của app phía sau" android:textSize="13.5sp" android:minHeight="48dp" />
+                        </com.example.coloros17ime.ui.theme.BentoTile>
+                        <com.example.coloros17ime.ui.theme.BentoTile android:id="@+id/tile_size" android:layout_width="match_parent" android:layout_height="wrap_content" android:title="Kích thước" android:icon="@drawable/ic_t_size" android:color="@color/tile_blue">
+                            <TextView android:id="@+id/tv_height_label" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="Chiều cao phím: 46 dp" android:textSize="13sp" android:textStyle="bold" />
+                            <SeekBar android:id="@+id/sb_key_height" android:layout_width="match_parent" android:layout_height="wrap_content" android:max="16" android:progress="6" />
+                            <TextView android:id="@+id/tv_corner_label" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="Bo góc phím: 13 dp" android:textSize="13sp" android:textStyle="bold" />
+                            <SeekBar android:id="@+id/sb_key_corner" android:layout_width="match_parent" android:layout_height="wrap_content" android:max="12" android:progress="7" />
+                            <TextView android:id="@+id/tv_bottom_spacer_label" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="Đệm đáy: 42 dp" android:textSize="13sp" android:textStyle="bold" />
+                            <SeekBar android:id="@+id/sb_bottom_spacer" android:layout_width="match_parent" android:layout_height="wrap_content" android:max="52" android:progress="30" />
+                            <TextView android:id="@+id/tv_landscape_height_label" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="Khi xoay ngang: cao tối đa 55% màn hình" android:textSize="13sp" android:textStyle="bold" />
+                            <SeekBar android:id="@+id/sb_landscape_height" android:layout_width="match_parent" android:layout_height="wrap_content" android:max="25" android:progress="15" />
+                        </com.example.coloros17ime.ui.theme.BentoTile>
+                        <com.example.coloros17ime.ui.theme.BentoTile android:id="@+id/tile_feel" android:layout_width="match_parent" android:layout_height="wrap_content" android:title="Rung và âm" android:icon="@drawable/ic_t_feel" android:color="@color/tile_rose">
+                            <TextView android:id="@+id/tv_vibrate_label" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="Độ rung (Haptic): 14 ms" android:textSize="13sp" android:textStyle="bold" />
+                            <SeekBar android:id="@+id/sb_vibrate" android:layout_width="match_parent" android:layout_height="wrap_content" android:max="35" android:progress="14" />
+                            <TextView android:id="@+id/tv_sound_label" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="Âm thanh kính: 35%" android:textSize="13sp" android:textStyle="bold" />
+                            <SeekBar android:id="@+id/sb_sound_volume" android:layout_width="match_parent" android:layout_height="wrap_content" android:max="100" android:progress="35" />
+                        </com.example.coloros17ime.ui.theme.BentoTile>
+                        <com.example.coloros17ime.ui.theme.BentoTile android:id="@+id/tile_wall" android:layout_width="match_parent" android:layout_height="wrap_content" android:title="Ảnh nền" android:icon="@drawable/ic_t_image" android:summary="Ảnh của bạn phía sau phím" android:color="@color/tile_teal">
+                            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:orientation="horizontal">
+                                <Button android:id="@+id/btn_pick_wallpaper" android:layout_width="0dp" android:layout_height="46dp" android:layout_marginEnd="4dp" android:layout_weight="1.35" android:background="@drawable/key_special_light" android:text="Chọn ảnh nền kính mờ" android:textAllCaps="false" android:textSize="12.5sp" />
+                                <Button android:id="@+id/btn_clear_wallpaper" android:layout_width="0dp" android:layout_height="46dp" android:layout_marginStart="4dp" android:layout_weight="0.85" android:background="@drawable/key_special_light" android:text="Xóa ảnh" android:textAllCaps="false" android:textSize="12.5sp" />
+                            </LinearLayout>
+                        </com.example.coloros17ime.ui.theme.BentoTile>
+                        <EditText android:id="@+id/et_live_preview_appearance" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="0dp" android:background="@drawable/key_special_light" android:hint="Chạm vào đây để mở bàn phím xem kính mờ thay đổi trực tiếp..." android:minHeight="44dp" android:padding="10dp" android:textSize="13sp" />
+                    </com.example.coloros17ime.ui.theme.BentoLayout>
+                    <com.example.coloros17ime.ui.theme.BentoLayout android:id="@+id/page_typing" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone" android:clipChildren="false">
+                        <com.example.coloros17ime.ui.theme.BentoTile android:id="@+id/tile_viet" android:layout_width="match_parent" android:layout_height="wrap_content" android:title="Tiếng Việt" android:icon="@drawable/ic_t_viet" android:color="@color/tile_rose">
+                            <com.example.coloros17ime.ui.theme.LiquidSwitch android:id="@+id/sw_new_style_tone" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="Bỏ dấu kiểu mới (hoà, khoẻ, thuý)" android:textSize="13.5sp" android:minHeight="48dp" />
+                            <com.example.coloros17ime.ui.theme.LiquidSwitch android:id="@+id/sw_telex_extended" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Telex mở rộng (w thành ư, [ thành ơ)" android:textSize="13.5sp" android:minHeight="48dp" />
+                            <com.example.coloros17ime.ui.theme.LiquidSwitch android:id="@+id/sw_auto_restore_en" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Tự nhả từ tiếng Anh (screen, coloros)" android:textSize="13.5sp" android:minHeight="48dp" />
+                        </com.example.coloros17ime.ui.theme.BentoTile>
+                        <com.example.coloros17ime.ui.theme.BentoTile android:id="@+id/tile_lang" android:layout_width="match_parent" android:layout_height="wrap_content" android:title="Song ngữ" android:icon="@drawable/ic_t_lang" android:color="@color/tile_blue">
+                            <com.example.coloros17ime.ui.theme.LiquidSwitch android:id="@+id/sw_dual_language" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Gợi ý Việt và Anh cùng lúc" android:textSize="13.5sp" android:minHeight="48dp" />
+                            <com.example.coloros17ime.ui.theme.LiquidSwitch android:id="@+id/sw_per_app_lang" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Nhớ ngôn ngữ theo từng app" android:textSize="13.5sp" android:minHeight="48dp" />
+                        </com.example.coloros17ime.ui.theme.BentoTile>
+                        <com.example.coloros17ime.ui.theme.BentoTile android:id="@+id/tile_smart" android:layout_width="match_parent" android:layout_height="wrap_content" android:title="Gõ thông minh" android:icon="@drawable/ic_t_smart" android:color="@color/tile_violet">
+                            <com.example.coloros17ime.ui.theme.LiquidSwitch android:id="@+id/sw_glide_typing" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Gõ lướt, có vệt sáng" android:textSize="13.5sp" android:minHeight="48dp" />
+                            <com.example.coloros17ime.ui.theme.LiquidSwitch android:id="@+id/sw_inline_calc" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Tính ngay khi gõ (125000*3=)" android:textSize="13.5sp" android:minHeight="48dp" />
+                            <com.example.coloros17ime.ui.theme.LiquidSwitch android:id="@+id/sw_clipboard_suggestion" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Gợi ý đoạn vừa sao chép" android:textSize="13.5sp" android:minHeight="48dp" />
+                        </com.example.coloros17ime.ui.theme.BentoTile>
+                        <com.example.coloros17ime.ui.theme.BentoTile android:id="@+id/tile_fix" android:layout_width="match_parent" android:layout_height="wrap_content" android:title="Sửa lỗi gõ" android:icon="@drawable/ic_t_fix" android:color="@color/tile_teal">
+                            <com.example.coloros17ime.ui.theme.LiquidSwitch android:id="@+id/sw_dynamic_hitbox" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Nới vùng chạm, đỡ trượt phím" android:textSize="13.5sp" android:minHeight="48dp" />
+                            <com.example.coloros17ime.ui.theme.LiquidSwitch android:id="@+id/sw_recompose_backspace" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Sửa lại dấu từ trước khi bấm Xóa" android:textSize="13.5sp" android:minHeight="48dp" />
+                            <com.example.coloros17ime.ui.theme.LiquidSwitch android:id="@+id/sw_autocorrect_space" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Tự sửa lỗi trượt khi bấm Space" android:textSize="13.5sp" android:minHeight="48dp" />
+                        </com.example.coloros17ime.ui.theme.BentoTile>
+                        <com.example.coloros17ime.ui.theme.BentoTile android:id="@+id/tile_rows" android:layout_width="match_parent" android:layout_height="wrap_content" android:title="Hàng phím" android:icon="@drawable/ic_t_rows" android:color="@color/tile_blue">
+                            <com.example.coloros17ime.ui.theme.LiquidSwitch android:id="@+id/sw_number_row" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="Hàng số trên cùng" android:textSize="13.5sp" android:minHeight="48dp" />
+                            <com.example.coloros17ime.ui.theme.LiquidSwitch android:id="@+id/sw_quick_action_row" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Hàng ký tự và lệnh nhanh" android:textSize="13.5sp" android:minHeight="48dp" />
+                            <com.example.coloros17ime.ui.theme.LiquidSwitch android:id="@+id/sw_landscape_number_row" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Hàng số khi xoay ngang" android:textSize="13.5sp" android:minHeight="48dp" />
+                            <com.example.coloros17ime.ui.theme.LiquidSwitch android:id="@+id/sw_landscape_split" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Tách đôi khi xoay ngang" android:textSize="13.5sp" android:minHeight="48dp" />
+                        </com.example.coloros17ime.ui.theme.BentoTile>
+                        <com.example.coloros17ime.ui.theme.BentoTile android:id="@+id/tile_keys" android:layout_width="match_parent" android:layout_height="wrap_content" android:title="Mặt phím" android:icon="@drawable/ic_t_key" android:color="@color/tile_gold">
+                            <com.example.coloros17ime.ui.theme.LiquidSwitch android:id="@+id/sw_sub_hints" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Ký tự phụ ở góc phím" android:textSize="13.5sp" android:minHeight="48dp" />
+                            <com.example.coloros17ime.ui.theme.LiquidSwitch android:id="@+id/sw_flick_up_hint" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Vuốt lên để gõ ký tự phụ" android:textSize="13.5sp" android:minHeight="48dp" />
+                            <com.example.coloros17ime.ui.theme.LiquidSwitch android:id="@+id/sw_key_preview" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Bong bóng khi chạm phím" android:textSize="13.5sp" android:minHeight="48dp" />
+                            <TextView android:id="@+id/tv_longpress_label" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="Độ trễ nhấn giữ phím: 300 ms" android:textSize="13sp" android:textStyle="bold" />
+                            <SeekBar android:id="@+id/sb_longpress_delay" android:layout_width="match_parent" android:layout_height="wrap_content" android:max="27" android:progress="12" />
+                        </com.example.coloros17ime.ui.theme.BentoTile>
+                        <com.example.coloros17ime.ui.theme.BentoTile android:id="@+id/tile_auto" android:layout_width="match_parent" android:layout_height="wrap_content" android:title="Tự động" android:icon="@drawable/ic_t_auto" android:color="@color/tile_gold">
+                            <com.example.coloros17ime.ui.theme.LiquidSwitch android:id="@+id/sw_auto_cap" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Viết hoa đầu câu" android:textSize="13.5sp" android:minHeight="48dp" />
+                            <com.example.coloros17ime.ui.theme.LiquidSwitch android:id="@+id/sw_double_space" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Hai lần Space thành dấu chấm" android:textSize="13.5sp" android:minHeight="48dp" />
+                            <com.example.coloros17ime.ui.theme.LiquidSwitch android:id="@+id/sw_auto_abc_space" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Space ở bảng ?123 tự về ABC" android:textSize="13.5sp" android:minHeight="48dp" />
+                        </com.example.coloros17ime.ui.theme.BentoTile>
+                        <com.example.coloros17ime.ui.theme.BentoTile android:id="@+id/tile_private" android:layout_width="match_parent" android:layout_height="wrap_content" android:title="Ẩn danh" android:icon="@drawable/ic_t_private" android:color="@color/tile_rose">
+                            <com.example.coloros17ime.ui.theme.LiquidSwitch android:id="@+id/sw_incognito_mode" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Không học từ và không lưu clipboard" android:textSize="13.5sp" android:minHeight="48dp" />
+                        </com.example.coloros17ime.ui.theme.BentoTile>
+                    </com.example.coloros17ime.ui.theme.BentoLayout>
+                    <com.example.coloros17ime.ui.theme.BentoLayout android:id="@+id/page_tools" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone" android:clipChildren="false">
+                        <com.example.coloros17ime.ui.theme.BentoTile android:id="@+id/tile_update" android:layout_width="match_parent" android:layout_height="wrap_content" android:title="Tự cập nhật" android:icon="@drawable/ic_t_update" android:color="@color/tile_teal">
+                            <com.example.coloros17ime.ui.theme.LiquidSwitch android:id="@+id/sw_auto_update" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Tự cập nhật trong nền" android:textSize="13.5sp" android:minHeight="48dp" />
+                            <TextView android:id="@+id/tv_updater_version" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="v18.0.0 · Đã ký cố định — giữ nguyên 100% cài đặt" android:textSize="12sp" />
+                            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:orientation="horizontal">
+                                <Button android:id="@+id/btn_check_github_update" android:layout_width="0dp" android:layout_height="46dp" android:layout_marginEnd="4dp" android:layout_weight="1" android:background="@drawable/key_enter" android:text="Cập nhật ngay" android:textAllCaps="false" android:textColor="#FFFFFF" android:textSize="12.5sp" android:textStyle="bold" />
+                                <Button android:id="@+id/btn_install_local_apk" android:layout_width="0dp" android:layout_height="46dp" android:layout_marginStart="4dp" android:layout_weight="1" android:background="@drawable/key_special_light" android:text="Cài từ file" android:textAllCaps="false" android:textSize="12.5sp" />
+                            </LinearLayout>
+                        </com.example.coloros17ime.ui.theme.BentoTile>
+                        <com.example.coloros17ime.ui.theme.BentoTile android:id="@+id/tile_short" android:layout_width="match_parent" android:layout_height="wrap_content" android:title="Gõ tắt, mẫu câu" android:icon="@drawable/ic_t_short" android:color="@color/tile_blue">
+                            <EditText android:id="@+id/et_shortcuts" android:layout_width="match_parent" android:layout_height="84dp" android:layout_marginTop="8dp" android:background="@drawable/key_special_light" android:gravity="top|start" android:hint="Gõ tắt (vd: @@=tenban@gmail.com)" android:inputType="textMultiLine" android:padding="10dp" android:textSize="13sp" />
+                            <TextView android:id="@+id/tv_quick_phrases_label" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="Mẫu câu nhanh (Tab ⚡ Mẫu câu):" android:textSize="12.5sp" android:textStyle="bold" />
+                            <EditText android:id="@+id/et_quick_phrases" android:layout_width="match_parent" android:layout_height="84dp" android:layout_marginTop="5dp" android:background="@drawable/key_special_light" android:gravity="top|start" android:hint="Mỗi dòng 1 mẫu câu (STK, địa chỉ, lời chào...)" android:inputType="textMultiLine" android:padding="10dp" android:textSize="13sp" />
+                            <Button android:id="@+id/btn_save_shortcuts" android:layout_width="match_parent" android:layout_height="46dp" android:layout_marginTop="8dp" android:background="@drawable/key_special_light" android:text="Lưu gõ tắt &amp; Mẫu câu" android:textAllCaps="false" android:textSize="13sp" />
+                        </com.example.coloros17ime.ui.theme.BentoTile>
+                        <com.example.coloros17ime.ui.theme.BentoTile android:id="@+id/tile_ai" android:layout_width="match_parent" android:layout_height="wrap_content" android:title="AI và dịch" android:icon="@drawable/ic_t_ai" android:color="@color/tile_violet">
+                            <com.example.coloros17ime.ui.theme.LiquidSwitch android:id="@+id/sw_ai_auto_style" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="AI tự nhận diện câu &amp; chọn văn phong tối ưu" android:textSize="13sp" android:minHeight="48dp" />
+                            <com.example.coloros17ime.ui.theme.LiquidSwitch android:id="@+id/sw_ai_gemini_translate" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Dùng Gemini AI dịch mượt hơn (khi có API Key)" android:textSize="13sp" android:minHeight="48dp" />
+                            <TextView android:id="@+id/tv_gemini_key_label" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="Khóa Gemini API (để trống vẫn dịch ngoại tuyến được)" android:textSize="12sp" android:textStyle="bold" />
+                            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="5dp" android:orientation="horizontal">
+                                <EditText android:id="@+id/et_gemini_key" android:layout_width="0dp" android:layout_height="46dp" android:layout_marginEnd="6dp" android:layout_weight="1" android:background="@drawable/key_special_light" android:hint="AIza... (không bắt buộc)" android:inputType="textPassword" android:paddingStart="10dp" android:paddingEnd="10dp" android:singleLine="true" android:textSize="13sp" />
+                                <Button android:id="@+id/btn_save_gemini_key" android:layout_width="wrap_content" android:layout_height="46dp" android:background="@drawable/key_special_light" android:text="Lưu" android:textAllCaps="false" android:textSize="12.5sp" />
+                            </LinearLayout>
+                        </com.example.coloros17ime.ui.theme.BentoTile>
+                        <com.example.coloros17ime.ui.theme.BentoTile android:id="@+id/tile_data" android:layout_width="match_parent" android:layout_height="wrap_content" android:title="Sao lưu" android:icon="@drawable/ic_t_data" android:summary="Xuất và nhập cấu hình" android:color="@color/tile_gold">
+                            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:orientation="horizontal">
+                                <Button android:id="@+id/btn_export_json" android:layout_width="0dp" android:layout_height="46dp" android:layout_marginEnd="4dp" android:layout_weight="1" android:background="@drawable/key_special_light" android:text="Xuất JSON" android:textAllCaps="false" android:textSize="12.5sp" />
+                                <Button android:id="@+id/btn_import_json" android:layout_width="0dp" android:layout_height="46dp" android:layout_marginStart="4dp" android:layout_weight="1" android:background="@drawable/key_special_light" android:text="Nhập JSON" android:textAllCaps="false" android:textSize="12.5sp" />
+                            </LinearLayout>
+                        </com.example.coloros17ime.ui.theme.BentoTile>
+                    </com.example.coloros17ime.ui.theme.BentoLayout>
+                </LinearLayout>
+            </com.example.coloros17ime.ui.theme.TopFadeScrollView>
         </LinearLayout>
-
-        <!-- Clean 4-Tab Glass Segmented Navigation -->
-        <LinearLayout
-            android:id="@+id/tab_bar_container"
-            android:layout_width="match_parent"
-            android:layout_height="38dp"
-            android:layout_marginTop="10dp"
-            android:background="@drawable/glass_card_light"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:padding="3dp">
-
-            <TextView
-                android:id="@+id/tab_home"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:gravity="center"
-                android:text="Tổng quan"
-                android:textSize="12.5sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/tab_appearance"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:gravity="center"
-                android:text="Giao diện"
-                android:textSize="12.5sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/tab_typing"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:gravity="center"
-                android:text="Bộ gõ"
-                android:textSize="12.5sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/tab_tools"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:gravity="center"
-                android:text="Tiện ích"
-                android:textSize="12.5sp"
-                android:textStyle="bold" />
-        </LinearLayout>
-    </LinearLayout>
-
-    <!-- Scrollable Active Tab Content -->
-    <ScrollView
-        android:id="@+id/settings_scroll"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:clipToPadding="true"
-        android:paddingStart="16dp"
-        android:paddingTop="8dp"
-        android:paddingEnd="16dp"
-        android:paddingBottom="16dp">
-
-        <LinearLayout
-            android:id="@+id/settings_container"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical">
-
-            <!-- ================= TAB 1: TỔNG QUAN ================= -->
-            <LinearLayout
-                android:id="@+id/page_home"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical">
-
-                <!-- Quick Setup Card -->
-                <LinearLayout
-                    android:id="@+id/card_setup"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:background="@drawable/glass_card_light"
-                    android:orientation="vertical"
-                    android:padding="14dp">
-
-                    <TextView
-                        android:id="@+id/tv_ime_state_badge"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:background="@drawable/glass_chip_smart"
-                        android:padding="10dp"
-                        android:text="● Trạng thái bàn phím: Đang kiểm tra..."
-                        android:textSize="12.5sp"
-                        android:textStyle="bold" />
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="10dp"
-                        android:orientation="horizontal">
-
-                        <Button
-                            android:id="@+id/btn_enable_ime"
-                            android:layout_width="0dp"
-                            android:layout_height="42dp"
-                            android:layout_marginEnd="4dp"
-                            android:layout_weight="1"
-                            android:background="@drawable/key_special_light"
-                            android:text="1. Bật IME"
-                            android:textAllCaps="false"
-                            android:textSize="13sp" />
-
-                        <Button
-                            android:id="@+id/btn_choose_ime"
-                            android:layout_width="0dp"
-                            android:layout_height="42dp"
-                            android:layout_marginStart="4dp"
-                            android:layout_weight="1"
-                            android:background="@drawable/key_enter"
-                            android:text="2. Chọn mặc định"
-                            android:textAllCaps="false"
-                            android:textColor="#FFFFFF"
-                            android:textSize="13sp"
-                            android:textStyle="bold" />
-                    </LinearLayout>
-
-                    <Button
-                        android:id="@+id/btn_grant_mic"
-                        android:layout_width="match_parent"
-                        android:layout_height="40dp"
-                        android:layout_marginTop="8dp"
-                        android:background="@drawable/key_special_light"
-                        android:text="3. Cấp quyền Micro để nói trực tiếp"
-                        android:textAllCaps="false"
-                        android:textSize="12.5sp" />
-                </LinearLayout>
-
-                <!-- Immediate Realtime Sandbox Card (Right on Home Tab!) -->
-                <LinearLayout
-                    android:id="@+id/card_sandbox"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:background="@drawable/glass_card_light"
-                    android:orientation="vertical"
-                    android:padding="14dp">
-
-                    <TextView
-                        android:id="@+id/tv_sandbox_label"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Gõ thử trực tiếp (Realtime Sandbox)"
-                        android:textSize="14.5sp"
-                        android:textStyle="bold" />
-
-                    <EditText
-                        android:id="@+id/et_test_area"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:background="@drawable/key_special_light"
-                        android:gravity="top|start"
-                        android:hint="Thử gõ 'coloros17', '125000*3=', 'homnay', bấm nút ✨ AI hoặc lướt ngón tay..."
-                        android:minHeight="74dp"
-                        android:padding="11dp"
-                        android:textSize="14sp" />
-
-                    <EditText
-                        android:id="@+id/et_test_number"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:background="@drawable/key_special_light"
-                        android:hint="Chạm vào đây để thử Bàn phím số 3×4 (Numpad)"
-                        android:inputType="number"
-                        android:minHeight="44dp"
-                        android:padding="10dp"
-                        android:textSize="13.5sp" />
-                </LinearLayout>
-
-                <!-- Compact Typing Insights Card -->
-                <LinearLayout
-                    android:id="@+id/card_insights"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:layout_marginBottom="12dp"
-                    android:background="@drawable/glass_card_light"
-                    android:orientation="vertical"
-                    android:padding="14dp">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal">
-
-                        <TextView
-                            android:id="@+id/tv_insights_title"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:text="Thống kê tốc độ gõ"
-                            android:textSize="14.5sp"
-                            android:textStyle="bold" />
-
-                        <Button
-                            android:id="@+id/btn_reset_insights"
-                            android:layout_width="wrap_content"
-                            android:layout_height="32dp"
-                            android:background="@drawable/key_special_light"
-                            android:paddingStart="10dp"
-                            android:paddingEnd="10dp"
-                            android:text="Đặt lại"
-                            android:textAllCaps="false"
-                            android:textSize="11.5sp" />
-                    </LinearLayout>
-
-                    <TextView
-                        android:id="@+id/tv_insights_summary"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:background="@drawable/glass_chip_smart"
-                        android:padding="10dp"
-                        android:text="⚡ TB: 0 WPM · Cao nhất: 0 WPM&#10;📝 Tổng từ: 0 · Phím bấm: 0 · Gõ lướt: 0"
-                        android:textSize="12.5sp"
-                        android:textStyle="bold" />
-                </LinearLayout>
-            </LinearLayout>
-
-            <!-- ================= TAB 2: GIAO DIỆN KÍNH MỜ ================= -->
-            <LinearLayout
-                android:id="@+id/page_appearance"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:visibility="gone">
-
-                <!-- Theme, Presets, Fonts & Wallpaper Card -->
-                <LinearLayout
-                    android:id="@+id/card_theme"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:background="@drawable/glass_card_light"
-                    android:orientation="vertical"
-                    android:padding="14dp">
-
-                    <TextView
-                        android:id="@+id/tv_theme_title"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Chất liệu Kính mờ ColorOS 17"
-                        android:textSize="14.5sp"
-                        android:textStyle="bold" />
-
-                    <RadioGroup
-                        android:id="@+id/rg_theme_mode"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="6dp"
-                        android:orientation="horizontal">
-
-                        <RadioButton
-                            android:id="@+id/rb_theme_auto"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:text="Tự động"
-                            android:textSize="13sp" />
-
-                        <RadioButton
-                            android:id="@+id/rb_theme_light"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:text="Kính sáng"
-                            android:textSize="13sp" />
-
-                        <RadioButton
-                            android:id="@+id/rb_theme_dark"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:text="Kính tối"
-                            android:textSize="13sp" />
-                    </RadioGroup>
-
-                    <TextView
-                        android:id="@+id/tv_preset_label"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:text="Bộ màu kính (Preset)"
-                        android:textSize="13sp"
-                        android:textStyle="bold" />
-
-                    <HorizontalScrollView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="5dp"
-                        android:scrollbars="none">
-
-                        <LinearLayout
-                            android:id="@+id/preset_chip_row"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:orientation="horizontal">
-
-                            <Button
-                                android:id="@+id/btn_preset_default"
-                                android:layout_width="wrap_content"
-                                android:layout_height="34dp"
-                                android:layout_marginEnd="6dp"
-                                android:paddingStart="11dp"
-                                android:paddingEnd="11dp"
-                                android:text="Mặc định"
-                                android:textAllCaps="false"
-                                android:textSize="12sp" />
-
-                            <Button
-                                android:id="@+id/btn_preset_porcelain"
-                                android:layout_width="wrap_content"
-                                android:layout_height="34dp"
-                                android:layout_marginEnd="6dp"
-                                android:paddingStart="11dp"
-                                android:paddingEnd="11dp"
-                                android:text="Porcelain Ice"
-                                android:textAllCaps="false"
-                                android:textSize="12sp" />
-
-                            <Button
-                                android:id="@+id/btn_preset_glacier"
-                                android:layout_width="wrap_content"
-                                android:layout_height="34dp"
-                                android:layout_marginEnd="6dp"
-                                android:paddingStart="11dp"
-                                android:paddingEnd="11dp"
-                                android:text="Glacier Blue"
-                                android:textAllCaps="false"
-                                android:textSize="12sp" />
-
-                            <Button
-                                android:id="@+id/btn_preset_obsidian"
-                                android:layout_width="wrap_content"
-                                android:layout_height="34dp"
-                                android:layout_marginEnd="6dp"
-                                android:paddingStart="11dp"
-                                android:paddingEnd="11dp"
-                                android:text="Obsidian Smoke"
-                                android:textAllCaps="false"
-                                android:textSize="12sp" />
-
-                            <Button
-                                android:id="@+id/btn_preset_aurora"
-                                android:layout_width="wrap_content"
-                                android:layout_height="34dp"
-                                android:paddingStart="11dp"
-                                android:paddingEnd="11dp"
-                                android:text="Aurora Lavender"
-                                android:textAllCaps="false"
-                                android:textSize="12sp" />
-                        </LinearLayout>
-                    </HorizontalScrollView>
-
-                    <TextView
-                        android:id="@+id/tv_font_style_label"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="10dp"
-                        android:text="Kiểu chữ mặt phím"
-                        android:textSize="13sp"
-                        android:textStyle="bold" />
-
-                    <HorizontalScrollView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="5dp"
-                        android:scrollbars="none">
-
-                        <LinearLayout
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:orientation="horizontal">
-
-                            <Button
-                                android:id="@+id/btn_font_sans"
-                                android:layout_width="wrap_content"
-                                android:layout_height="34dp"
-                                android:layout_marginEnd="6dp"
-                                android:paddingStart="11dp"
-                                android:paddingEnd="11dp"
-                                android:text="ColorOS Sans"
-                                android:textAllCaps="false"
-                                android:textSize="12sp" />
-
-                            <Button
-                                android:id="@+id/btn_font_rounded"
-                                android:layout_width="wrap_content"
-                                android:layout_height="34dp"
-                                android:layout_marginEnd="6dp"
-                                android:paddingStart="11dp"
-                                android:paddingEnd="11dp"
-                                android:text="Mảnh mượt"
-                                android:textAllCaps="false"
-                                android:textSize="12sp" />
-
-                            <Button
-                                android:id="@+id/btn_font_bold"
-                                android:layout_width="wrap_content"
-                                android:layout_height="34dp"
-                                android:layout_marginEnd="6dp"
-                                android:paddingStart="11dp"
-                                android:paddingEnd="11dp"
-                                android:text="Nét đậm"
-                                android:textAllCaps="false"
-                                android:textSize="12sp" />
-
-                            <Button
-                                android:id="@+id/btn_font_mono"
-                                android:layout_width="wrap_content"
-                                android:layout_height="34dp"
-                                android:paddingStart="11dp"
-                                android:paddingEnd="11dp"
-                                android:text="Monospace"
-                                android:textAllCaps="false"
-                                android:textSize="12sp" />
-                        </LinearLayout>
-                    </HorizontalScrollView>
-
-                    <TextView
-                        android:id="@+id/tv_accent_picker_label"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="10dp"
-                        android:text="Màu nhấn phím Enter / Shift (mặc định: Tối Graphite)"
-                        android:textSize="13sp"
-                        android:textStyle="bold" />
-
-                    <HorizontalScrollView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="6dp"
-                        android:scrollbars="none">
-
-                        <LinearLayout
-                            android:id="@+id/accent_swatch_row"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:gravity="center_vertical"
-                            android:orientation="horizontal" />
-                    </HorizontalScrollView>
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:orientation="horizontal">
-
-                        <EditText
-                            android:id="@+id/et_custom_accent_hex"
-                            android:layout_width="0dp"
-                            android:layout_height="38dp"
-                            android:layout_marginEnd="6dp"
-                            android:layout_weight="1"
-                            android:background="@drawable/key_special_light"
-                            android:hint="Mã màu Hex tùy ý (vd: #2B3548)"
-                            android:inputType="textNoSuggestions"
-                            android:paddingStart="10dp"
-                            android:paddingEnd="10dp"
-                            android:singleLine="true"
-                            android:textSize="12.5sp" />
-
-                        <Button
-                            android:id="@+id/btn_apply_custom_accent"
-                            android:layout_width="wrap_content"
-                            android:layout_height="38dp"
-                            android:background="@drawable/key_special_light"
-                            android:paddingStart="12dp"
-                            android:paddingEnd="12dp"
-                            android:text="Áp dụng"
-                            android:textAllCaps="false"
-                            android:textSize="12sp" />
-                    </LinearLayout>
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="10dp"
-                        android:orientation="horizontal">
-
-                        <Button
-                            android:id="@+id/btn_pick_wallpaper"
-                            android:layout_width="0dp"
-                            android:layout_height="40dp"
-                            android:layout_marginEnd="4dp"
-                            android:layout_weight="1.35"
-                            android:background="@drawable/key_special_light"
-                            android:text="Chọn ảnh nền kính mờ"
-                            android:textAllCaps="false"
-                            android:textSize="12.5sp" />
-
-                        <Button
-                            android:id="@+id/btn_clear_wallpaper"
-                            android:layout_width="0dp"
-                            android:layout_height="40dp"
-                            android:layout_marginStart="4dp"
-                            android:layout_weight="0.85"
-                            android:background="@drawable/key_special_light"
-                            android:text="Xóa ảnh"
-                            android:textAllCaps="false"
-                            android:textSize="12.5sp" />
-                    </LinearLayout>
-
-                    <Switch
-                        android:id="@+id/sw_dynamic_color"
-                        android:layout_width="match_parent"
-                        android:layout_height="40dp"
-                        android:layout_marginTop="4dp"
-                        android:text="Màu nhấn theo hình nền (Dynamic Color)"
-                        android:textSize="13.5sp" />
-                </LinearLayout>
-
-                <!-- Dimensions & Feedback Sliders Card -->
-                <LinearLayout
-                    android:id="@+id/card_sliders"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:background="@drawable/glass_card_light"
-                    android:orientation="vertical"
-                    android:padding="14dp">
-
-                    <TextView
-                        android:id="@+id/tv_sliders_title"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Kích thước, Độ mờ &amp; Phản hồi"
-                        android:textSize="14.5sp"
-                        android:textStyle="bold" />
-
-                    <!-- 1:1 Honest Live Preview (uses exact same LiquidGlassBackdropDrawable + FrostedGlassDrawable as the real IME) -->
-                    <FrameLayout
-                        android:id="@+id/glass_live_preview_box"
-                        android:layout_width="match_parent"
-                        android:layout_height="80dp"
-                        android:layout_marginTop="8dp"
-                        android:layout_marginBottom="4dp">
-
-                        <!-- Realistic sample underlying app content (like Facebook/Zalo) -->
-                        <LinearLayout
-                            android:id="@+id/glass_preview_bg_content"
-                            android:layout_width="match_parent"
-                            android:layout_height="match_parent"
-                            android:gravity="center_vertical"
-                            android:orientation="vertical"
-                            android:paddingStart="12dp"
-                            android:paddingEnd="12dp">
-
-                            <TextView
-                                android:id="@+id/glass_preview_sample_line1"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:singleLine="true"
-                                android:text="Tin nhắn mẫu · 1,500,000đ · Bình luận mới"
-                                android:textSize="12.5sp"
-                                android:textStyle="bold" />
-
-                            <TextView
-                                android:id="@+id/glass_preview_sample_line2"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="4dp"
-                                android:singleLine="true"
-                                android:text="Nội dung ứng dụng phía sau bàn phím (Facebook / Zalo)"
-                                android:textSize="12sp" />
-                        </LinearLayout>
-
-                        <!-- Layer 0: Exact same LiquidGlassBackdropDrawable as real IME -->
-                        <View
-                            android:id="@+id/glass_preview_backdrop"
-                            android:layout_width="match_parent"
-                            android:layout_height="match_parent" />
-
-                        <!-- Layer 1: Exact same FrostedGlassDrawable + sample glass keys -->
-                        <LinearLayout
-                            android:id="@+id/glass_preview_sheet"
-                            android:layout_width="match_parent"
-                            android:layout_height="match_parent"
-                            android:gravity="center"
-                            android:orientation="horizontal"
-                            android:padding="10dp">
-
-                            <TextView
-                                android:id="@+id/glass_preview_key_normal"
-                                android:layout_width="0dp"
-                                android:layout_height="40dp"
-                                android:layout_marginEnd="6dp"
-                                android:layout_weight="1"
-                                android:gravity="center"
-                                android:text="A"
-                                android:textSize="16sp"
-                                android:textStyle="bold" />
-
-                            <TextView
-                                android:id="@+id/glass_preview_key_space"
-                                android:layout_width="0dp"
-                                android:layout_height="40dp"
-                                android:layout_marginEnd="6dp"
-                                android:layout_weight="2.2"
-                                android:gravity="center"
-                                android:text="Tiếng Việt · Telex"
-                                android:textSize="12sp" />
-
-                            <TextView
-                                android:id="@+id/glass_preview_key_enter"
-                                android:layout_width="0dp"
-                                android:layout_height="40dp"
-                                android:layout_weight="1.15"
-                                android:gravity="center"
-                                android:text="Xong"
-                                android:textSize="13sp"
-                                android:textStyle="bold" />
-                        </LinearLayout>
-                    </FrameLayout>
-
-                    <TextView
-                        android:id="@+id/tv_blur_status_badge"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginBottom="4dp"
-                        android:text="● Chế độ kính mờ: Đang kiểm tra..."
-                        android:textSize="11.5sp" />
-
-                    <TextView
-                        android:id="@+id/tv_panel_opacity_label"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:text="Độ mờ nền bàn phím: 50%"
-                        android:textSize="13sp"
-                        android:textStyle="bold" />
-
-                    <SeekBar
-                        android:id="@+id/sb_panel_opacity"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:max="85"
-                        android:progress="40" />
-
-                    <TextView
-                        android:id="@+id/tv_opacity_label"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="6dp"
-                        android:text="Độ mờ mặt phím: 58%"
-                        android:textSize="13sp"
-                        android:textStyle="bold" />
-
-                    <SeekBar
-                        android:id="@+id/sb_key_opacity"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:max="80"
-                        android:progress="43" />
-
-                    <TextView
-                        android:id="@+id/tv_blur_label"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="6dp"
-                        android:text="Độ nhòe kính mờ (Glass Blur): 45"
-                        android:textSize="13sp"
-                        android:textStyle="bold" />
-
-                    <SeekBar
-                        android:id="@+id/sb_glass_blur"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:max="80"
-                        android:progress="45" />
-
-                    <Switch
-                        android:id="@+id/sw_legibility_guard"
-                        android:layout_width="match_parent"
-                        android:layout_height="40dp"
-                        android:layout_marginTop="4dp"
-                        android:text="Chống lẫn chữ của ứng dụng phía sau"
-                        android:textSize="13.5sp" />
-
-                    <TextView
-                        android:id="@+id/tv_border_glow_label"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="6dp"
-                        android:text="Độ sáng viền kính: 70%"
-                        android:textSize="13sp"
-                        android:textStyle="bold" />
-
-                    <SeekBar
-                        android:id="@+id/sb_border_glow"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:max="100"
-                        android:progress="70" />
-
-                    <TextView
-                        android:id="@+id/tv_height_label"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="6dp"
-                        android:text="Chiều cao phím: 46 dp"
-                        android:textSize="13sp"
-                        android:textStyle="bold" />
-
-                    <SeekBar
-                        android:id="@+id/sb_key_height"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:max="16"
-                        android:progress="6" />
-
-                    <TextView
-                        android:id="@+id/tv_corner_label"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="6dp"
-                        android:text="Bo góc phím: 13 dp"
-                        android:textSize="13sp"
-                        android:textStyle="bold" />
-
-                    <SeekBar
-                        android:id="@+id/sb_key_corner"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:max="12"
-                        android:progress="7" />
-
-                    <TextView
-                        android:id="@+id/tv_font_label"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="6dp"
-                        android:text="Cỡ chữ phím: 19 sp"
-                        android:textSize="13sp"
-                        android:textStyle="bold" />
-
-                    <SeekBar
-                        android:id="@+id/sb_key_font"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:max="8"
-                        android:progress="3" />
-
-                    <TextView
-                        android:id="@+id/tv_bottom_spacer_label"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="6dp"
-                        android:text="Đệm đáy: 42 dp"
-                        android:textSize="13sp"
-                        android:textStyle="bold" />
-
-                    <SeekBar
-                        android:id="@+id/sb_bottom_spacer"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:max="52"
-                        android:progress="30" />
-
-                    <TextView
-                        android:id="@+id/tv_landscape_height_label"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="6dp"
-                        android:text="Khi xoay ngang: cao tối đa 55% màn hình"
-                        android:textSize="13sp"
-                        android:textStyle="bold" />
-
-                    <SeekBar
-                        android:id="@+id/sb_landscape_height"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:max="25"
-                        android:progress="15" />
-
-                    <TextView
-                        android:id="@+id/tv_vibrate_label"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="6dp"
-                        android:text="Độ rung (Haptic): 14 ms"
-                        android:textSize="13sp"
-                        android:textStyle="bold" />
-
-                    <SeekBar
-                        android:id="@+id/sb_vibrate"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:max="35"
-                        android:progress="14" />
-
-                    <TextView
-                        android:id="@+id/tv_sound_label"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="6dp"
-                        android:text="Âm thanh kính: 35%"
-                        android:textSize="13sp"
-                        android:textStyle="bold" />
-
-                    <SeekBar
-                        android:id="@+id/sb_sound_volume"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:max="100"
-                        android:progress="35" />
-
-                    <EditText
-                        android:id="@+id/et_live_preview_appearance"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="10dp"
-                        android:background="@drawable/key_special_light"
-                        android:hint="Chạm vào đây để mở bàn phím xem kính mờ thay đổi trực tiếp..."
-                        android:minHeight="44dp"
-                        android:padding="10dp"
-                        android:textSize="13sp" />
-                </LinearLayout>
-            </LinearLayout>
-
-            <!-- ================= TAB 3: BỘ GÕ & CỬ CHỈ ================= -->
-            <LinearLayout
-                android:id="@+id/page_typing"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:visibility="gone">
-
-                <!-- Card A: Vietnamese & Smart AI Engine -->
-                <LinearLayout
-                    android:id="@+id/card_smart_typing"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:background="@drawable/glass_card_light"
-                    android:orientation="vertical"
-                    android:padding="14dp">
-
-                    <TextView
-                        android:id="@+id/tv_smart_typing_title"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Bộ gõ Việt &amp; Thông minh"
-                        android:textSize="14.5sp"
-                        android:textStyle="bold" />
-
-                    <Switch
-                        android:id="@+id/sw_new_style_tone"
-                        android:layout_width="match_parent"
-                        android:layout_height="40dp"
-                        android:layout_marginTop="4dp"
-                        android:text="Bỏ dấu kiểu mới (hoà / khoẻ / thuý)"
-                        android:textSize="13.5sp" />
-
-                    <Switch
-                        android:id="@+id/sw_telex_extended"
-                        android:layout_width="match_parent"
-                        android:layout_height="40dp"
-                        android:text="Telex mở rộng (w→ư, tw→tư, [→ơ, ]→ư)"
-                        android:textSize="13.5sp" />
-
-                    <Switch
-                        android:id="@+id/sw_auto_restore_en"
-                        android:layout_width="match_parent"
-                        android:layout_height="40dp"
-                        android:text="Tự nhả Tiếng Anh khi gõ Telex (screen, coloros...)"
-                        android:textSize="13.5sp" />
-
-                    <Switch
-                        android:id="@+id/sw_dual_language"
-                        android:layout_width="match_parent"
-                        android:layout_height="40dp"
-                        android:text="Gợi ý Song ngữ Việt–Anh đồng thời"
-                        android:textSize="13.5sp" />
-
-                    <Switch
-                        android:id="@+id/sw_glide_typing"
-                        android:layout_width="match_parent"
-                        android:layout_height="40dp"
-                        android:text="Gõ lướt (Glide Typing) kèm vệt sáng 120Hz"
-                        android:textSize="13.5sp" />
-
-                    <Switch
-                        android:id="@+id/sw_inline_calc"
-                        android:layout_width="match_parent"
-                        android:layout_height="40dp"
-                        android:text="Máy tính nội tuyến (125000*3=)"
-                        android:textSize="13.5sp" />
-
-                    <Switch
-                        android:id="@+id/sw_per_app_lang"
-                        android:layout_width="match_parent"
-                        android:layout_height="40dp"
-                        android:text="Tự nhớ ngôn ngữ gõ riêng theo từng app"
-                        android:textSize="13.5sp" />
-
-                    <Switch
-                        android:id="@+id/sw_dynamic_hitbox"
-                        android:layout_width="match_parent"
-                        android:layout_height="40dp"
-                        android:text="Nới vùng chạm ảo chống gõ trượt phím"
-                        android:textSize="13.5sp" />
-
-                    <Switch
-                        android:id="@+id/sw_clipboard_suggestion"
-                        android:layout_width="match_parent"
-                        android:layout_height="40dp"
-                        android:text="Gợi ý đoạn / câu vừa sao chép lên thanh gợi ý"
-                        android:textSize="13.5sp" />
-
-                    <Switch
-                        android:id="@+id/sw_recompose_backspace"
-                        android:layout_width="match_parent"
-                        android:layout_height="40dp"
-                        android:text="Sửa lại dấu từ trước khi bấm Xóa (⌫)"
-                        android:textSize="13.5sp" />
-
-                    <Switch
-                        android:id="@+id/sw_autocorrect_space"
-                        android:layout_width="match_parent"
-                        android:layout_height="40dp"
-                        android:text="Tự sửa lỗi gõ trượt nhẹ khi bấm Space (có Hoàn tác)"
-                        android:textSize="13.5sp" />
-                </LinearLayout>
-
-                <!-- Card B: Layout & Gestures -->
-                <LinearLayout
-                    android:id="@+id/card_gestures"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:layout_marginBottom="12dp"
-                    android:background="@drawable/glass_card_light"
-                    android:orientation="vertical"
-                    android:padding="14dp">
-
-                    <TextView
-                        android:id="@+id/tv_gestures_title"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Hiển thị phím, Cử chỉ &amp; Quyền riêng tư"
-                        android:textSize="14.5sp"
-                        android:textStyle="bold" />
-
-                    <Switch
-                        android:id="@+id/sw_number_row"
-                        android:layout_width="match_parent"
-                        android:layout_height="40dp"
-                        android:layout_marginTop="4dp"
-                        android:text="Hàng phím số trên cùng"
-                        android:textSize="13.5sp" />
-
-                    <Switch
-                        android:id="@+id/sw_landscape_number_row"
-                        android:layout_width="match_parent"
-                        android:layout_height="40dp"
-                        android:text="Hàng phím số khi xoay ngang"
-                        android:textSize="13.5sp" />
-
-                    <Switch
-                        android:id="@+id/sw_landscape_split"
-                        android:layout_width="match_parent"
-                        android:layout_height="40dp"
-                        android:text="Tách đôi bàn phím khi xoay ngang"
-                        android:textSize="13.5sp" />
-
-                    <Switch
-                        android:id="@+id/sw_quick_action_row"
-                        android:layout_width="match_parent"
-                        android:layout_height="40dp"
-                        android:text="Hàng ký tự &amp; lệnh nhanh"
-                        android:textSize="13.5sp" />
-
-                    <Switch
-                        android:id="@+id/sw_sub_hints"
-                        android:layout_width="match_parent"
-                        android:layout_height="40dp"
-                        android:text="Nhãn ký tự phụ góc phím (@ # đ ê...)"
-                        android:textSize="13.5sp" />
-
-                    <Switch
-                        android:id="@+id/sw_flick_up_hint"
-                        android:layout_width="match_parent"
-                        android:layout_height="40dp"
-                        android:text="Vuốt lên trên phím gõ nhanh ký tự phụ"
-                        android:textSize="13.5sp" />
-
-                    <Switch
-                        android:id="@+id/sw_key_preview"
-                        android:layout_width="match_parent"
-                        android:layout_height="40dp"
-                        android:text="Bong bóng kính nổi khi chạm phím"
-                        android:textSize="13.5sp" />
-
-                    <Switch
-                        android:id="@+id/sw_auto_cap"
-                        android:layout_width="match_parent"
-                        android:layout_height="40dp"
-                        android:text="Tự động viết hoa đầu câu"
-                        android:textSize="13.5sp" />
-
-                    <Switch
-                        android:id="@+id/sw_double_space"
-                        android:layout_width="match_parent"
-                        android:layout_height="40dp"
-                        android:text="Đúp phím Space thành dấu chấm (. )"
-                        android:textSize="13.5sp" />
-
-                    <Switch
-                        android:id="@+id/sw_auto_abc_space"
-                        android:layout_width="match_parent"
-                        android:layout_height="40dp"
-                        android:text="Space ở bảng ?123 tự về ABC"
-                        android:textSize="13.5sp" />
-
-                    <Switch
-                        android:id="@+id/sw_incognito_mode"
-                        android:layout_width="match_parent"
-                        android:layout_height="40dp"
-                        android:text="Chế độ Ẩn danh (không học từ &amp; Clipboard)"
-                        android:textSize="13.5sp" />
-
-                    <TextView
-                        android:id="@+id/tv_longpress_label"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:text="Độ trễ nhấn giữ phím: 300 ms"
-                        android:textSize="13sp"
-                        android:textStyle="bold" />
-
-                    <SeekBar
-                        android:id="@+id/sb_longpress_delay"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:max="27"
-                        android:progress="12" />
-                </LinearLayout>
-            </LinearLayout>
-
-            <!-- ================= TAB 4: TIỆN ÍCH & CẬP NHẬT ================= -->
-            <LinearLayout
-                android:id="@+id/page_tools"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:visibility="gone">
-
-                <!-- In-Place App Update Card (Top of Tools Tab) -->
-                <LinearLayout
-                    android:id="@+id/card_updater"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:background="@drawable/glass_card_light"
-                    android:orientation="vertical"
-                    android:padding="14dp">
-
-                    <TextView
-                        android:id="@+id/tv_updater_title"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Cập nhật ứng dụng (Không cần gỡ bản cũ)"
-                        android:textSize="14.5sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:id="@+id/tv_updater_version"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:text="v18.0.0 · Đã ký cố định — giữ nguyên 100% cài đặt"
-                        android:textSize="12sp" />
-
-                    <EditText
-                        android:id="@+id/et_github_repo"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:background="@drawable/key_special_light"
-                        android:hint="Repo GitHub (để trống: huuhuy1994/ColorOS17Keyboard)"
-                        android:inputType="textUri"
-                        android:padding="10dp"
-                        android:singleLine="true"
-                        android:textSize="13sp" />
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:orientation="horizontal">
-
-                        <Button
-                            android:id="@+id/btn_check_github_update"
-                            android:layout_width="0dp"
-                            android:layout_height="40dp"
-                            android:layout_marginEnd="4dp"
-                            android:layout_weight="1"
-                            android:background="@drawable/key_enter"
-                            android:text="Cập nhật GitHub"
-                            android:textAllCaps="false"
-                            android:textColor="#FFFFFF"
-                            android:textSize="12.5sp"
-                            android:textStyle="bold" />
-
-                        <Button
-                            android:id="@+id/btn_install_local_apk"
-                            android:layout_width="0dp"
-                            android:layout_height="40dp"
-                            android:layout_marginStart="4dp"
-                            android:layout_weight="1"
-                            android:background="@drawable/key_special_light"
-                            android:text="Cài đè file .APK"
-                            android:textAllCaps="false"
-                            android:textSize="12.5sp" />
-                    </LinearLayout>
-                </LinearLayout>
-
-                <!-- Shortcuts, Quick Phrases & AI Key Card -->
-                <LinearLayout
-                    android:id="@+id/card_dictionary"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:layout_marginBottom="12dp"
-                    android:background="@drawable/glass_card_light"
-                    android:orientation="vertical"
-                    android:padding="14dp">
-
-                    <TextView
-                        android:id="@+id/tv_shortcuts_title"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Gõ tắt, Mẫu câu &amp; Dữ liệu cá nhân"
-                        android:textSize="14.5sp"
-                        android:textStyle="bold" />
-
-                    <EditText
-                        android:id="@+id/et_shortcuts"
-                        android:layout_width="match_parent"
-                        android:layout_height="84dp"
-                        android:layout_marginTop="8dp"
-                        android:background="@drawable/key_special_light"
-                        android:gravity="top|start"
-                        android:hint="Gõ tắt (vd: @@=tenban@gmail.com)"
-                        android:inputType="textMultiLine"
-                        android:padding="10dp"
-                        android:textSize="13sp" />
-
-                    <TextView
-                        android:id="@+id/tv_quick_phrases_label"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:text="Mẫu câu nhanh (Tab ⚡ Mẫu câu):"
-                        android:textSize="12.5sp"
-                        android:textStyle="bold" />
-
-                    <EditText
-                        android:id="@+id/et_quick_phrases"
-                        android:layout_width="match_parent"
-                        android:layout_height="84dp"
-                        android:layout_marginTop="5dp"
-                        android:background="@drawable/key_special_light"
-                        android:gravity="top|start"
-                        android:hint="Mỗi dòng 1 mẫu câu (STK, địa chỉ, lời chào...)"
-                        android:inputType="textMultiLine"
-                        android:padding="10dp"
-                        android:textSize="13sp" />
-
-                    <Button
-                        android:id="@+id/btn_save_shortcuts"
-                        android:layout_width="match_parent"
-                        android:layout_height="40dp"
-                        android:layout_marginTop="8dp"
-                        android:background="@drawable/key_special_light"
-                        android:text="Lưu gõ tắt &amp; Mẫu câu"
-                        android:textAllCaps="false"
-                        android:textSize="13sp" />
-
-                    <Switch
-                        android:id="@+id/sw_ai_auto_style"
-                        android:layout_width="match_parent"
-                        android:layout_height="40dp"
-                        android:layout_marginTop="8dp"
-                        android:text="AI tự nhận diện câu &amp; chọn văn phong tối ưu"
-                        android:textSize="13sp" />
-
-                    <Switch
-                        android:id="@+id/sw_ai_gemini_translate"
-                        android:layout_width="match_parent"
-                        android:layout_height="40dp"
-                        android:text="Dùng Gemini AI dịch mượt hơn (khi có API Key)"
-                        android:textSize="13sp" />
-
-                    <TextView
-                        android:id="@+id/tv_gemini_key_label"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="12dp"
-                        android:text="Gemini API Key (Tùy chọn cho AI đám mây — để trống chạy AI ngoại tuyến):"
-                        android:textSize="12sp"
-                        android:textStyle="bold" />
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="5dp"
-                        android:orientation="horizontal">
-
-                        <EditText
-                            android:id="@+id/et_gemini_key"
-                            android:layout_width="0dp"
-                            android:layout_height="40dp"
-                            android:layout_marginEnd="6dp"
-                            android:layout_weight="1"
-                            android:background="@drawable/key_special_light"
-                            android:hint="AIza... (không bắt buộc)"
-                            android:inputType="textPassword"
-                            android:paddingStart="10dp"
-                            android:paddingEnd="10dp"
-                            android:singleLine="true"
-                            android:textSize="13sp" />
-
-                        <Button
-                            android:id="@+id/btn_save_gemini_key"
-                            android:layout_width="wrap_content"
-                            android:layout_height="40dp"
-                            android:background="@drawable/key_special_light"
-                            android:text="Lưu"
-                            android:textAllCaps="false"
-                            android:textSize="12.5sp" />
-                    </LinearLayout>
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="10dp"
-                        android:orientation="horizontal">
-
-                        <Button
-                            android:id="@+id/btn_export_json"
-                            android:layout_width="0dp"
-                            android:layout_height="40dp"
-                            android:layout_marginEnd="4dp"
-                            android:layout_weight="1"
-                            android:background="@drawable/key_special_light"
-                            android:text="Xuất JSON"
-                            android:textAllCaps="false"
-                            android:textSize="12.5sp" />
-
-                        <Button
-                            android:id="@+id/btn_import_json"
-                            android:layout_width="0dp"
-                            android:layout_height="40dp"
-                            android:layout_marginStart="4dp"
-                            android:layout_weight="1"
-                            android:background="@drawable/key_special_light"
-                            android:text="Nhập JSON"
-                            android:textAllCaps="false"
-                            android:textSize="12.5sp" />
-                    </LinearLayout>
-
-                    <Button
-                        android:id="@+id/btn_clear_learned"
-                        android:layout_width="match_parent"
-                        android:layout_height="40dp"
-                        android:layout_marginTop="8dp"
-                        android:background="@drawable/key_special_light"
-                        android:text="Xóa từ vựng &amp; thói quen ghép từ đã học"
-                        android:textAllCaps="false"
-                        android:textSize="12.5sp" />
-                </LinearLayout>
-            </LinearLayout>
-
-        </LinearLayout>
-    </ScrollView>
-</LinearLayout>
+    </com.example.coloros17ime.ui.theme.LiquidBackdrop>
+    <com.example.coloros17ime.ui.theme.LiquidDockView android:id="@+id/settings_dock" android:layout_width="match_parent" android:layout_height="62dp" android:layout_gravity="bottom" android:layout_marginStart="18dp" android:layout_marginEnd="18dp" />
+</FrameLayout>

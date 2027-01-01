@@ -9,6 +9,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import com.example.coloros17ime.R
 import com.example.coloros17ime.ui.theme.GlassPalette
+import com.example.coloros17ime.ui.theme.glassPill
 
 /**
  * Shares one fixed-height strip between the tools and the suggestions.
@@ -140,18 +141,8 @@ class SuggestionStripController(
     }
 
     fun applyTheme(palette: GlassPalette, density: Float) {
-        strip.background = GradientDrawable().apply {
-            shape = GradientDrawable.RECTANGLE
-            cornerRadius = 13f * density
-            setColor(palette.toolbarPillFill)
-            setStroke((1f * density).toInt().coerceAtLeast(1), palette.toolbarPillBorder)
-        }
-        toggleButton.background = GradientDrawable().apply {
-            shape = GradientDrawable.RECTANGLE
-            cornerRadius = 14f * density
-            setColor(palette.toolbarPillFill)
-            setStroke((0.9f * density).toInt().coerceAtLeast(1), palette.toolbarPillBorder)
-        }
+        strip.background = glassPill(palette.toolbarPillFill, palette.toolbarPillBorder, 15f * density, density)
+        toggleButton.background = glassPill(palette.toolbarPillFill, palette.toolbarPillBorder, 16f * density, density)
         toggleButton.setColorFilter(palette.textPrimary, PorterDuff.Mode.SRC_IN)
         leftCell.setTextColor(palette.textPrimary)
         rightCell.setTextColor(palette.textPrimary)

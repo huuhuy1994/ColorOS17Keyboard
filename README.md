@@ -27,10 +27,15 @@ Bàn phím Android gõ tiếng Việt (Telex, VNI, T9), chạy ngoại tuyến, 
 - Vuốt trái phím xoá để xoá từng từ, bấm một lần để lấy lại tất cả. Có Hoàn tác và Làm lại trong bảng điều hướng.
 - Phím riêng cho ô email, địa chỉ web, số điện thoại, ngày giờ.
 
-## Cài đặt
-1. Đẩy mã lên nhánh `main`. GitHub Actions chạy test, biên dịch và tạo bản phát hành `v18.0.x`.
-2. Tải APK trong mục Releases và cài đè. Cài đặt, từ đã học, gõ tắt và ảnh nền được giữ nguyên.
-3. Các lần sau: Cài đặt của bàn phím → Tiện ích → Cập nhật GitHub.
+## Build, phát hành và tự cập nhật
+
+Ứng dụng tự cập nhật, không cần tải và cài lại:
+
+1. Mỗi thay đổi mã trên `main` được GitHub Actions kiểm thử, ký và đăng thành một bản phát hành mới, kèm `update.json` (mã phiên bản, dung lượng, SHA-256). Chỉ sửa tệp `.md` thì không phát hành.
+2. Ứng dụng đọc `update.json` khoảng 6 giờ một lần, tự tải bản mới, đối chiếu SHA-256 và chữ ký rồi cài khi bạn không dùng tới. Dữ liệu giữ nguyên.
+3. Điều kiện: đã bật “Cho phép cài ứng dụng từ nguồn này” cho ứng dụng (hỏi một lần khi mở), và mọi bản đều ký cùng một khóa.
+
+Muốn tắt hoặc cập nhật ngay: ô “Tự cập nhật” trong phần cài đặt của ứng dụng. Mã nằm ở `AutoUpdate.java`, kịch bản phát hành ở `tools/phat-hanh.sh`.
 
 ## Kiểm thử
 `./gradlew testDebugUnitTest`

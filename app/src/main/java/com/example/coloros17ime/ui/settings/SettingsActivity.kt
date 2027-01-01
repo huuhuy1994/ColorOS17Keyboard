@@ -1,5 +1,19 @@
 package com.example.coloros17ime.ui.settings
 
+import com.example.coloros17ime.core.update.AutoUpdate
+import com.example.coloros17ime.ui.theme.BentoTile
+import com.example.coloros17ime.ui.theme.TileSkin
+import com.example.coloros17ime.ui.theme.liquidSegment
+import android.view.ViewGroup
+import com.example.coloros17ime.ui.theme.LiquidBackdrop
+import com.example.coloros17ime.ui.theme.LiquidDockView
+import com.example.coloros17ime.ui.theme.LiquidStyle
+import com.example.coloros17ime.ui.theme.LiquidSurfaceDrawable
+import com.example.coloros17ime.ui.theme.LiquidSwitch
+import com.example.coloros17ime.ui.theme.LiquidThumb
+import android.app.AlertDialog
+import android.graphics.drawable.InsetDrawable
+import com.example.coloros17ime.ui.theme.glassPill
 import android.Manifest
 import android.content.Context
 import android.content.Intent
@@ -22,7 +36,6 @@ import android.widget.RadioButton
 import android.widget.RadioGroup
 import android.widget.ScrollView
 import android.widget.SeekBar
-import android.widget.Switch
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
@@ -55,7 +68,7 @@ class SettingsActivity : AppCompatActivity() {
     private var isSyncingUi = false
     private val accentChipViews = ArrayList<TextView>(10)
 
-    private val tabIds = listOf(R.id.tab_home, R.id.tab_appearance, R.id.tab_typing, R.id.tab_tools)
+    private lateinit var dock: LiquidDockView
     private val pageIds = listOf(R.id.page_home, R.id.page_appearance, R.id.page_typing, R.id.page_tools)
 
     private val presetButtonIds = listOf(
@@ -153,9 +166,11 @@ class SettingsActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         WindowCompat.setDecorFitsSystemWindows(window, false)
-        setContentView(R.layout.activity_settings)
-
         prefs = KeyboardPrefs(this)
+        BentoTile.skin = { c -> TileSkin({ ContextCompat.getDrawable(c, R.drawable.glass_card_light)!! }, Color.BLACK, Color.DKGRAY, Color.parseColor("#1874F8"), false) }
+        setContentView(R.layout.activity_settings)
+        AutoUpdate.start(this)
+        window.decorView.postDelayed({ askAutoUpdate() }, 1800L)
         haptics = HapticFeedbackEngine(this)
         soundEngine = GlassSoundEngine()
         tvSmartStatus = findViewById(R.id.tv_smart_status)
@@ -165,10 +180,15 @@ class SettingsActivity : AppCompatActivity() {
         val d = resources.displayMetrics.density
         val padH = (16 * d).toInt()
         val padTopV = (10 * d).toInt()
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.settings_root)) { _, insets ->
+        dock = findViewById(R.id.settings_dock)
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.settings_frame)) { _, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.ime())
             topBar.setPadding(padH, bars.top + padTopV, padH, (8 * d).toInt())
-            settingsScroll.setPadding(padH, (8 * d).toInt(), padH, padH + bars.bottom)
+            // Đang gõ thì ẩn dock, nhường chỗ cho ô nhập và bàn phím
+            val typing = insets.isVisible(WindowInsetsCompat.Type.ime())
+            dock.visibility = if (typing) View.GONE else View.VISIBLE
+            settingsScroll.setPadding(padH, (8 * d).toInt(), padH, padH + bars.bottom + if (typing) 0 else (74 * d).toInt())
+            (dock.layoutParams as FrameLayout.LayoutParams).apply { bottomMargin = bars.bottom + (if (bars.bottom > 0) 6 * d else 12 * d).toInt(); dock.layoutParams = this }
             insets
         }
 
@@ -203,12 +223,36 @@ class SettingsActivity : AppCompatActivity() {
         super.onDestroy()
     }
 
+    private val typingTiles = mapOf(
+        R.id.tile_viet to listOf(R.id.sw_new_style_tone, R.id.sw_telex_extended, R.id.sw_auto_restore_en),
+        R.id.tile_lang to listOf(R.id.sw_dual_language, R.id.sw_per_app_lang),
+        R.id.tile_smart to listOf(R.id.sw_glide_typing, R.id.sw_inline_calc, R.id.sw_clipboard_suggestion),
+        R.id.tile_fix to listOf(R.id.sw_dynamic_hitbox, R.id.sw_recompose_backspace, R.id.sw_autocorrect_space),
+        R.id.tile_rows to listOf(R.id.sw_number_row, R.id.sw_quick_action_row, R.id.sw_landscape_number_row, R.id.sw_landscape_split),
+        R.id.tile_keys to listOf(R.id.sw_sub_hints, R.id.sw_flick_up_hint, R.id.sw_key_preview),
+        R.id.tile_auto to listOf(R.id.sw_auto_cap, R.id.sw_double_space, R.id.sw_auto_abc_space),
+        R.id.tile_private to listOf(R.id.sw_incognito_mode)
+    )
+    private val tabTitles = listOf("Bàn phím", "Giao diện", "Bộ gõ", "Tiện ích")
+
     private fun setupTabs() {
-        tabIds.forEachIndexed { idx, tabId ->
-            findViewById<TextView>(tabId).setOnClickListener {
-                selectTab(idx)
-            }
-        }
+        dock.source = findViewById<LiquidBackdrop>(R.id.settings_backdrop)
+        dock.setTabs(listOf(
+            R.drawable.ic_tab_home to "Tổng quan", R.drawable.ic_tab_look to "Giao diện",
+            R.drawable.ic_tab_typing to "Bộ gõ", R.drawable.vec_ic_tools to "Tiện ích"
+        ).map { (icon, label) -> LiquidDockView.Tab(label, ContextCompat.getDrawable(this, icon)) }, activeTabIndex)
+        dock.onSelect = ::selectTab
+        dock.onReselect = { settingsScroll.smoothScrollTo(0, 0) }
+    }
+
+    /**
+     * Màu nhấn cho màn hình cài đặt. Màu phím người dùng chọn có thể là xám hoặc gần đen (Graphite, Obsidian);
+     * dùng thẳng thì mục đang chọn và công tắc đang bật trông như bị tắt, nên các màu đó chuyển về xanh của ứng dụng.
+     */
+    private fun uiAccent(): Int {
+        val picked = GlassThemeEngine.resolvePrimaryAccentColor(this, prefs)
+        val hsv = FloatArray(3).also { Color.colorToHSV(picked, it) }
+        return if (hsv[1] < 0.45f || hsv[2] < 0.5f) Color.parseColor("#1874F8") else picked
     }
 
     private fun selectTab(index: Int) {
@@ -216,32 +260,25 @@ class SettingsActivity : AppCompatActivity() {
         pageIds.forEachIndexed { idx, pageId ->
             findViewById<View>(pageId).visibility = if (idx == activeTabIndex) View.VISIBLE else View.GONE
         }
+        findViewById<View>(R.id.preview_host).visibility = if (activeTabIndex == 1) View.VISIBLE else View.GONE
+        findViewById<TextView>(R.id.tv_top_bar_title).text = tabTitles[activeTabIndex]
         settingsScroll.scrollTo(0, 0)
         updateTabStyles(GlassThemeEngine.isDarkEffective(this, prefs))
     }
 
-    private fun updateTabStyles(dark: Boolean) {
-        val d = resources.displayMetrics.density
-        val activeColor = GlassThemeEngine.resolvePrimaryAccentColor(this, prefs)
-        val activeText = if (GlassColorMath.isLightColor(activeColor)) Color.parseColor("#111928") else Color.WHITE
-        val inactiveText = if (dark) Color.parseColor("#9FB0D2") else Color.parseColor("#4B5B78")
+    private var themeSegment: LiquidDockView? = null
 
-        tabIds.forEachIndexed { idx, tabId ->
-            val tv = findViewById<TextView>(tabId)
-            val selected = idx == activeTabIndex
-            if (selected) {
-                tv.background = GradientDrawable().apply {
-                    shape = GradientDrawable.RECTANGLE
-                    cornerRadius = 14f * d
-                    setColor(activeColor)
-                    setStroke((1f * d).toInt().coerceAtLeast(1), Color.argb(120, 255, 255, 255))
-                }
-                tv.setTextColor(activeText)
-            } else {
-                tv.background = null
-                tv.setTextColor(inactiveText)
-            }
+    private fun updateTabStyles(dark: Boolean) {
+        dock.select(activeTabIndex)
+        val accent = uiAccent()
+        // Đẩy sáng trên nền tối, đẩy đậm trên nền sáng để chữ nhỏ của mục đang chọn luôn rõ.
+        val ink = when {
+            dark && Color.luminance(accent) < 0.40f -> LiquidStyle.mix(accent, Color.WHITE, 0.45f)
+            !dark && Color.luminance(accent) > 0.22f -> LiquidStyle.mix(accent, Color.BLACK, 0.38f)
+            else -> accent
         }
+        themeSegment?.setStyle(LiquidStyle.of(dark, ink, if (dark) Color.WHITE else Color.parseColor("#141C2B")).inline())
+        dock.setStyle(LiquidStyle.of(dark, ink, if (dark) Color.WHITE else Color.parseColor("#141C2B"), accent))
     }
 
     private fun setupButtons() {
@@ -267,6 +304,15 @@ class SettingsActivity : AppCompatActivity() {
     }
 
     private fun setupThemeAndPresets() {
+        // Giọt kính trượt thay cho ba nút tròn; nhóm cũ vẫn giữ phần lưu lựa chọn
+        val modes = listOf(R.id.rb_theme_auto, R.id.rb_theme_light, R.id.rb_theme_dark)
+        findViewById<FrameLayout>(R.id.seg_theme).post {
+            val dark = GlassThemeEngine.isDarkEffective(this, prefs)
+            val now = modes.indexOfFirst { findViewById<RadioButton>(it).isChecked }.coerceAtLeast(0)
+            themeSegment = liquidSegment(this, listOf("Tự động", "Kính sáng", "Kính tối"), now, LiquidStyle.of(dark, uiAccent(), if (dark) Color.WHITE else Color.parseColor("#141C2B")), 46f, 14f) { i ->
+                findViewById<RadioButton>(modes[i]).isChecked = true
+            }.also { findViewById<FrameLayout>(R.id.seg_theme).addView(it) }
+        }
         val rgTheme = findViewById<RadioGroup>(R.id.rg_theme_mode)
         when (prefs.themeMode) {
             1 -> findViewById<RadioButton>(R.id.rb_theme_light).isChecked = true
@@ -305,7 +351,7 @@ class SettingsActivity : AppCompatActivity() {
                 if (GlassColorMath.parseHexColorOrNull(formatted) != null) {
                     isSyncingUi = true
                     prefs.useDynamicColor = false
-                    findViewById<Switch>(R.id.sw_dynamic_color).isChecked = false
+                    findViewById<LiquidSwitch>(R.id.sw_dynamic_color).isChecked = false
                     isSyncingUi = false
                     prefs.customAccentHex = formatted.uppercase()
                     prefs.accentPresetIndex = -1
@@ -328,7 +374,7 @@ class SettingsActivity : AppCompatActivity() {
      */
     private fun initAccentSwatchRowOnce() {
         val row = findViewById<LinearLayout>(R.id.accent_swatch_row)
-        val swDynamic = findViewById<Switch>(R.id.sw_dynamic_color)
+        val swDynamic = findViewById<LiquidSwitch>(R.id.sw_dynamic_color)
         val etHex = findViewById<EditText>(R.id.et_custom_accent_hex)
         val tvAccentLabel = findViewById<TextView>(R.id.tv_accent_picker_label)
         row.removeAllViews()
@@ -360,7 +406,7 @@ class SettingsActivity : AppCompatActivity() {
         }
     }
 
-    private fun selectAccentSwatch(idx: Int, swDynamic: Switch, etHex: EditText) {
+    private fun selectAccentSwatch(idx: Int, swDynamic: LiquidSwitch, etHex: EditText) {
         val swatch = GlassThemeEngine.accentSwatches.getOrNull(idx) ?: return
         isSyncingUi = true
         prefs.useDynamicColor = false
@@ -476,6 +522,8 @@ class SettingsActivity : AppCompatActivity() {
         onValue: (Int, Boolean) -> String
     ) {
         val sb = findViewById<SeekBar>(seekBarId)
+        sb.thumb = LiquidThumb(resources.displayMetrics.density)
+        sb.splitTrack = false
         val tv = findViewById<TextView>(labelId)
         sb.progress = initialProgress.coerceIn(0, sb.max)
         tv.text = onValue(sb.progress, false)
@@ -528,9 +576,9 @@ class SettingsActivity : AppCompatActivity() {
     }
 
     private fun bindSwitch(id: Int, initial: Boolean, onChange: (Boolean) -> Unit) {
-        findViewById<Switch>(id).apply {
+        findViewById<LiquidSwitch>(id).apply {
             isChecked = initial
-            setOnCheckedChangeListener { _, checked -> onChange(checked) }
+            setOnCheckedChangeListener { _, checked -> onChange(checked); refreshTileSummaries() }
         }
     }
 
@@ -560,46 +608,21 @@ class SettingsActivity : AppCompatActivity() {
     }
 
     private fun setupUpdaterAndInsights() {
-        val etRepo = findViewById<EditText>(R.id.et_github_repo)
         val tvVer = findViewById<TextView>(R.id.tv_updater_version)
         val etGemini = findViewById<EditText>(R.id.et_gemini_key)
-        etRepo.setText(prefs.githubUpdateRepo)
         etGemini.setText(prefs.geminiApiKey)
 
-        findViewById<Button>(R.id.btn_check_github_update).setOnClickListener {
-            prefs.githubUpdateRepo = etRepo.text.toString().trim()
-            val repo = prefs.githubUpdateRepo
-            etRepo.setText(repo)
-            if (!InAppUpdateManager.canRequestPackageInstalls(this)) {
-                Toast.makeText(this, "Vui lòng bật 'Cho phép từ nguồn này' để tự cài cập nhật", Toast.LENGTH_LONG).show()
-                InAppUpdateManager.openInstallPermissionSettings(this)
-                return@setOnClickListener
-            }
-            tvVer.text = "Đang kiểm tra bản mới trên GitHub ($repo)..."
-            InAppUpdateManager.checkGitHubRelease(this, repo) { res ->
-                res.onSuccess { info ->
-                    if (!info.isNewer) {
-                        val (curName, curCode) = InAppUpdateManager.getCurrentVersionInfo(this)
-                        tvVer.text = "✓ Bạn đang dùng bản mới nhất (v$curName · build $curCode)."
-                        Toast.makeText(this, "Đã là phiên bản mới nhất!", Toast.LENGTH_SHORT).show()
-                    } else {
-                        tvVer.text = "Tìm thấy ${info.tagName}! Đang tải ${info.apkName}..."
-                        InAppUpdateManager.downloadAndInstallApk(
-                            context = this,
-                            downloadUrl = info.apkDownloadUrl,
-                            onProgress = { pct -> tvVer.text = "Đang tải ${info.tagName}: $pct%" },
-                            onFinished = { dl ->
-                                dl.onSuccess {
-                                    tvVer.text = "✓ Đã tải ${info.tagName}. Chọn 'Cập nhật' để cài đè không mất dữ liệu!"
-                                }.onFailure { err ->
-                                    tvVer.text = "Lỗi tải bản cập nhật: ${err.message}"
-                                }
-                            }
-                        )
-                    }
-                }.onFailure { err ->
-                    tvVer.text = "Không kiểm tra được: ${err.message}"
-                }
+        findViewById<LiquidSwitch>(R.id.sw_auto_update).apply {
+            isChecked = AutoUpdate.enabled(this@SettingsActivity)
+            setOnCheckedChangeListener { _, on -> AutoUpdate.setEnabled(this@SettingsActivity, on); refreshUpdateTile() }
+        }
+        val btnNow = findViewById<Button>(R.id.btn_check_github_update)
+        btnNow.setOnClickListener {
+            if (!AutoUpdate.canInstall(this)) { AutoUpdate.openPermission(this); return@setOnClickListener }
+            btnNow.isEnabled = false
+            AutoUpdate.checkNow(this) { state, _, text ->
+                tvVer.text = text
+                if (state == AutoUpdate.LATEST || state == AutoUpdate.FAILED || state == AutoUpdate.NEED_PERMISSION) { btnNow.isEnabled = true; refreshUpdateTile() }
             }
         }
 
@@ -655,12 +678,53 @@ class SettingsActivity : AppCompatActivity() {
 
         val (verName, verCode) = InAppUpdateManager.getCurrentVersionInfo(this)
         findViewById<TextView>(R.id.tv_top_bar_version).text = "v$verName"
-        findViewById<TextView>(R.id.tv_updater_version).text =
-            "Phiên bản hiện tại: v$verName (build $verCode) · Ký cố định — cài đè giữ nguyên dữ liệu"
+        findViewById<TextView>(R.id.tv_updater_version).text = "Đang dùng bản $verName. Cài đặt, từ đã học và gõ tắt luôn được giữ nguyên."
+        refreshUpdateTile()
+        refreshTileSummaries()
 
         findViewById<TextView>(R.id.tv_insights_summary).text =
             "⚡ TB: ${prefs.averageWpm} WPM · Cao nhất: ${prefs.peakWpm} WPM\n" +
             "📝 Tổng từ: ${prefs.totalWordsTyped} · Phím bấm: ${prefs.totalKeystrokes} · Gõ lướt: ${prefs.totalGlideWords}"
+    }
+
+    private fun refreshUpdateTile() {
+        findViewById<BentoTile>(R.id.tile_update).summary = AutoUpdate.status(this)
+        findViewById<Button>(R.id.btn_check_github_update).text = if (AutoUpdate.canInstall(this)) "Cập nhật ngay" else "Cho phép cài"
+    }
+
+    /** Dòng phụ trên mỗi ô nói ngay đang bật gì, khỏi phải mở ra xem. */
+    private fun refreshTileSummaries() {
+        for ((tile, switches) in typingTiles) {
+            val on = switches.count { findViewById<LiquidSwitch>(it).isChecked }
+            findViewById<BentoTile>(tile).summary = if (switches.size == 1) (if (on == 1) "Đang bật" else "Đang tắt") else "Đang bật $on/${switches.size}"
+        }
+        findViewById<BentoTile>(R.id.tile_speed).summary = if (prefs.averageWpm > 0) "${prefs.averageWpm} từ mỗi phút" else "Chưa có số liệu"
+        findViewById<BentoTile>(R.id.tile_learned).summary = "${prefs.getLearnedWords().size} từ"
+        findViewById<BentoTile>(R.id.tile_short).summary = "${prefs.getShortcutMap().size} gõ tắt"
+        findViewById<BentoTile>(R.id.tile_ai).summary = if (prefs.geminiApiKey.isBlank()) "Dịch ngoại tuyến" else "Dùng Gemini"
+        findViewById<BentoTile>(R.id.tile_size).summary = "Cao ${prefs.keyHeightDp} dp, bo ${prefs.keyCornerDp}"
+    }
+
+    private fun askAutoUpdate() {
+        if (isFinishing || isDestroyed || !AutoUpdate.shouldAsk(this)) return
+        AutoUpdate.markAsked(this)
+        val dark = GlassThemeEngine.isDarkEffective(this, prefs)
+        val ink = Color.parseColor(if (dark) "#F3F6FF" else "#141C2B")
+        val dialog = AlertDialog.Builder(this, if (dark) android.R.style.Theme_DeviceDefault_Dialog_Alert else android.R.style.Theme_DeviceDefault_Light_Dialog_Alert)
+            .setTitle("Để bàn phím tự lên bản mới")
+            .setMessage("Bật “Cho phép cài ứng dụng từ nguồn này” một lần. Từ đó bàn phím tự tải và tự cài lúc bạn tắt màn hình, không mất dữ liệu.")
+            .setPositiveButton("Mở cài đặt") { _, _ -> AutoUpdate.openPermission(this) }.setNegativeButton("Để sau", null).create()
+        val d = resources.displayMetrics.density
+        val sheet = LiquidSurfaceDrawable(
+            Color.parseColor(if (dark) "#F22A3448" else "#FAFFFFFF"), Color.parseColor(if (dark) "#F21E2636" else "#F4EEF4FC"),
+            Color.argb(if (dark) 110 else 255, 255, 255, 255), Color.argb(if (dark) 24 else 90, 255, 255, 255), 28f * d, d, 0.9f
+        )
+        dialog.window?.setBackgroundDrawable(InsetDrawable(sheet, (22 * d).toInt()))
+        dialog.show()
+        dialog.findViewById<TextView>(android.R.id.message)?.setTextColor(LiquidStyle.alpha(ink, 0.78f))
+        listOf(AlertDialog.BUTTON_POSITIVE to uiAccent(), AlertDialog.BUTTON_NEGATIVE to ink).forEach { (which, color) ->
+            dialog.getButton(which)?.apply { isAllCaps = false; textSize = 15.5f; setTextColor(color) }
+        }
     }
 
     private fun applyLiquidGlassTheme() {
@@ -671,16 +735,13 @@ class SettingsActivity : AppCompatActivity() {
         }
 
         val bgColor = if (dark) Color.parseColor("#0B101D") else Color.parseColor("#E6EEF9")
-        findViewById<LinearLayout>(R.id.settings_root).setBackgroundColor(bgColor)
-        findViewById<LinearLayout>(R.id.settings_top_bar)
-            .setBackgroundColor(if (dark) Color.parseColor("#111829") else Color.parseColor("#EEF4FC"))
+        findViewById<LinearLayout>(R.id.settings_root).background = aurora(bgColor, dark)
+        findViewById<LinearLayout>(R.id.settings_top_bar).background = null
 
         val cardBg = if (dark) R.drawable.glass_card_dark else R.drawable.glass_card_light
-        listOf(
-            R.id.tab_bar_container, R.id.card_setup, R.id.card_sandbox, R.id.card_insights,
-            R.id.card_theme, R.id.card_sliders, R.id.card_smart_typing, R.id.card_gestures,
-            R.id.card_updater, R.id.card_dictionary
-        ).forEach { findViewById<LinearLayout>(it).setBackgroundResource(cardBg) }
+        listOf(R.id.card_setup, R.id.card_sandbox).forEach { findViewById<LinearLayout>(it).setBackgroundResource(cardBg) }
+        BentoTile.skin = { c -> TileSkin({ ContextCompat.getDrawable(c, cardBg)!! }, if (dark) Color.parseColor("#F3F6FF") else Color.parseColor("#141C2B"), if (dark) Color.parseColor("#9FB0D2") else Color.parseColor("#4B5B78"), uiAccent(), dark) }
+        pageIds.forEach { page -> findViewById<ViewGroup>(page).let { g -> for (i in 0 until g.childCount) (g.getChildAt(i) as? BentoTile)?.restyle() } }
 
         findViewById<ImageView>(R.id.img_hero_icon).setImageResource(R.mipmap.ic_launcher)
 
@@ -697,17 +758,18 @@ class SettingsActivity : AppCompatActivity() {
             .setTextColor(if (dark) Color.parseColor("#7CC4FF") else Color.parseColor("#0A56D0"))
 
         listOf(
-            R.id.tv_top_bar_title, R.id.tv_sandbox_label, R.id.tv_insights_title, R.id.tv_insights_summary,
-            R.id.tv_theme_title, R.id.tv_preset_label, R.id.tv_font_style_label, R.id.tv_sliders_title,
+            R.id.tv_top_bar_title, R.id.tv_sandbox_label, R.id.tv_insights_summary,
+            R.id.tv_preset_label, R.id.tv_font_style_label, 
             R.id.tv_accent_picker_label, R.id.tv_panel_opacity_label, R.id.tv_opacity_label, R.id.tv_blur_label, R.id.tv_border_glow_label, R.id.tv_height_label, R.id.tv_corner_label, R.id.tv_font_label,
             R.id.tv_bottom_spacer_label, R.id.tv_landscape_height_label, R.id.tv_vibrate_label, R.id.tv_sound_label,
-            R.id.tv_smart_typing_title, R.id.tv_gestures_title, R.id.tv_longpress_label,
-            R.id.tv_updater_title, R.id.tv_shortcuts_title, R.id.tv_quick_phrases_label, R.id.tv_gemini_key_label
+            R.id.tv_longpress_label,
+            R.id.tv_quick_phrases_label, R.id.tv_gemini_key_label
         ).forEach { findViewById<TextView>(it).setTextColor(primaryText) }
 
         listOf(R.id.rb_theme_auto, R.id.rb_theme_light, R.id.rb_theme_dark)
             .forEach { findViewById<RadioButton>(it).setTextColor(primaryText) }
 
+        val switchOn = uiAccent()
         listOf(
             R.id.sw_dynamic_color, R.id.sw_glide_typing, R.id.sw_dual_language,
             R.id.sw_inline_calc, R.id.sw_per_app_lang, R.id.sw_sub_hints, R.id.sw_flick_up_hint,
@@ -716,7 +778,12 @@ class SettingsActivity : AppCompatActivity() {
             R.id.sw_double_space, R.id.sw_auto_abc_space, R.id.sw_key_preview,
             R.id.sw_new_style_tone, R.id.sw_telex_extended, R.id.sw_auto_restore_en,
             R.id.sw_dynamic_hitbox, R.id.sw_clipboard_suggestion, R.id.sw_recompose_backspace, R.id.sw_autocorrect_space, R.id.sw_ai_auto_style, R.id.sw_ai_gemini_translate, R.id.sw_incognito_mode
-        ).forEach { findViewById<Switch>(it).setTextColor(primaryText) }
+        ).forEach { id ->
+            findViewById<LiquidSwitch>(id).apply {
+                setTextColor(primaryText)
+                setColors(if (dark) 0x806B7A8F.toInt() else 0x665A6E8C, switchOn)
+            }
+        }
 
         listOf(
             R.id.btn_enable_ime, R.id.btn_grant_mic, R.id.btn_reset_insights,
@@ -747,7 +814,7 @@ class SettingsActivity : AppCompatActivity() {
 
         listOf(
             R.id.et_test_area, R.id.et_test_number, R.id.et_live_preview_appearance, R.id.et_custom_accent_hex,
-            R.id.et_github_repo, R.id.et_shortcuts, R.id.et_quick_phrases, R.id.et_gemini_key
+            R.id.et_shortcuts, R.id.et_quick_phrases, R.id.et_gemini_key
         ).forEach { id ->
             findViewById<EditText>(id).apply {
                 setBackgroundResource(inputBg)
@@ -767,12 +834,7 @@ class SettingsActivity : AppCompatActivity() {
         val onAccent = if (GlassColorMath.isLightColor(activeAccent)) Color.parseColor("#111928") else Color.WHITE
         val d = resources.displayMetrics.density
         val makeActiveChipBg = {
-            GradientDrawable().apply {
-                shape = GradientDrawable.RECTANGLE
-                cornerRadius = 13f * d
-                setColor(activeAccent)
-                setStroke((1f * d).toInt().coerceAtLeast(1), Color.argb(130, 255, 255, 255))
-            }
+            glassPill(activeAccent, Color.argb(190, 255, 255, 255), 15f * d, d)
         }
         presetButtonIds.forEachIndexed { idx, btnId ->
             val selected = idx == prefs.glassPreset
@@ -790,6 +852,21 @@ class SettingsActivity : AppCompatActivity() {
         refreshAccentSwatchStates(dark)
         updateTabStyles(dark)
         updateGlassLivePreview()
+    }
+
+    /** Nền có hai quầng màu nhẹ để các tấm kính phía trên có cái mà bắt sáng. */
+    private fun aurora(base: Int, dark: Boolean): android.graphics.drawable.Drawable {
+        fun glow(c: Int, x: Float, y: Float) = android.graphics.drawable.GradientDrawable().apply {
+            gradientType = android.graphics.drawable.GradientDrawable.RADIAL_GRADIENT
+            gradientRadius = 420f * resources.displayMetrics.density
+            setGradientCenter(x, y)
+            colors = intArrayOf(c, c and 0xFFFFFF)
+        }
+        return android.graphics.drawable.LayerDrawable(arrayOf(
+            android.graphics.drawable.ColorDrawable(base),
+            glow(LiquidStyle.alpha(uiAccent(), if (dark) 0.30f else 0.20f), 0.05f, 0f),
+            glow(if (dark) 0x3D2FBFA6 else 0x3322C7A9, 1f, 0.72f)
+        ))
     }
 
     private fun updateGlassLivePreview() {
@@ -880,26 +957,14 @@ class SettingsActivity : AppCompatActivity() {
 
             val keyR = prefs.keyCornerDp * d * 0.85f
             val makeNormalKeyBg = {
-                GradientDrawable(
-                    GradientDrawable.Orientation.TOP_BOTTOM,
-                    intArrayOf(palette.keyNormalTop, palette.keyNormalBottom)
-                ).apply {
-                    cornerRadius = keyR
-                    setStroke((1f * d).toInt().coerceAtLeast(1), palette.keyBorderTop)
-                }
+                LiquidSurfaceDrawable(palette.keyNormalTop, palette.keyNormalBottom, palette.keyBorderTop, palette.keyBorderBottom, keyR, d)
             }
             keyA.background = makeNormalKeyBg()
             keyA.setTextColor(palette.textPrimary)
             keySpace.background = makeNormalKeyBg()
             keySpace.setTextColor(palette.textSecondary)
 
-            keyEnter.background = GradientDrawable(
-                GradientDrawable.Orientation.TOP_BOTTOM,
-                intArrayOf(palette.keyAccentStart, palette.keyAccentEnd)
-            ).apply {
-                cornerRadius = keyR
-                setStroke((1f * d).toInt().coerceAtLeast(1), palette.keyBorderTop)
-            }
+            keyEnter.background = LiquidSurfaceDrawable(palette.keyAccentStart, palette.keyAccentEnd, palette.keyBorderTop, palette.keyBorderBottom, keyR, d)
             keyEnter.setTextColor(palette.textOnAccent)
         } catch (_: Throwable) {
         }
