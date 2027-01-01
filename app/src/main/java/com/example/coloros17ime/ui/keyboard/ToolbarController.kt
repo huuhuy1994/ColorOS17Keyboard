@@ -5,7 +5,6 @@ import android.content.Context
 import android.graphics.Color
 import android.graphics.PorterDuff
 import android.graphics.Typeface
-import android.graphics.drawable.GradientDrawable
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.MotionEvent
@@ -18,6 +17,7 @@ import android.widget.TextView
 import com.example.coloros17ime.KeyboardPrefs
 import com.example.coloros17ime.R
 import com.example.coloros17ime.ui.theme.GlassPalette
+import com.example.coloros17ime.ui.theme.glassPill
 
 class ToolbarController(
     private val context: Context,
@@ -151,17 +151,11 @@ class ToolbarController(
         if (key == lastThemeKey) return
         lastThemeKey = key
         lastPalette = palette
-        val strokePx = dp(0.9f).toInt().coerceAtLeast(1)
-        val pillRadius = dp(14f)
+        val pillRadius = dp(16f)
 
         listOf(langToggle, emojiBtn, clipBtn, textEditBtn, translateBtn, aiRewriteBtn, oneHandBtn, incognitoBtn, settingsBtn, hideBtn)
             .forEach { view ->
-                view.background = GradientDrawable().apply {
-                    shape = GradientDrawable.RECTANGLE
-                    cornerRadius = pillRadius
-                    setColor(palette.toolbarPillFill)
-                    setStroke(strokePx, palette.toolbarPillBorder)
-                }
+                view.background = glassPill(palette.toolbarPillFill, palette.toolbarPillBorder, pillRadius, dp(1f))
             }
 
         listOf(langToggle, clipLabel, oneHandLabel).forEach { it.setTextColor(palette.textPrimary) }
@@ -169,12 +163,7 @@ class ToolbarController(
             .forEach { it.setColorFilter(palette.textPrimary, PorterDuff.Mode.SRC_IN) }
 
         if (incognitoActive) {
-            incognitoBtn.background = GradientDrawable().apply {
-                shape = GradientDrawable.RECTANGLE
-                cornerRadius = pillRadius
-                setColor(palette.keyAccentStart)
-                setStroke(strokePx, palette.toolbarPillBorder)
-            }
+            incognitoBtn.background = glassPill(palette.keyAccentStart, palette.toolbarPillBorder, pillRadius, dp(1f))
         }
         incognitoBtn.setColorFilter(
             if (incognitoActive) palette.textOnAccent else palette.textPrimary,
@@ -186,18 +175,9 @@ class ToolbarController(
     }
 
     private fun styleVoiceButton(palette: GlassPalette) {
-        val strokePx = dp(0.9f).toInt().coerceAtLeast(1)
-        voiceBtn.background = GradientDrawable().apply {
-            shape = GradientDrawable.RECTANGLE
-            cornerRadius = dp(14f)
-            if (voiceListening) {
-                setColor(Color.parseColor("#E53935"))
-                setStroke(strokePx, Color.argb(200, 255, 255, 255))
-            } else {
-                setColor(palette.toolbarPillFill)
-                setStroke(strokePx, palette.toolbarPillBorder)
-            }
-        }
+        voiceBtn.background =
+            if (voiceListening) glassPill(Color.parseColor("#E53935"), Color.argb(200, 255, 255, 255), dp(16f), dp(1f))
+            else glassPill(palette.toolbarPillFill, palette.toolbarPillBorder, dp(16f), dp(1f))
         voiceBtn.setColorFilter(
             if (voiceListening) Color.WHITE else palette.textPrimary,
             PorterDuff.Mode.SRC_IN
@@ -222,12 +202,7 @@ class ToolbarController(
                 setTypeface(typeface, Typeface.BOLD)
                 val padH = dp(if (label.length <= 2) 11f else 9f).toInt()
                 setPadding(padH, 0, padH, 0)
-                background = GradientDrawable().apply {
-                    shape = GradientDrawable.RECTANGLE
-                    cornerRadius = radiusPx
-                    setColor(palette.toolbarPillFill)
-                    setStroke(dp(0.8f).toInt().coerceAtLeast(1), palette.toolbarPillBorder)
-                }
+                background = glassPill(palette.toolbarPillFill, palette.toolbarPillBorder, radiusPx, dp(1f))
                 layoutParams = LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.WRAP_CONTENT,
                     dp(28f).toInt()

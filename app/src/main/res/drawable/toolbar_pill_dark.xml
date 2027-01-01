@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-    <solid android:color="#338FB0E6" />
-    <stroke android:width="0.9dp" android:color="#4DFFFFFF" />
-    <corners android:radius="14dp" />
-</shape>
+<drawable xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    class="com.example.coloros17ime.ui.theme.LiquidShape"
+    app:liquidBottom="#2E94AACD"
+    app:liquidRadius="16dp"
+    app:liquidRimBright="#80FFFFFF"
+    app:liquidRimDim="#1AFFFFFF"
+    app:liquidTop="#40A8BCDC" />

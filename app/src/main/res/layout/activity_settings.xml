@@ -1,5 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/settings_frame"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+<!-- Mọi thứ nằm sau dock kính: dock khúc xạ trực tiếp nội dung của khung này -->
+<com.example.coloros17ime.ui.theme.LiquidBackdrop
+    android:id="@+id/settings_backdrop"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+<LinearLayout
     android:id="@+id/settings_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -64,58 +75,6 @@
                 android:textSize="12sp"
                 android:textStyle="bold" />
         </LinearLayout>
-
-        <!-- Clean 4-Tab Glass Segmented Navigation -->
-        <LinearLayout
-            android:id="@+id/tab_bar_container"
-            android:layout_width="match_parent"
-            android:layout_height="38dp"
-            android:layout_marginTop="10dp"
-            android:background="@drawable/glass_card_light"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:padding="3dp">
-
-            <TextView
-                android:id="@+id/tab_home"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:gravity="center"
-                android:text="Tổng quan"
-                android:textSize="12.5sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/tab_appearance"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:gravity="center"
-                android:text="Giao diện"
-                android:textSize="12.5sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/tab_typing"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:gravity="center"
-                android:text="Bộ gõ"
-                android:textSize="12.5sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/tab_tools"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:gravity="center"
-                android:text="Tiện ích"
-                android:textSize="12.5sp"
-                android:textStyle="bold" />
-        </LinearLayout>
     </LinearLayout>
 
     <!-- Scrollable Active Tab Content -->
@@ -124,7 +83,8 @@
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:clipToPadding="true"
+        android:clipToPadding="false"
+        android:scrollbars="none"
         android:paddingStart="16dp"
         android:paddingTop="8dp"
         android:paddingEnd="16dp"
@@ -581,7 +541,7 @@
                             android:textSize="12.5sp" />
                     </LinearLayout>
 
-                    <Switch
+                    <com.example.coloros17ime.ui.theme.LiquidSwitch
                         android:id="@+id/sw_dynamic_color"
                         android:layout_width="match_parent"
                         android:layout_height="40dp"
@@ -749,7 +709,7 @@
                         android:max="80"
                         android:progress="45" />
 
-                    <Switch
+                    <com.example.coloros17ime.ui.theme.LiquidSwitch
                         android:id="@+id/sw_legibility_guard"
                         android:layout_width="match_parent"
                         android:layout_height="40dp"
@@ -923,7 +883,7 @@
                         android:textSize="14.5sp"
                         android:textStyle="bold" />
 
-                    <Switch
+                    <com.example.coloros17ime.ui.theme.LiquidSwitch
                         android:id="@+id/sw_new_style_tone"
                         android:layout_width="match_parent"
                         android:layout_height="40dp"
@@ -931,70 +891,70 @@
                         android:text="Bỏ dấu kiểu mới (hoà / khoẻ / thuý)"
                         android:textSize="13.5sp" />
 
-                    <Switch
+                    <com.example.coloros17ime.ui.theme.LiquidSwitch
                         android:id="@+id/sw_telex_extended"
                         android:layout_width="match_parent"
                         android:layout_height="40dp"
                         android:text="Telex mở rộng (w→ư, tw→tư, [→ơ, ]→ư)"
                         android:textSize="13.5sp" />
 
-                    <Switch
+                    <com.example.coloros17ime.ui.theme.LiquidSwitch
                         android:id="@+id/sw_auto_restore_en"
                         android:layout_width="match_parent"
                         android:layout_height="40dp"
                         android:text="Tự nhả Tiếng Anh khi gõ Telex (screen, coloros...)"
                         android:textSize="13.5sp" />
 
-                    <Switch
+                    <com.example.coloros17ime.ui.theme.LiquidSwitch
                         android:id="@+id/sw_dual_language"
                         android:layout_width="match_parent"
                         android:layout_height="40dp"
                         android:text="Gợi ý Song ngữ Việt–Anh đồng thời"
                         android:textSize="13.5sp" />
 
-                    <Switch
+                    <com.example.coloros17ime.ui.theme.LiquidSwitch
                         android:id="@+id/sw_glide_typing"
                         android:layout_width="match_parent"
                         android:layout_height="40dp"
                         android:text="Gõ lướt (Glide Typing) kèm vệt sáng 120Hz"
                         android:textSize="13.5sp" />
 
-                    <Switch
+                    <com.example.coloros17ime.ui.theme.LiquidSwitch
                         android:id="@+id/sw_inline_calc"
                         android:layout_width="match_parent"
                         android:layout_height="40dp"
                         android:text="Máy tính nội tuyến (125000*3=)"
                         android:textSize="13.5sp" />
 
-                    <Switch
+                    <com.example.coloros17ime.ui.theme.LiquidSwitch
                         android:id="@+id/sw_per_app_lang"
                         android:layout_width="match_parent"
                         android:layout_height="40dp"
                         android:text="Tự nhớ ngôn ngữ gõ riêng theo từng app"
                         android:textSize="13.5sp" />
 
-                    <Switch
+                    <com.example.coloros17ime.ui.theme.LiquidSwitch
                         android:id="@+id/sw_dynamic_hitbox"
                         android:layout_width="match_parent"
                         android:layout_height="40dp"
                         android:text="Nới vùng chạm ảo chống gõ trượt phím"
                         android:textSize="13.5sp" />
 
-                    <Switch
+                    <com.example.coloros17ime.ui.theme.LiquidSwitch
                         android:id="@+id/sw_clipboard_suggestion"
                         android:layout_width="match_parent"
                         android:layout_height="40dp"
                         android:text="Gợi ý đoạn / câu vừa sao chép lên thanh gợi ý"
                         android:textSize="13.5sp" />
 
-                    <Switch
+                    <com.example.coloros17ime.ui.theme.LiquidSwitch
                         android:id="@+id/sw_recompose_backspace"
                         android:layout_width="match_parent"
                         android:layout_height="40dp"
                         android:text="Sửa lại dấu từ trước khi bấm Xóa (⌫)"
                         android:textSize="13.5sp" />
 
-                    <Switch
+                    <com.example.coloros17ime.ui.theme.LiquidSwitch
                         android:id="@+id/sw_autocorrect_space"
                         android:layout_width="match_parent"
                         android:layout_height="40dp"
@@ -1021,7 +981,7 @@
                         android:textSize="14.5sp"
                         android:textStyle="bold" />
 
-                    <Switch
+                    <com.example.coloros17ime.ui.theme.LiquidSwitch
                         android:id="@+id/sw_number_row"
                         android:layout_width="match_parent"
                         android:layout_height="40dp"
@@ -1029,70 +989,70 @@
                         android:text="Hàng phím số trên cùng"
                         android:textSize="13.5sp" />
 
-                    <Switch
+                    <com.example.coloros17ime.ui.theme.LiquidSwitch
                         android:id="@+id/sw_landscape_number_row"
                         android:layout_width="match_parent"
                         android:layout_height="40dp"
                         android:text="Hàng phím số khi xoay ngang"
                         android:textSize="13.5sp" />
 
-                    <Switch
+                    <com.example.coloros17ime.ui.theme.LiquidSwitch
                         android:id="@+id/sw_landscape_split"
                         android:layout_width="match_parent"
                         android:layout_height="40dp"
                         android:text="Tách đôi bàn phím khi xoay ngang"
                         android:textSize="13.5sp" />
 
-                    <Switch
+                    <com.example.coloros17ime.ui.theme.LiquidSwitch
                         android:id="@+id/sw_quick_action_row"
                         android:layout_width="match_parent"
                         android:layout_height="40dp"
                         android:text="Hàng ký tự &amp; lệnh nhanh"
                         android:textSize="13.5sp" />
 
-                    <Switch
+                    <com.example.coloros17ime.ui.theme.LiquidSwitch
                         android:id="@+id/sw_sub_hints"
                         android:layout_width="match_parent"
                         android:layout_height="40dp"
                         android:text="Nhãn ký tự phụ góc phím (@ # đ ê...)"
                         android:textSize="13.5sp" />
 
-                    <Switch
+                    <com.example.coloros17ime.ui.theme.LiquidSwitch
                         android:id="@+id/sw_flick_up_hint"
                         android:layout_width="match_parent"
                         android:layout_height="40dp"
                         android:text="Vuốt lên trên phím gõ nhanh ký tự phụ"
                         android:textSize="13.5sp" />
 
-                    <Switch
+                    <com.example.coloros17ime.ui.theme.LiquidSwitch
                         android:id="@+id/sw_key_preview"
                         android:layout_width="match_parent"
                         android:layout_height="40dp"
                         android:text="Bong bóng kính nổi khi chạm phím"
                         android:textSize="13.5sp" />
 
-                    <Switch
+                    <com.example.coloros17ime.ui.theme.LiquidSwitch
                         android:id="@+id/sw_auto_cap"
                         android:layout_width="match_parent"
                         android:layout_height="40dp"
                         android:text="Tự động viết hoa đầu câu"
                         android:textSize="13.5sp" />
 
-                    <Switch
+                    <com.example.coloros17ime.ui.theme.LiquidSwitch
                         android:id="@+id/sw_double_space"
                         android:layout_width="match_parent"
                         android:layout_height="40dp"
                         android:text="Đúp phím Space thành dấu chấm (. )"
                         android:textSize="13.5sp" />
 
-                    <Switch
+                    <com.example.coloros17ime.ui.theme.LiquidSwitch
                         android:id="@+id/sw_auto_abc_space"
                         android:layout_width="match_parent"
                         android:layout_height="40dp"
                         android:text="Space ở bảng ?123 tự về ABC"
                         android:textSize="13.5sp" />
 
-                    <Switch
+                    <com.example.coloros17ime.ui.theme.LiquidSwitch
                         android:id="@+id/sw_incognito_mode"
                         android:layout_width="match_parent"
                         android:layout_height="40dp"
@@ -1256,7 +1216,7 @@
                         android:textAllCaps="false"
                         android:textSize="13sp" />
 
-                    <Switch
+                    <com.example.coloros17ime.ui.theme.LiquidSwitch
                         android:id="@+id/sw_ai_auto_style"
                         android:layout_width="match_parent"
                         android:layout_height="40dp"
@@ -1264,7 +1224,7 @@
                         android:text="AI tự nhận diện câu &amp; chọn văn phong tối ưu"
                         android:textSize="13sp" />
 
-                    <Switch
+                    <com.example.coloros17ime.ui.theme.LiquidSwitch
                         android:id="@+id/sw_ai_gemini_translate"
                         android:layout_width="match_parent"
                         android:layout_height="40dp"
@@ -1354,3 +1314,13 @@
         </LinearLayout>
     </ScrollView>
 </LinearLayout>
+</com.example.coloros17ime.ui.theme.LiquidBackdrop>
+
+<com.example.coloros17ime.ui.theme.LiquidDockView
+    android:id="@+id/settings_dock"
+    android:layout_width="match_parent"
+    android:layout_height="62dp"
+    android:layout_gravity="bottom"
+    android:layout_marginStart="18dp"
+    android:layout_marginEnd="18dp" />
+</FrameLayout>

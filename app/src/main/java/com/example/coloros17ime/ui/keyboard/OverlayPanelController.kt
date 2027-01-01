@@ -2,7 +2,7 @@ package com.example.coloros17ime.ui.keyboard
 
 import android.content.Context
 import android.graphics.Typeface
-import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.Drawable
 import android.util.TypedValue
 import android.os.Handler
 import android.os.Looper
@@ -19,6 +19,7 @@ import com.example.coloros17ime.core.ai.SentenceIntentAnalyzer
 import com.example.coloros17ime.core.ai.SmartRewriteEngine
 import com.example.coloros17ime.core.emoji.EmojiRepository
 import com.example.coloros17ime.ui.theme.GlassPalette
+import com.example.coloros17ime.ui.theme.glassPill
 
 class OverlayPanelController(
     private val context: Context,
@@ -1066,13 +1067,8 @@ class OverlayPanelController(
         }
     }
 
-    private fun makePill(fill: Int, stroke: Int, radiusDp: Float): GradientDrawable =
-        GradientDrawable().apply {
-            shape = GradientDrawable.RECTANGLE
-            cornerRadius = dp(radiusDp).toFloat()
-            setColor(fill)
-            setStroke(1, stroke)
-        }
+    private fun makePill(fill: Int, stroke: Int, radiusDp: Float): Drawable =
+        glassPill(fill, stroke, dp(radiusDp).toFloat(), context.resources.displayMetrics.density)
 
     private fun dp(value: Float): Int =
         TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, value, context.resources.displayMetrics).toInt()

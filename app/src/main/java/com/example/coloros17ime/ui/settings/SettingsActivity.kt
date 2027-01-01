@@ -1,5 +1,12 @@
 package com.example.coloros17ime.ui.settings
 
+import com.example.coloros17ime.ui.theme.LiquidBackdrop
+import com.example.coloros17ime.ui.theme.LiquidDockView
+import com.example.coloros17ime.ui.theme.LiquidStyle
+import com.example.coloros17ime.ui.theme.LiquidSurfaceDrawable
+import com.example.coloros17ime.ui.theme.LiquidSwitch
+import com.example.coloros17ime.ui.theme.LiquidThumb
+import com.example.coloros17ime.ui.theme.glassPill
 import android.Manifest
 import android.content.Context
 import android.content.Intent
@@ -22,7 +29,6 @@ import android.widget.RadioButton
 import android.widget.RadioGroup
 import android.widget.ScrollView
 import android.widget.SeekBar
-import android.widget.Switch
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
@@ -55,7 +61,7 @@ class SettingsActivity : AppCompatActivity() {
     private var isSyncingUi = false
     private val accentChipViews = ArrayList<TextView>(10)
 
-    private val tabIds = listOf(R.id.tab_home, R.id.tab_appearance, R.id.tab_typing, R.id.tab_tools)
+    private lateinit var dock: LiquidDockView
     private val pageIds = listOf(R.id.page_home, R.id.page_appearance, R.id.page_typing, R.id.page_tools)
 
     private val presetButtonIds = listOf(
@@ -165,10 +171,15 @@ class SettingsActivity : AppCompatActivity() {
         val d = resources.displayMetrics.density
         val padH = (16 * d).toInt()
         val padTopV = (10 * d).toInt()
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.settings_root)) { _, insets ->
+        dock = findViewById(R.id.settings_dock)
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.settings_frame)) { _, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.ime())
             topBar.setPadding(padH, bars.top + padTopV, padH, (8 * d).toInt())
-            settingsScroll.setPadding(padH, (8 * d).toInt(), padH, padH + bars.bottom)
+            // Đang gõ thì ẩn dock, nhường chỗ cho ô nhập và bàn phím
+            val typing = insets.isVisible(WindowInsetsCompat.Type.ime())
+            dock.visibility = if (typing) View.GONE else View.VISIBLE
+            settingsScroll.setPadding(padH, (8 * d).toInt(), padH, padH + bars.bottom + if (typing) 0 else (74 * d).toInt())
+            (dock.layoutParams as FrameLayout.LayoutParams).apply { bottomMargin = bars.bottom + (if (bars.bottom > 0) 6 * d else 12 * d).toInt(); dock.layoutParams = this }
             insets
         }
 
@@ -204,11 +215,13 @@ class SettingsActivity : AppCompatActivity() {
     }
 
     private fun setupTabs() {
-        tabIds.forEachIndexed { idx, tabId ->
-            findViewById<TextView>(tabId).setOnClickListener {
-                selectTab(idx)
-            }
-        }
+        dock.source = findViewById<LiquidBackdrop>(R.id.settings_backdrop)
+        dock.setTabs(listOf(
+            R.drawable.ic_tab_home to "Tổng quan", R.drawable.ic_tab_look to "Giao diện",
+            R.drawable.ic_tab_typing to "Bộ gõ", R.drawable.vec_ic_tools to "Tiện ích"
+        ).map { (icon, label) -> LiquidDockView.Tab(label, ContextCompat.getDrawable(this, icon)) }, activeTabIndex)
+        dock.onSelect = ::selectTab
+        dock.onReselect = { settingsScroll.smoothScrollTo(0, 0) }
     }
 
     private fun selectTab(index: Int) {
@@ -221,27 +234,15 @@ class SettingsActivity : AppCompatActivity() {
     }
 
     private fun updateTabStyles(dark: Boolean) {
-        val d = resources.displayMetrics.density
-        val activeColor = GlassThemeEngine.resolvePrimaryAccentColor(this, prefs)
-        val activeText = if (GlassColorMath.isLightColor(activeColor)) Color.parseColor("#111928") else Color.WHITE
-        val inactiveText = if (dark) Color.parseColor("#9FB0D2") else Color.parseColor("#4B5B78")
-
-        tabIds.forEachIndexed { idx, tabId ->
-            val tv = findViewById<TextView>(tabId)
-            val selected = idx == activeTabIndex
-            if (selected) {
-                tv.background = GradientDrawable().apply {
-                    shape = GradientDrawable.RECTANGLE
-                    cornerRadius = 14f * d
-                    setColor(activeColor)
-                    setStroke((1f * d).toInt().coerceAtLeast(1), Color.argb(120, 255, 255, 255))
-                }
-                tv.setTextColor(activeText)
-            } else {
-                tv.background = null
-                tv.setTextColor(inactiveText)
-            }
+        dock.select(activeTabIndex)
+        val accent = GlassThemeEngine.resolvePrimaryAccentColor(this, prefs)
+        // Màu nhấn người dùng chọn có thể chìm vào nền kính: đẩy sáng trên nền tối, đẩy đậm trên nền sáng.
+        val ink = when {
+            dark && Color.luminance(accent) < 0.30f -> LiquidStyle.mix(accent, Color.WHITE, 0.42f)
+            !dark && Color.luminance(accent) > 0.28f -> LiquidStyle.mix(accent, Color.BLACK, 0.45f)
+            else -> accent
         }
+        dock.setStyle(LiquidStyle.of(dark, ink, if (dark) Color.WHITE else Color.parseColor("#141C2B"), accent))
     }
 
     private fun setupButtons() {
@@ -305,7 +306,7 @@ class SettingsActivity : AppCompatActivity() {
                 if (GlassColorMath.parseHexColorOrNull(formatted) != null) {
                     isSyncingUi = true
                     prefs.useDynamicColor = false
-                    findViewById<Switch>(R.id.sw_dynamic_color).isChecked = false
+                    findViewById<LiquidSwitch>(R.id.sw_dynamic_color).isChecked = false
                     isSyncingUi = false
                     prefs.customAccentHex = formatted.uppercase()
                     prefs.accentPresetIndex = -1
@@ -328,7 +329,7 @@ class SettingsActivity : AppCompatActivity() {
      */
     private fun initAccentSwatchRowOnce() {
         val row = findViewById<LinearLayout>(R.id.accent_swatch_row)
-        val swDynamic = findViewById<Switch>(R.id.sw_dynamic_color)
+        val swDynamic = findViewById<LiquidSwitch>(R.id.sw_dynamic_color)
         val etHex = findViewById<EditText>(R.id.et_custom_accent_hex)
         val tvAccentLabel = findViewById<TextView>(R.id.tv_accent_picker_label)
         row.removeAllViews()
@@ -360,7 +361,7 @@ class SettingsActivity : AppCompatActivity() {
         }
     }
 
-    private fun selectAccentSwatch(idx: Int, swDynamic: Switch, etHex: EditText) {
+    private fun selectAccentSwatch(idx: Int, swDynamic: LiquidSwitch, etHex: EditText) {
         val swatch = GlassThemeEngine.accentSwatches.getOrNull(idx) ?: return
         isSyncingUi = true
         prefs.useDynamicColor = false
@@ -476,6 +477,8 @@ class SettingsActivity : AppCompatActivity() {
         onValue: (Int, Boolean) -> String
     ) {
         val sb = findViewById<SeekBar>(seekBarId)
+        sb.thumb = LiquidThumb(resources.displayMetrics.density)
+        sb.splitTrack = false
         val tv = findViewById<TextView>(labelId)
         sb.progress = initialProgress.coerceIn(0, sb.max)
         tv.text = onValue(sb.progress, false)
@@ -528,7 +531,7 @@ class SettingsActivity : AppCompatActivity() {
     }
 
     private fun bindSwitch(id: Int, initial: Boolean, onChange: (Boolean) -> Unit) {
-        findViewById<Switch>(id).apply {
+        findViewById<LiquidSwitch>(id).apply {
             isChecked = initial
             setOnCheckedChangeListener { _, checked -> onChange(checked) }
         }
@@ -677,7 +680,7 @@ class SettingsActivity : AppCompatActivity() {
 
         val cardBg = if (dark) R.drawable.glass_card_dark else R.drawable.glass_card_light
         listOf(
-            R.id.tab_bar_container, R.id.card_setup, R.id.card_sandbox, R.id.card_insights,
+            R.id.card_setup, R.id.card_sandbox, R.id.card_insights,
             R.id.card_theme, R.id.card_sliders, R.id.card_smart_typing, R.id.card_gestures,
             R.id.card_updater, R.id.card_dictionary
         ).forEach { findViewById<LinearLayout>(it).setBackgroundResource(cardBg) }
@@ -716,7 +719,12 @@ class SettingsActivity : AppCompatActivity() {
             R.id.sw_double_space, R.id.sw_auto_abc_space, R.id.sw_key_preview,
             R.id.sw_new_style_tone, R.id.sw_telex_extended, R.id.sw_auto_restore_en,
             R.id.sw_dynamic_hitbox, R.id.sw_clipboard_suggestion, R.id.sw_recompose_backspace, R.id.sw_autocorrect_space, R.id.sw_ai_auto_style, R.id.sw_ai_gemini_translate, R.id.sw_incognito_mode
-        ).forEach { findViewById<Switch>(it).setTextColor(primaryText) }
+        ).forEach { id ->
+            findViewById<LiquidSwitch>(id).apply {
+                setTextColor(primaryText)
+                setColors(if (dark) 0x806B7A8F.toInt() else 0x665A6E8C, GlassThemeEngine.resolvePrimaryAccentColor(this@SettingsActivity, prefs))
+            }
+        }
 
         listOf(
             R.id.btn_enable_ime, R.id.btn_grant_mic, R.id.btn_reset_insights,
@@ -767,12 +775,7 @@ class SettingsActivity : AppCompatActivity() {
         val onAccent = if (GlassColorMath.isLightColor(activeAccent)) Color.parseColor("#111928") else Color.WHITE
         val d = resources.displayMetrics.density
         val makeActiveChipBg = {
-            GradientDrawable().apply {
-                shape = GradientDrawable.RECTANGLE
-                cornerRadius = 13f * d
-                setColor(activeAccent)
-                setStroke((1f * d).toInt().coerceAtLeast(1), Color.argb(130, 255, 255, 255))
-            }
+            glassPill(activeAccent, Color.argb(190, 255, 255, 255), 15f * d, d)
         }
         presetButtonIds.forEachIndexed { idx, btnId ->
             val selected = idx == prefs.glassPreset
@@ -880,26 +883,14 @@ class SettingsActivity : AppCompatActivity() {
 
             val keyR = prefs.keyCornerDp * d * 0.85f
             val makeNormalKeyBg = {
-                GradientDrawable(
-                    GradientDrawable.Orientation.TOP_BOTTOM,
-                    intArrayOf(palette.keyNormalTop, palette.keyNormalBottom)
-                ).apply {
-                    cornerRadius = keyR
-                    setStroke((1f * d).toInt().coerceAtLeast(1), palette.keyBorderTop)
-                }
+                LiquidSurfaceDrawable(palette.keyNormalTop, palette.keyNormalBottom, palette.keyBorderTop, palette.keyBorderBottom, keyR, d)
             }
             keyA.background = makeNormalKeyBg()
             keyA.setTextColor(palette.textPrimary)
             keySpace.background = makeNormalKeyBg()
             keySpace.setTextColor(palette.textSecondary)
 
-            keyEnter.background = GradientDrawable(
-                GradientDrawable.Orientation.TOP_BOTTOM,
-                intArrayOf(palette.keyAccentStart, palette.keyAccentEnd)
-            ).apply {
-                cornerRadius = keyR
-                setStroke((1f * d).toInt().coerceAtLeast(1), palette.keyBorderTop)
-            }
+            keyEnter.background = LiquidSurfaceDrawable(palette.keyAccentStart, palette.keyAccentEnd, palette.keyBorderTop, palette.keyBorderBottom, keyR, d)
             keyEnter.setTextColor(palette.textOnAccent)
         } catch (_: Throwable) {
         }

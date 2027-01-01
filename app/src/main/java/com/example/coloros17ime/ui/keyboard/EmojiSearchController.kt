@@ -1,7 +1,6 @@
 package com.example.coloros17ime.ui.keyboard
 
 import android.content.Context
-import android.graphics.drawable.GradientDrawable
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
@@ -11,6 +10,7 @@ import com.example.coloros17ime.KeyboardPrefs
 import com.example.coloros17ime.R
 import com.example.coloros17ime.core.emoji.EmojiRepository
 import com.example.coloros17ime.core.engine.VietnameseInputEngine
+import com.example.coloros17ime.ui.theme.glassPill
 import com.example.coloros17ime.ui.theme.GlassPalette
 
 /**
@@ -128,12 +128,7 @@ class EmojiSearchController(
         }
     }
 
-    private fun pill(fill: Int, stroke: Int) = GradientDrawable().apply {
-        shape = GradientDrawable.RECTANGLE
-        cornerRadius = dp(13f).toFloat()
-        setColor(fill)
-        setStroke(1, stroke)
-    }
+    private fun pill(fill: Int, stroke: Int) = glassPill(fill, stroke, dp(15f).toFloat(), context.resources.displayMetrics.density)
 
     private fun dp(value: Float): Int = (value * context.resources.displayMetrics.density).toInt()
 }

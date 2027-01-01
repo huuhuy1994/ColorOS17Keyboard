@@ -1,16 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<selector xmlns:android="http://schemas.android.com/apk/res/android">
+<selector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
     <item android:state_pressed="true">
-        <shape android:shape="rectangle">
-            <gradient android:angle="135" android:startColor="#0E5BD4" android:endColor="#0284C7" android:type="linear" />
-            <corners android:radius="14dp" />
-        </shape>
+        <drawable class="com.example.coloros17ime.ui.theme.LiquidShape" app:liquidTop="#0E5BD4" app:liquidBottom="#0B6FC4" app:liquidRimBright="#99FFFFFF" app:liquidRimDim="#1FFFFFFF" app:liquidRadius="15dp" />
     </item>
     <item>
-        <shape android:shape="rectangle">
-            <gradient android:angle="135" android:startColor="#1874F8" android:endColor="#0EA5E9" android:type="linear" />
-            <stroke android:width="0.8dp" android:color="#80FFFFFF" />
-            <corners android:radius="14dp" />
-        </shape>
+        <drawable class="com.example.coloros17ime.ui.theme.LiquidShape" app:liquidTop="#2A82FA" app:liquidBottom="#1470EE" app:liquidRimBright="#B3FFFFFF" app:liquidRimDim="#1FFFFFFF" app:liquidRadius="15dp" />
     </item>
 </selector>

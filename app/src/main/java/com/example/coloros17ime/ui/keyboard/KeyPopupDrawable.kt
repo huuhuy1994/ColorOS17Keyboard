@@ -3,9 +3,11 @@ package com.example.coloros17ime.ui.keyboard
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.ColorFilter
+import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.PixelFormat
 import android.graphics.RectF
+import android.graphics.Shader
 import android.graphics.Typeface
 import android.graphics.drawable.Drawable
 import com.example.coloros17ime.ui.theme.GlassPalette
@@ -108,15 +110,23 @@ internal class KeyPopupDrawable(private val density: Float) : Drawable() {
     override fun draw(canvas: Canvas) {
         val p = palette ?: return
         if (cells.isEmpty()) return
-        val radius = 12f * density
+        val radius = minOf(16f * density, box.height() / 2)
         shadowPaint.color = Color.argb(if (p.isDark) 120 else 46, 0, 0, 0)
         canvas.drawRoundRect(
             box.left - density, box.top + density, box.right + density, box.bottom + 3f * density,
             radius, radius, shadowPaint
         )
-        fillPaint.color = if (p.isDark) Color.rgb(58, 70, 94) else Color.WHITE
+        fillPaint.shader = LinearGradient(
+            0f, box.top, 0f, box.bottom,
+            if (p.isDark) Color.argb(246, 84, 98, 124) else Color.argb(252, 255, 255, 255),
+            if (p.isDark) Color.argb(240, 54, 65, 87) else Color.argb(244, 238, 244, 253), Shader.TileMode.CLAMP
+        )
         canvas.drawRoundRect(box, radius, radius, fillPaint)
-        borderPaint.color = if (p.isDark) Color.argb(120, 200, 218, 248) else Color.argb(90, 120, 146, 184)
+        val bright = if (p.isDark) Color.argb(200, 255, 255, 255) else Color.WHITE
+        val dim = if (p.isDark) Color.argb(36, 255, 255, 255) else Color.argb(96, 120, 146, 184)
+        borderPaint.shader = LinearGradient(
+            box.left, box.top, box.right, box.bottom, intArrayOf(bright, dim, dim, bright), floatArrayOf(0f, 0.4f, 0.65f, 1f), Shader.TileMode.CLAMP
+        )
         canvas.drawRoundRect(box, radius, radius, borderPaint)
 
         textPaint.textSize = textSizePx
@@ -130,11 +140,11 @@ internal class KeyPopupDrawable(private val density: Float) : Drawable() {
                 val inset = 4f * density
                 canvas.drawRoundRect(
                     cx - cellWidth / 2f + inset / 2f, box.top + inset, cx + cellWidth / 2f - inset / 2f, box.bottom - inset,
-                    9f * density, 9f * density, selectedPaint
+                    13f * density, 13f * density, selectedPaint
                 )
                 canvas.drawRoundRect(
                     cx - cellWidth / 2f + inset / 2f, box.top + inset, cx + cellWidth / 2f - inset / 2f, box.bottom - inset,
-                    9f * density, 9f * density, borderPaint
+                    13f * density, 13f * density, borderPaint
                 )
             }
             textPaint.color = when {

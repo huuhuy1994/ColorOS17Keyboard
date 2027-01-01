@@ -13,3 +13,5 @@
     public <init>(android.content.Context, android.util.AttributeSet);
     public <init>(android.content.Context, android.util.AttributeSet, int);
 }
+# LiquidShape được gọi theo tên từ XML trong res/drawable nên R8 không tự thấy.
+-keep class com.example.coloros17ime.ui.theme.LiquidShape { <init>(); }
