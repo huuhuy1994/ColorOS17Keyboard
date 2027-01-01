@@ -80,6 +80,7 @@ def finish():
     a = sh("ls /data/anr").split()
     for f in a[:6]:
         t = sh(f"cat /data/anr/{f}"); m = re.search(r"Cmd line: (\S+)", t); say("ANR", f, m and m.group(1))
+        if not (m and re.match(r"com\.(example|linguaflow|soluna|huuhuy)", m.group(1))): continue
         i = t.find('"main" prio'); say(t[:400]); say(t[i:i+2600])
     say("PROBLEMS:", problems or "không có")
     open(f"{OUT}/logcat.txt", "w").write(adb("logcat", "-d")[-300000:])

@@ -2,7 +2,7 @@ from drv import *
 PKG="com.example.coloros17ime"
 try:
     say(adb("install","-r","-g","/tmp/out/app.apk",timeout=300))
-    ime=[x for x in sh("ime list -a -s").split() if PKG in x][0]; say(ime, sh(f"ime enable {ime}"), sh(f"ime set {ime}"))
+    time.sleep(8); ime=next((x for _ in range(6) for x in sh("ime list -a -s").split()+[time.sleep(3)] if x and PKG in x), f"{PKG}/.ColorOS17IME"); say(ime, sh(f"ime enable {ime}"), sh(f"ime set {ime}"))
     L=["Tổng quan","Giao diện","Bộ gõ","Tiện ích"]
     for mode,tag in (("yes","toi"),("no","sang")):
         sh(f"cmd uimode night {mode}"); time.sleep(1); sh(f"am force-stop {PKG}"); sh("logcat -b crash -c")
